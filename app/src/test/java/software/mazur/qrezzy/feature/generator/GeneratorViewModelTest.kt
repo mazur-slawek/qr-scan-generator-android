@@ -45,7 +45,6 @@ import software.mazur.qrezzy.test.createQr
 class GeneratorViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
-
     private val createdViewModels = mutableListOf<GeneratorViewModel>()
 
     /**
@@ -139,7 +138,7 @@ class GeneratorViewModelTest {
     }
 
     @Test
-    fun `should block save immediately after content changes, before debounce completes`() =
+    fun `should block save immediately after content changes, before debounce completes`() {
         runTest(mainDispatcherRule.dispatcher) {
             val viewModel = createViewModel()
 
@@ -149,6 +148,7 @@ class GeneratorViewModelTest {
 
             settle(viewModel)
         }
+    }
 
     @Test
     fun `should set qrPreview to CannotEncode when content exceeds capacity for applied error correction`() =
@@ -160,7 +160,6 @@ class GeneratorViewModelTest {
             viewModel.onErrorCorrectionSelected(QrErrorCorrection.HIGH)
             viewModel.onApplyQrStyleClick()
             viewModel.onFormEvent(QrInputField.Url, tooLongForHighCorrection)
-
             val settled = settle(viewModel)
 
             assertEquals(QrPreviewState.Error(QrGenerationError.CannotEncode), settled.qrPreview)
@@ -195,7 +194,6 @@ class GeneratorViewModelTest {
 
         viewModel.onFormEvent(QrInputField.Url, tooLongForHighCorrection)
         viewModel.onFormEvent(QrInputField.Url, "")
-
         val settled = settle(viewModel)
 
         assertEquals(QrPreviewState.Idle, settled.qrPreview)

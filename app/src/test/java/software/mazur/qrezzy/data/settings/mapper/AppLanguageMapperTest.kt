@@ -1,8 +1,10 @@
-package software.mazur.qrezzy.domain.settings.mapper
+package software.mazur.qrezzy.data.settings.mapper
 
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import software.mazur.qrezzy.domain.settings.mapper.toAppLanguage
+import software.mazur.qrezzy.domain.settings.mapper.toLanguageTag
 import software.mazur.qrezzy.domain.settings.model.AppLanguage
 
 class AppLanguageMapperTest {
