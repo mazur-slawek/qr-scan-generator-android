@@ -254,17 +254,11 @@ QREZZY uses automated tooling to ensure consistent code style and maintainabilit
 
 # ⚙️ Continuous Integration
 
-Automated workflows ensure that every code change meets the project's quality standards.
+Android CI runs Detekt, debug unit tests, and the debug APK build.
 
-| 🏗 Build      | 🧪 Tests   | 🔍 Static Analysis | ✨ Formatting |
-|---------------|------------|--------------------|--------------|
-| Project Build | Unit Tests | Detekt             | Ktlint       |
+### Git workflow
 
-### GitHub Actions
-
-- ✅ Runs on every Pull Request
-- ✅ Runs on every push to `main`
-- ✅ Prevents merging failing Pull Requests
+The [Git Flow guide](docs/git-flow.md) describes the branch and release process. Android CI runs on pull requests into `main`, `develop`, and `release/*`, and on pushes to `main`, `develop`, and `hotfix/*`.
 
 ---
 
