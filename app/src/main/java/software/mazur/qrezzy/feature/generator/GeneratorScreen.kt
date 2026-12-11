@@ -25,11 +25,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import software.mazur.brutalkit.BrutalButton
+import software.mazur.brutalkit.BrutalSpacing
+import software.mazur.brutalkit.BrutalTopBar
+import software.mazur.brutalkit.BrutalTopBarButton
 import software.mazur.qrezzy.R
-import software.mazur.qrezzy.core.designsystem.components.QrezzyButton
 import software.mazur.qrezzy.core.designsystem.components.QrezzyHistoryLimitPopup
-import software.mazur.qrezzy.core.designsystem.components.QrezzyTopBar
-import software.mazur.qrezzy.core.designsystem.components.QrezzyTopBarButton
 import software.mazur.qrezzy.core.designsystem.components.qrezzyQr.QrezzyCustomizeQrDialog
 import software.mazur.qrezzy.core.designsystem.components.qrezzyQr.QrezzyQrPreview
 import software.mazur.qrezzy.core.designsystem.theme.QrezzyPinkDark
@@ -66,11 +67,13 @@ fun GeneratorScreen(viewModel: GeneratorViewModel = hiltViewModel()) {
     GeneratorCustomizeQrDialog(uiState = uiState, viewModel = viewModel)
 
     Column(modifier = Modifier.padding(horizontal = GeneratorScreenDefaults.screenHorizontalPadding)) {
-        QrezzyTopBar(
-            titleResId = R.string.navigation_title_generate,
-            subtitleResId = R.string.navigation_subtitle_generate
+        BrutalTopBar(
+            title = stringResource(R.string.navigation_title_generate),
+            subtitle = stringResource(R.string.navigation_subtitle_generate),
+            titleIcon = painterResource(R.drawable.qrezzy_sparkles)
         ) {
-            QrezzyTopBarButton(
+            BrutalTopBarButton(
+                label = stringResource(R.string.customize_qr_title),
                 enabled = uiState.canSave,
                 iconPainter = painterResource(R.drawable.qrezzy_edit),
                 onClick = viewModel::onCustomizeQrClick
@@ -145,7 +148,7 @@ private fun GeneratorContent(
         }
         if (uiState.showHistoryLimitReachedPopup) item { QrezzyHistoryLimitPopup() }
         item {
-            QrezzyButton(
+            BrutalButton(
                 modifier = Modifier.padding(
                     top = GeneratorScreenDefaults.saveButtonTopPadding,
                     bottom = GeneratorScreenDefaults.saveButtonBottomPadding
@@ -171,10 +174,10 @@ private fun QrGenerationError.toMessageResId(): Int = when (this) {
 }
 
 private object GeneratorScreenDefaults {
-    val screenHorizontalPadding = 16.dp
-    val sectionSpacing = 16.dp
-    val saveButtonTopPadding = 10.dp
-    val saveButtonBottomPadding = 16.dp
+    val screenHorizontalPadding = BrutalSpacing.Space16
+    val sectionSpacing = BrutalSpacing.Space16
+    val saveButtonTopPadding = BrutalSpacing.Space10
+    val saveButtonBottomPadding = BrutalSpacing.Space16
     val saveButtonElevation = 0.dp
-    val errorTopPadding = 8.dp
+    val errorTopPadding = BrutalSpacing.Space8
 }

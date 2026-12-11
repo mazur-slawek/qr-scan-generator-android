@@ -31,10 +31,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
+import software.mazur.brutalkit.BrutalButton
+import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.qrezzy.R
 import software.mazur.qrezzy.core.designsystem.components.QrezzyAnimatedBackground
 import software.mazur.qrezzy.core.designsystem.components.QrezzyBranding
-import software.mazur.qrezzy.core.designsystem.components.QrezzyButton
 
 @Composable
 fun SplashScreen(onGetStartedClick: () -> Unit) {
@@ -95,7 +96,7 @@ fun SplashScreen(onGetStartedClick: () -> Unit) {
                 QrezzyBranding()
             }
 
-            QrezzyButton(
+            BrutalButton(
                 text = stringResource(id = R.string.button_get_started),
                 onClick = onGetStartedClick,
                 rightIcon = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
@@ -113,8 +114,8 @@ private object SplashScreenDefaults {
 
     object Layout {
         const val BRANDING_WEIGHT = 1f
-        val contentHorizontalPadding = 16.dp
-        val brandingSpacing = 32.dp
+        val contentHorizontalPadding = BrutalSpacing.Space16
+        val brandingSpacing = BrutalSpacing.Space32
         val buttonBottomPadding = 70.dp
     }
 

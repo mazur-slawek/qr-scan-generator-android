@@ -17,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.qrezzy.R
 
 @Composable
@@ -53,7 +54,7 @@ fun HistoryListFooter() {
 
 private object HistoryListFooterDefaults {
     val imageHeight = 140.dp
-    val horizontalPadding = 32.dp
-    val imageTitleSpacing = 16.dp
-    val titleSubtitleSpacing = 4.dp
+    val horizontalPadding = BrutalSpacing.Space32
+    val imageTitleSpacing = BrutalSpacing.Space16
+    val titleSubtitleSpacing = BrutalSpacing.Space4
 }

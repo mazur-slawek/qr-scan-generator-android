@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -20,12 +21,13 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.EntryPointAccessors
+import software.mazur.brutalkit.BrutalButton
+import software.mazur.brutalkit.BrutalSpacing
+import software.mazur.brutalkit.BrutalTopBar
+import software.mazur.brutalkit.BrutalTopBarButton
 import software.mazur.qrezzy.R
 import software.mazur.qrezzy.core.common.di.QrSharingEntryPoint
 import software.mazur.qrezzy.core.common.sharing.QrSharingService
-import software.mazur.qrezzy.core.designsystem.components.QrezzyButton
-import software.mazur.qrezzy.core.designsystem.components.QrezzyTopBar
-import software.mazur.qrezzy.core.designsystem.components.QrezzyTopBarButton
 import software.mazur.qrezzy.core.designsystem.components.qrezzyQr.QrezzyCustomizeQrDialog
 import software.mazur.qrezzy.core.designsystem.components.qrezzyQr.QrezzyQrPreview
 import software.mazur.qrezzy.core.designsystem.components.qrezzyQrDetails.QrezzyQrInfo
@@ -95,20 +97,36 @@ fun HistoryDetailsScreen(onBackClick: () -> Unit, viewModel: HistoryDetailsViewM
     }
 
     Column(modifier = Modifier.padding(horizontal = HistoryDetailsScreenDefaults.screenHorizontalPadding)) {
-        QrezzyTopBar(
-            titleResId = R.string.history_details_title,
-            subtitleResId = R.string.history_details_subtitle,
-            onBackClick = onBackClick
+        BrutalTopBar(
+            title = stringResource(R.string.history_details_title),
+            subtitle = stringResource(R.string.history_details_subtitle),
+            titleIcon = painterResource(R.drawable.qrezzy_sparkles),
+            navigation = {
+                BrutalTopBarButton(
+                    onClick = onBackClick,
+                    iconPainter = painterResource(R.drawable.qrezzy_arrow_back),
+                    label = stringResource(R.string.accessibility_back),
+                    iconTint = MaterialTheme.colorScheme.onSurface
+                )
+            }
         ) {
-            QrezzyTopBarButton(
+            BrutalTopBarButton(
+                label = stringResource(
+                    if (uiState.qr?.isFavorite == true) {
+                        R.string.accessibility_remove_favorite
+                    } else {
+                        R.string.accessibility_add_favorite
+                    }
+                ),
                 iconPainter = painterResource(
                     if (uiState.qr?.isFavorite == true) R.drawable.qrezzy_favorite_on else R.drawable.qrezzy_favorite_off
                 ),
                 iconTint = if (uiState.qr?.isFavorite == true) Color.Unspecified else QrezzyYellowDark,
                 onClick = viewModel::onFavoriteClick
             )
-            Spacer(modifier = Modifier.width(10.dp))
-            QrezzyTopBarButton(
+            Spacer(modifier = Modifier.width(BrutalSpacing.Space10))
+            BrutalTopBarButton(
+                label = stringResource(R.string.customize_qr_title),
                 iconPainter = painterResource(R.drawable.qrezzy_edit),
                 onClick = viewModel::onCustomizeQrClick
             )
@@ -131,19 +149,19 @@ fun HistoryDetailsScreen(onBackClick: () -> Unit, viewModel: HistoryDetailsViewM
 private fun HistoryDetailsActions(onShareClick: () -> Unit, onDownloadClick: () -> Unit, onDeleteClick: () -> Unit) {
     Column {
         Spacer(modifier = Modifier.height(HistoryDetailsScreenDefaults.buttonSpacing * 2))
-        QrezzyButton(
+        BrutalButton(
             elevation = 0.dp,
             onClick = onShareClick,
             text = stringResource(R.string.history_details_share)
         )
         Spacer(modifier = Modifier.height(HistoryDetailsScreenDefaults.buttonSpacing))
-        QrezzyButton(
+        BrutalButton(
             elevation = 0.dp,
             onClick = onDownloadClick,
             text = stringResource(R.string.history_details_download)
         )
         Spacer(modifier = Modifier.height(HistoryDetailsScreenDefaults.buttonSpacing * 2))
-        QrezzyButton(
+        BrutalButton(
             elevation = 0.dp,
             containerColor = QrezzyPink,
             depthColor = QrezzyYellowDark,
@@ -163,6 +181,6 @@ private fun rememberQrSharingService(): QrSharingService {
 }
 
 private object HistoryDetailsScreenDefaults {
-    val screenHorizontalPadding = 16.dp
-    val buttonSpacing = 8.dp
+    val screenHorizontalPadding = BrutalSpacing.Space16
+    val buttonSpacing = BrutalSpacing.Space8
 }

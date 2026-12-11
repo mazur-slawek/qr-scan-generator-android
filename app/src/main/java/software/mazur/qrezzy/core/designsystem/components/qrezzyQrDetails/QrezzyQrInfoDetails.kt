@@ -28,8 +28,9 @@ import androidx.compose.ui.unit.sp
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import software.mazur.brutalkit.BrutalListSection
+import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.qrezzy.R
-import software.mazur.qrezzy.core.designsystem.components.QrezzyListSection
 import software.mazur.qrezzy.core.designsystem.extensions.ui
 import software.mazur.qrezzy.core.designsystem.theme.QrezzyPurple
 import software.mazur.qrezzy.core.designsystem.theme.QrezzyPurpleDark
@@ -38,7 +39,7 @@ import software.mazur.qrezzy.domain.qr.model.Qr
 @Composable
 fun QrezzyQrInfoDetails(qr: Qr, modifier: Modifier = Modifier) {
     val qrTypeUi = qr.type.ui
-    QrezzyListSection(title = stringResource(R.string.qr_details_section_content)) {
+    BrutalListSection(title = stringResource(R.string.qr_details_section_content)) {
         Column(
             modifier = modifier
                 .fillMaxWidth()
@@ -144,11 +145,11 @@ private object QrezzyQrInfoDetailsDefaults {
 
     object Container {
         val borderWidth = 0.5.dp
-        val padding = 12.dp
+        val padding = BrutalSpacing.Space12
     }
 
     object Divider {
-        val verticalPadding = 8.dp
+        val verticalPadding = BrutalSpacing.Space8
     }
 
     object Text {
@@ -157,6 +158,6 @@ private object QrezzyQrInfoDetailsDefaults {
 
     object Icon {
         val borderWidth = 1.5.dp
-        val padding = 12.dp
+        val padding = BrutalSpacing.Space12
     }
 }

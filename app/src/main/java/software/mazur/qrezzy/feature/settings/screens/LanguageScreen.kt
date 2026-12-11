@@ -9,25 +9,41 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import software.mazur.brutalkit.BrutalListItem
+import software.mazur.brutalkit.BrutalListSection
+import software.mazur.brutalkit.BrutalRadioButton
+import software.mazur.brutalkit.BrutalSpacing
+import software.mazur.brutalkit.BrutalTopBar
+import software.mazur.brutalkit.BrutalTopBarButton
 import software.mazur.qrezzy.R
 import software.mazur.qrezzy.core.designsystem.components.QrezzyAnimatedStars
-import software.mazur.qrezzy.core.designsystem.components.QrezzyListItem
-import software.mazur.qrezzy.core.designsystem.components.QrezzyListSection
-import software.mazur.qrezzy.core.designsystem.components.QrezzyRadioButton
-import software.mazur.qrezzy.core.designsystem.components.QrezzyTopBar
 import software.mazur.qrezzy.core.designsystem.theme.QrezzyMintDark
 import software.mazur.qrezzy.domain.settings.model.AppLanguage
 
 @Composable
 fun LanguageScreen(selectedLanguage: AppLanguage, onLanguageSelected: (AppLanguage) -> Unit, onBackClick: () -> Unit) {
     Column(modifier = Modifier.padding(horizontal = LanguageScreenDefaults.horizontalPadding)) {
-        QrezzyTopBar(onBackClick = onBackClick, titleResId = R.string.language_screen_title)
+        BrutalTopBar(
+            title = stringResource(R.string.language_screen_title),
+            titleIcon = painterResource(R.drawable.qrezzy_sparkles),
+            navigation = {
+                BrutalTopBarButton(
+                    onClick = onBackClick,
+                    iconPainter = painterResource(R.drawable.qrezzy_arrow_back),
+                    label = stringResource(R.string.accessibility_back),
+                    iconTint = MaterialTheme.colorScheme.onSurface
+                )
+            }
+        )
         QrezzyAnimatedStars(modifier = Modifier.fillMaxSize(), starsCount = LanguageScreenDefaults.STARS_COUNT) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
@@ -44,82 +60,82 @@ fun LanguageScreen(selectedLanguage: AppLanguage, onLanguageSelected: (AppLangua
                     )
                 }
                 item {
-                    QrezzyListSection(title = stringResource(R.string.language_screen_subtitle)) {
-                        Column {
-                            QrezzyListItem(
+                    BrutalListSection(title = stringResource(R.string.language_screen_subtitle)) {
+                        Column(modifier = Modifier.selectableGroup()) {
+                            BrutalListItem(
                                 iconPainter = painterResource(R.drawable.language_english),
                                 iconSize = LanguageScreenDefaults.iconSize,
                                 title = stringResource(R.string.language_english),
-                                trailing = {
-                                    QrezzyRadioButton(
-                                        selected = selectedLanguage == AppLanguage.ENGLISH,
-                                        onClick = { onLanguageSelected(AppLanguage.ENGLISH) }
-                                    )
-                                },
+                                modifier = Modifier.selectable(
+                                    selected = selectedLanguage == AppLanguage.ENGLISH,
+                                    onClick = { onLanguageSelected(AppLanguage.ENGLISH) },
+                                    role = Role.RadioButton
+                                ),
+                                trailing = { BrutalRadioButton(selected = selectedLanguage == AppLanguage.ENGLISH, onClick = null) },
                                 iconBackgroundColor = if (selectedLanguage == AppLanguage.ENGLISH) {
                                     QrezzyMintDark
                                 } else {
                                     MaterialTheme.colorScheme.surfaceTint.copy(alpha = 0.5f)
                                 }
                             )
-                            QrezzyListItem(
+                            BrutalListItem(
                                 iconPainter = painterResource(R.drawable.language_polish),
                                 iconSize = LanguageScreenDefaults.iconSize,
                                 title = stringResource(R.string.language_polish),
-                                trailing = {
-                                    QrezzyRadioButton(
-                                        selected = selectedLanguage == AppLanguage.POLISH,
-                                        onClick = { onLanguageSelected(AppLanguage.POLISH) }
-                                    )
-                                },
+                                modifier = Modifier.selectable(
+                                    selected = selectedLanguage == AppLanguage.POLISH,
+                                    onClick = { onLanguageSelected(AppLanguage.POLISH) },
+                                    role = Role.RadioButton
+                                ),
+                                trailing = { BrutalRadioButton(selected = selectedLanguage == AppLanguage.POLISH, onClick = null) },
                                 iconBackgroundColor = if (selectedLanguage == AppLanguage.POLISH) {
                                     QrezzyMintDark
                                 } else {
                                     MaterialTheme.colorScheme.surfaceTint.copy(alpha = 0.5f)
                                 }
                             )
-                            QrezzyListItem(
+                            BrutalListItem(
                                 iconPainter = painterResource(R.drawable.language_german),
                                 iconSize = LanguageScreenDefaults.iconSize,
                                 title = stringResource(R.string.language_german),
-                                trailing = {
-                                    QrezzyRadioButton(
-                                        selected = selectedLanguage == AppLanguage.GERMAN,
-                                        onClick = { onLanguageSelected(AppLanguage.GERMAN) }
-                                    )
-                                },
+                                modifier = Modifier.selectable(
+                                    selected = selectedLanguage == AppLanguage.GERMAN,
+                                    onClick = { onLanguageSelected(AppLanguage.GERMAN) },
+                                    role = Role.RadioButton
+                                ),
+                                trailing = { BrutalRadioButton(selected = selectedLanguage == AppLanguage.GERMAN, onClick = null) },
                                 iconBackgroundColor = if (selectedLanguage == AppLanguage.GERMAN) {
                                     QrezzyMintDark
                                 } else {
                                     MaterialTheme.colorScheme.surfaceTint.copy(alpha = 0.5f)
                                 }
                             )
-                            QrezzyListItem(
+                            BrutalListItem(
                                 iconPainter = painterResource(R.drawable.language_ukrainian),
                                 iconSize = LanguageScreenDefaults.iconSize,
                                 title = stringResource(R.string.language_ukrainian),
-                                trailing = {
-                                    QrezzyRadioButton(
-                                        selected = selectedLanguage == AppLanguage.UKRAINIAN,
-                                        onClick = { onLanguageSelected(AppLanguage.UKRAINIAN) }
-                                    )
-                                },
+                                modifier = Modifier.selectable(
+                                    selected = selectedLanguage == AppLanguage.UKRAINIAN,
+                                    onClick = { onLanguageSelected(AppLanguage.UKRAINIAN) },
+                                    role = Role.RadioButton
+                                ),
+                                trailing = { BrutalRadioButton(selected = selectedLanguage == AppLanguage.UKRAINIAN, onClick = null) },
                                 iconBackgroundColor = if (selectedLanguage == AppLanguage.UKRAINIAN) {
                                     QrezzyMintDark
                                 } else {
                                     MaterialTheme.colorScheme.surfaceTint.copy(alpha = 0.5f)
                                 }
                             )
-                            QrezzyListItem(
+                            BrutalListItem(
                                 iconPainter = painterResource(R.drawable.language_italian),
                                 iconSize = LanguageScreenDefaults.iconSize,
                                 title = stringResource(R.string.language_italian),
-                                trailing = {
-                                    QrezzyRadioButton(
-                                        selected = selectedLanguage == AppLanguage.ITALIAN,
-                                        onClick = { onLanguageSelected(AppLanguage.ITALIAN) }
-                                    )
-                                },
+                                modifier = Modifier.selectable(
+                                    selected = selectedLanguage == AppLanguage.ITALIAN,
+                                    onClick = { onLanguageSelected(AppLanguage.ITALIAN) },
+                                    role = Role.RadioButton
+                                ),
+                                trailing = { BrutalRadioButton(selected = selectedLanguage == AppLanguage.ITALIAN, onClick = null) },
                                 iconBackgroundColor = if (selectedLanguage == AppLanguage.ITALIAN) {
                                     QrezzyMintDark
                                 } else {
@@ -137,9 +153,9 @@ fun LanguageScreen(selectedLanguage: AppLanguage, onLanguageSelected: (AppLangua
 
 private object LanguageScreenDefaults {
     const val STARS_COUNT = 150
-    val horizontalPadding = 16.dp
-    val itemSpacing = 16.dp
-    val imageTopPadding = 16.dp
+    val horizontalPadding = BrutalSpacing.Space16
+    val itemSpacing = BrutalSpacing.Space16
+    val imageTopPadding = BrutalSpacing.Space16
     val imageHeight = 150.dp
     val iconSize = 40.dp
 }

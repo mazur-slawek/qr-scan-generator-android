@@ -6,9 +6,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
+import software.mazur.brutalkit.BrutalSpacing
+import software.mazur.brutalkit.BrutalTextInput
 import software.mazur.qrezzy.R
-import software.mazur.qrezzy.core.designsystem.components.QrezzyTextInput
 import software.mazur.qrezzy.feature.generator.mapper.keyboardOptions
 import software.mazur.qrezzy.feature.generator.mapper.maxLength
 import software.mazur.qrezzy.feature.generator.mapper.placeholderResId
@@ -176,7 +176,7 @@ fun QrTypeForm(
 private fun FormColumn(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(BrutalSpacing.Space12)
     ) {
         content()
     }
@@ -196,14 +196,14 @@ private fun QrTextField(
         is QrFieldError.MaxLength -> stringResource(R.string.qr_input_field_error_max_length, error.maxLength)
         null -> null
     }
-    QrezzyTextInput(
+    BrutalTextInput(
         value = value,
         title = title,
         placeholder = stringResource(field.placeholderResId),
         modifier = modifier.fillMaxWidth(),
         onValueChange = { newValue -> onChange(field, newValue) },
         singleLine = field !== QrInputField.Text && field !== QrInputField.EmailBody,
-        maxLength = field.maxLength,
+        maxLength = field.maxLength + 1, // Allow the validator to report an exceeded limit.
         keyboardOptions = field.keyboardOptions,
         errorText = errorText
     )

@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.qrezzy.R
 import software.mazur.qrezzy.core.designsystem.theme.QrezzyMint
 import software.mazur.qrezzy.core.designsystem.theme.QrezzyPurple
@@ -101,8 +102,8 @@ fun HistorySearchBar(query: String, onQueryChange: (String) -> Unit, onClearClic
 private object HistorySearchBarDefaults {
     val height = 48.dp
     val borderWidth = 1.5.dp
-    val horizontalPadding = 12.dp
-    val textHorizontalPadding = 10.dp
+    val horizontalPadding = BrutalSpacing.Space12
+    val textHorizontalPadding = BrutalSpacing.Space10
     const val DISABLED_ALPHA = 0.4f
     const val TEXT_FIELD_WEIGHT = 1f
 }

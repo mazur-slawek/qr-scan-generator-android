@@ -21,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.qrezzy.R
 import software.mazur.qrezzy.core.designsystem.theme.QrezzyYellow
 import software.mazur.qrezzy.core.designsystem.theme.QrezzyYellowDark
@@ -76,7 +77,7 @@ private object QrezzyHistoryLimitPopupDefaults {
 
     const val BACKGROUND_ALPHA = 0.5f
     val imageHeight = 90.dp
-    val contentPadding = 16.dp
-    val contentSpacing = 16.dp
-    val textSpacing = 6.dp
+    val contentPadding = BrutalSpacing.Space16
+    val contentSpacing = BrutalSpacing.Space16
+    val textSpacing = BrutalSpacing.Space6
 }

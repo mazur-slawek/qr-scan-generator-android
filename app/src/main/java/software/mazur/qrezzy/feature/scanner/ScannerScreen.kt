@@ -29,12 +29,13 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import software.mazur.brutalkit.BrutalButton
+import software.mazur.brutalkit.BrutalNotice
+import software.mazur.brutalkit.BrutalSpacing
+import software.mazur.brutalkit.BrutalTopBar
+import software.mazur.brutalkit.BrutalTopBarButton
 import software.mazur.qrezzy.R
-import software.mazur.qrezzy.core.designsystem.components.QrezzyButton
 import software.mazur.qrezzy.core.designsystem.components.QrezzyHistoryLimitPopup
-import software.mazur.qrezzy.core.designsystem.components.QrezzyPopup
-import software.mazur.qrezzy.core.designsystem.components.QrezzyTopBar
-import software.mazur.qrezzy.core.designsystem.components.QrezzyTopBarButton
 import software.mazur.qrezzy.core.designsystem.theme.QrezzyMint
 import software.mazur.qrezzy.core.designsystem.theme.QrezzyPink
 import software.mazur.qrezzy.core.designsystem.theme.QrezzyPurple
@@ -116,8 +117,13 @@ fun ScannerScreen(viewModel: ScannerViewModel = hiltViewModel()) {
     }
 
     Column(modifier = Modifier.padding(horizontal = ScannerScreenDefaults.horizontalPadding)) {
-        QrezzyTopBar(titleResId = R.string.navigation_title_scan, subtitleResId = R.string.navigation_subtitle_scan) {
-            QrezzyTopBarButton(
+        BrutalTopBar(
+            title = stringResource(R.string.navigation_title_scan),
+            subtitle = stringResource(R.string.navigation_subtitle_scan),
+            titleIcon = painterResource(R.drawable.qrezzy_sparkles)
+        ) {
+            BrutalTopBarButton(
+                label = stringResource(if (uiState.isTorchEnabled) R.string.accessibility_torch_off else R.string.accessibility_torch_on),
                 onClick = viewModel::onTorchClick,
                 enabled = uiState.isScanning,
                 iconPainter = painterResource(
@@ -138,7 +144,7 @@ fun ScannerScreen(viewModel: ScannerViewModel = hiltViewModel()) {
         }
         if (uiState.mode == Mode.Idle) {
             Spacer(modifier = Modifier.height(ScannerScreenDefaults.previewButtonSpacing))
-            QrezzyButton(
+            BrutalButton(
                 onClick = {
                     if (context.hasCameraPermission()) {
                         viewModel.onStartScanning()
@@ -151,7 +157,7 @@ fun ScannerScreen(viewModel: ScannerViewModel = hiltViewModel()) {
             )
         } else if (uiState.mode == Mode.Scanning) {
             Spacer(modifier = Modifier.height(ScannerScreenDefaults.previewButtonSpacing))
-            QrezzyButton(
+            BrutalButton(
                 onClick = { viewModel.onStopScanning() },
                 text = stringResource(R.string.scanner_action_stop),
                 containerColor = QrezzyPink,
@@ -160,7 +166,7 @@ fun ScannerScreen(viewModel: ScannerViewModel = hiltViewModel()) {
             )
         }
         Spacer(modifier = Modifier.height(ScannerScreenDefaults.buttonsSpacing))
-        QrezzyButton(
+        BrutalButton(
             onClick = { imagePickerLauncher.launch("image/*") },
             elevation = 0.dp,
             containerColor = QrezzyYellow,
@@ -168,14 +174,14 @@ fun ScannerScreen(viewModel: ScannerViewModel = hiltViewModel()) {
             text = stringResource(R.string.scanner_action_select_image)
         )
         Spacer(modifier = Modifier.height(ScannerScreenDefaults.buttonPopupSpacing))
-        QrezzyPopup(
-            imageResId = popupContent.imageResId,
-            titleResId = popupContent.titleResId,
-            descriptionResId = popupContent.descriptionResId
+        BrutalNotice(
+            illustration = painterResource(popupContent.imageResId),
+            title = stringResource(popupContent.titleResId),
+            description = stringResource(popupContent.descriptionResId)
         )
         if (uiState.mode == Mode.PermissionDenied) {
             Spacer(modifier = Modifier.height(ScannerScreenDefaults.buttonPopupSpacing))
-            QrezzyButton(
+            BrutalButton(
                 onClick = { context.openAppSettings() },
                 text = stringResource(R.string.scanner_action_open_settings),
                 containerColor = QrezzyYellow,
@@ -218,11 +224,11 @@ private fun Context.openAppSettings() {
 }
 
 private object ScannerScreenDefaults {
-    val horizontalPadding = 16.dp
-    val topBarPreviewSpacing = 16.dp
-    val previewButtonSpacing = 20.dp
-    val buttonPopupSpacing = 16.dp
-    val buttonsSpacing = 10.dp
-    val bottomSpacing = 16.dp
+    val horizontalPadding = BrutalSpacing.Space16
+    val topBarPreviewSpacing = BrutalSpacing.Space16
+    val previewButtonSpacing = BrutalSpacing.Space20
+    val buttonPopupSpacing = BrutalSpacing.Space16
+    val buttonsSpacing = BrutalSpacing.Space10
+    val bottomSpacing = BrutalSpacing.Space16
     const val PREVIEW_WEIGHT = 1f
 }

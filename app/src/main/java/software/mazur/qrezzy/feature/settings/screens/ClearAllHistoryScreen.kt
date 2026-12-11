@@ -9,17 +9,20 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import software.mazur.brutalkit.BrutalButton
+import software.mazur.brutalkit.BrutalListItem
+import software.mazur.brutalkit.BrutalListSection
+import software.mazur.brutalkit.BrutalSpacing
+import software.mazur.brutalkit.BrutalTopBar
+import software.mazur.brutalkit.BrutalTopBarButton
 import software.mazur.qrezzy.R
 import software.mazur.qrezzy.core.designsystem.components.QrezzyAnimatedStars
-import software.mazur.qrezzy.core.designsystem.components.QrezzyButton
-import software.mazur.qrezzy.core.designsystem.components.QrezzyListItem
-import software.mazur.qrezzy.core.designsystem.components.QrezzyListSection
-import software.mazur.qrezzy.core.designsystem.components.QrezzyTopBar
 import software.mazur.qrezzy.core.designsystem.theme.QrezzyPink
 import software.mazur.qrezzy.core.designsystem.theme.QrezzyPinkDark
 import software.mazur.qrezzy.core.designsystem.theme.QrezzyPurpleDark
@@ -44,7 +47,18 @@ fun ClearAllHistoryScreen(
         )
     }
     Column(modifier = Modifier.padding(horizontal = ClearAllHistoryScreenDefaults.contentPadding)) {
-        QrezzyTopBar(onBackClick = onBackClick, titleResId = R.string.clear_history_screen_title)
+        BrutalTopBar(
+            title = stringResource(R.string.clear_history_screen_title),
+            titleIcon = painterResource(R.drawable.qrezzy_sparkles),
+            navigation = {
+                BrutalTopBarButton(
+                    onClick = onBackClick,
+                    iconPainter = painterResource(R.drawable.qrezzy_arrow_back),
+                    label = stringResource(R.string.accessibility_back),
+                    iconTint = MaterialTheme.colorScheme.onSurface
+                )
+            }
+        )
         QrezzyAnimatedStars(
             modifier = Modifier
                 .weight(1f)
@@ -66,16 +80,16 @@ fun ClearAllHistoryScreen(
                     )
                 }
                 item {
-                    QrezzyListSection(title = stringResource(R.string.clear_history_screen_subtitle)) {
+                    BrutalListSection(title = stringResource(R.string.clear_history_screen_subtitle)) {
                         Column {
-                            QrezzyListItem(
+                            BrutalListItem(
                                 iconPainter = painterResource(R.drawable.qrezzy_delete),
                                 iconSize = ClearAllHistoryScreenDefaults.iconSize,
                                 title = stringResource(R.string.clear_history_current_items_title),
                                 value = itemsCount.toString(),
                                 iconBackgroundColor = QrezzyPinkDark
                             )
-                            QrezzyListItem(
+                            BrutalListItem(
                                 iconPainter = painterResource(R.drawable.qrezzy_calendar),
                                 iconSize = ClearAllHistoryScreenDefaults.iconSize,
                                 title = stringResource(R.string.clear_history_latest_item_title),
@@ -89,7 +103,7 @@ fun ClearAllHistoryScreen(
                 item { Spacer(modifier = Modifier.height(ClearAllHistoryScreenDefaults.itemSpacing)) }
             }
         }
-        QrezzyButton(
+        BrutalButton(
             text = stringResource(R.string.clear_history_button),
             onClick = onClearAllHistoryClick,
             enabled = itemsCount > 0,
@@ -109,9 +123,9 @@ private fun Long?.toDisplayDate(): String {
 
 private object ClearAllHistoryScreenDefaults {
     const val STARS_COUNT = 150
-    val contentPadding = 16.dp
-    val itemSpacing = 16.dp
-    val imageTopPadding = 16.dp
+    val contentPadding = BrutalSpacing.Space16
+    val itemSpacing = BrutalSpacing.Space16
+    val imageTopPadding = BrutalSpacing.Space16
     val imageHeight = 150.dp
     val iconSize = 40.dp
 }

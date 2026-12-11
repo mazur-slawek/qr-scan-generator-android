@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.qrezzy.R
 import software.mazur.qrezzy.core.designsystem.extensions.label
 import software.mazur.qrezzy.core.designsystem.extensions.ui
@@ -123,7 +124,7 @@ private fun HistoryTrailingIcon(isDeleteModeEnabled: Boolean, isSelected: Boolea
         IconButton(
             onClick = onFavoriteClick,
             modifier = Modifier
-                .padding(end = 10.dp)
+                .padding(end = BrutalSpacing.Space10)
                 .size(30.dp)
         ) {
             Icon(
@@ -153,9 +154,9 @@ private fun Long.toHistoryTime(): String =
     SimpleDateFormat(HistoryListItemDefaults.Date.TIME_FORMAT, Locale.getDefault()).format(Date(this))
 
 private object HistoryListItemDefaults {
-    val contentPadding = 16.dp
-    val iconTextSpacing = 16.dp
-    val textSpacing = 2.dp
+    val contentPadding = BrutalSpacing.Space16
+    val iconTextSpacing = BrutalSpacing.Space16
+    val textSpacing = BrutalSpacing.Space2
     const val TEXT_WEIGHT = 1f
     const val TITLE_MAX_LINES = 1
     const val SUBTITLE_MAX_LINES = 1
@@ -163,7 +164,7 @@ private object HistoryListItemDefaults {
     object Icon {
         val borderWidth = 1.5.dp
         val elevation = 1.5.dp
-        val padding = 8.dp
+        val padding = BrutalSpacing.Space8
     }
 
     object Date {

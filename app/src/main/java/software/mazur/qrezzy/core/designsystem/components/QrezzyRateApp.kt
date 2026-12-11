@@ -9,6 +9,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import software.mazur.brutalkit.BrutalListItem
+import software.mazur.brutalkit.BrutalListSection
 import software.mazur.qrezzy.R
 import software.mazur.qrezzy.core.designsystem.theme.QrezzyMintDark
 import software.mazur.qrezzy.core.designsystem.theme.QrezzyPurpleDark
@@ -19,9 +21,9 @@ fun QrezzyRateApp(title: String) {
     val context = LocalContext.current
     val shareText = stringResource(R.string.rate_app_share_text)
     val feedbackSubject = stringResource(R.string.rate_app_feedback_subject)
-    QrezzyListSection(title = title) {
+    BrutalListSection(title = title) {
         Column {
-            QrezzyListItem(
+            BrutalListItem(
                 iconPainter = painterResource(R.drawable.qrezzy_rate),
                 title = stringResource(R.string.rate_app_title),
                 subtitle = stringResource(R.string.rate_app_subtitle),
@@ -29,7 +31,7 @@ fun QrezzyRateApp(title: String) {
                 iconSize = QrezzyRateAppDefaults.IconSize,
                 onClick = { launchPlayStore(context) }
             )
-            QrezzyListItem(
+            BrutalListItem(
                 iconPainter = painterResource(R.drawable.qrezzy_share),
                 title = stringResource(R.string.rate_app_share_title),
                 subtitle = stringResource(R.string.rate_app_share_subtitle),
@@ -37,7 +39,7 @@ fun QrezzyRateApp(title: String) {
                 iconSize = QrezzyRateAppDefaults.IconSize,
                 onClick = { shareApplication(context = context, text = shareText) }
             )
-            QrezzyListItem(
+            BrutalListItem(
                 iconPainter = painterResource(R.drawable.qrezzy_email),
                 title = stringResource(R.string.rate_app_feedback_title),
                 subtitle = stringResource(R.string.rate_app_feedback_subtitle),

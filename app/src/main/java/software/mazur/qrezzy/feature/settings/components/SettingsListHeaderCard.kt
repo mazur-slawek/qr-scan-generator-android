@@ -13,16 +13,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import software.mazur.brutalkit.BrutalListSection
+import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.qrezzy.R
 import software.mazur.qrezzy.core.designsystem.components.QrezzyAnimatedStars
 import software.mazur.qrezzy.core.designsystem.components.QrezzyAppVersion
-import software.mazur.qrezzy.core.designsystem.components.QrezzyListSection
 import software.mazur.qrezzy.core.designsystem.theme.LocalIsDarkTheme
 
 @Composable
 fun SettingsListHeaderCard(modifier: Modifier = Modifier) {
     val isDarkTheme = LocalIsDarkTheme.current
-    QrezzyListSection(modifier = modifier.wrapContentSize()) {
+    BrutalListSection(modifier = modifier.wrapContentSize()) {
         QrezzyAnimatedStars(
             starsCount = SettingsListHeaderDefaults.STARTS_COUNT,
             modifier = Modifier.height(SettingsListHeaderDefaults.headerHeight)
@@ -72,11 +73,11 @@ fun SettingsListHeaderCard(modifier: Modifier = Modifier) {
 private object SettingsListHeaderDefaults {
     const val STARTS_COUNT = 80
     const val LOGO_WEIGHT = 1f
-    val padding = 16.dp
+    val padding = BrutalSpacing.Space16
     val headerHeight = 150.dp
     val logoHeight = 47.dp
     val sloganHeight = 13.dp
-    val contentSpacing = 16.dp
+    val contentSpacing = BrutalSpacing.Space16
     val sloganTopSpacing = 13.dp
-    val sloganStartPadding = 4.dp
+    val sloganStartPadding = BrutalSpacing.Space4
 }

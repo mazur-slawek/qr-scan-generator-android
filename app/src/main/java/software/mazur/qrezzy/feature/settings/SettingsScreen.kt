@@ -13,13 +13,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import software.mazur.brutalkit.BrutalListItem
+import software.mazur.brutalkit.BrutalListSection
+import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.brutalkit.BrutalSwitch
+import software.mazur.brutalkit.BrutalTopBar
+import software.mazur.brutalkit.BrutalTopBarButton
 import software.mazur.qrezzy.R
 import software.mazur.qrezzy.core.designsystem.components.QrezzyCopyright
-import software.mazur.qrezzy.core.designsystem.components.QrezzyListItem
-import software.mazur.qrezzy.core.designsystem.components.QrezzyListSection
-import software.mazur.qrezzy.core.designsystem.components.QrezzyTopBar
-import software.mazur.qrezzy.core.designsystem.components.QrezzyTopBarButton
 import software.mazur.qrezzy.core.designsystem.theme.QrezzyMintDark
 import software.mazur.qrezzy.core.designsystem.theme.QrezzyPinkDark
 import software.mazur.qrezzy.core.designsystem.theme.QrezzyPurpleDark
@@ -46,11 +47,16 @@ fun SettingsScreen(
     onVibrationEnabledChanged: (Boolean) -> Unit
 ) {
     Column(modifier = Modifier.padding(horizontal = SettingsScreenDefaults.horizontalPadding)) {
-        QrezzyTopBar(
-            titleResId = R.string.navigation_title_settings,
-            subtitleResId = R.string.navigation_subtitle_settings
+        BrutalTopBar(
+            title = stringResource(R.string.navigation_title_settings),
+            subtitle = stringResource(R.string.navigation_subtitle_settings),
+            titleIcon = painterResource(R.drawable.qrezzy_sparkles)
         ) {
-            QrezzyTopBarButton(onClick = onDonateClick, iconPainter = painterResource(R.drawable.qrezzy_donate))
+            BrutalTopBarButton(
+                label = stringResource(R.string.donate_screen_title),
+                onClick = onDonateClick,
+                iconPainter = painterResource(R.drawable.qrezzy_donate)
+            )
         }
 
         LazyColumn(
@@ -60,9 +66,9 @@ fun SettingsScreen(
             item { SettingsListHeaderCard(modifier = Modifier.padding(top = SettingsScreenDefaults.topPadding)) }
 
             item {
-                QrezzyListSection(title = stringResource(R.string.settings_section_general)) {
+                BrutalListSection(title = stringResource(R.string.settings_section_general)) {
                     Column {
-                        QrezzyListItem(
+                        BrutalListItem(
                             iconPainter = painterResource(R.drawable.qrezzy_language),
                             title = stringResource(R.string.settings_language),
                             value = uiState.language.displayName(),
@@ -70,7 +76,7 @@ fun SettingsScreen(
                             iconBackgroundColor = QrezzyYellowDark,
                             onClick = onLanguageClick
                         )
-                        QrezzyListItem(
+                        BrutalListItem(
                             iconPainter = painterResource(R.drawable.qrezzy_theme),
                             title = stringResource(R.string.settings_theme),
                             value = uiState.theme.displayName(),
@@ -83,10 +89,10 @@ fun SettingsScreen(
             }
 
             item {
-                QrezzyListSection(title = stringResource(R.string.settings_section_scanner)) {
+                BrutalListSection(title = stringResource(R.string.settings_section_scanner)) {
                     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
                         Column {
-                            QrezzyListItem(
+                            BrutalListItem(
                                 iconPainter = painterResource(R.drawable.qrezzy_autosave),
                                 title = stringResource(R.string.settings_auto_save_scanned_qr),
                                 trailing = {
@@ -98,7 +104,7 @@ fun SettingsScreen(
                                 iconSize = SettingsScreenDefaults.iconSize,
                                 iconBackgroundColor = QrezzyMintDark
                             )
-                            QrezzyListItem(
+                            BrutalListItem(
                                 iconPainter = painterResource(R.drawable.qrezzy_vibro),
                                 title = stringResource(R.string.settings_vibrate_on_scan),
                                 trailing = {
@@ -116,9 +122,9 @@ fun SettingsScreen(
             }
 
             item {
-                QrezzyListSection(title = stringResource(R.string.settings_section_history)) {
+                BrutalListSection(title = stringResource(R.string.settings_section_history)) {
                     Column {
-                        QrezzyListItem(
+                        BrutalListItem(
                             iconPainter = painterResource(R.drawable.qrezzy_history_limit),
                             title = stringResource(R.string.settings_max_history_items),
                             value = uiState.historyLimit.displayName(),
@@ -126,7 +132,7 @@ fun SettingsScreen(
                             iconSize = SettingsScreenDefaults.iconSize,
                             iconBackgroundColor = QrezzyYellowDark
                         )
-                        QrezzyListItem(
+                        BrutalListItem(
                             iconPainter = painterResource(R.drawable.qrezzy_delete),
                             title = stringResource(R.string.settings_clear_all_history),
                             titleColor = QrezzyPinkDark,
@@ -140,37 +146,37 @@ fun SettingsScreen(
             }
 
             item {
-                QrezzyListSection(title = stringResource(R.string.settings_section_support)) {
+                BrutalListSection(title = stringResource(R.string.settings_section_support)) {
                     Column {
-                        QrezzyListItem(
+                        BrutalListItem(
                             iconPainter = painterResource(R.drawable.qrezzy_privacy),
                             title = stringResource(R.string.settings_privacy),
                             onClick = onPrivacyClick,
                             iconSize = SettingsScreenDefaults.iconSize,
                             iconBackgroundColor = QrezzyMintDark
                         )
-                        QrezzyListItem(
+                        BrutalListItem(
                             iconPainter = painterResource(R.drawable.qrezzy_permission),
                             title = stringResource(R.string.settings_permission),
                             onClick = onPermissionsClick,
                             iconSize = SettingsScreenDefaults.iconSize,
                             iconBackgroundColor = QrezzyPurpleDark
                         )
-                        QrezzyListItem(
+                        BrutalListItem(
                             iconPainter = painterResource(R.drawable.qrezzy_rate),
                             title = stringResource(R.string.settings_rate_app),
                             onClick = onRateAppClick,
                             iconSize = SettingsScreenDefaults.iconSize,
                             iconBackgroundColor = QrezzyYellowDark
                         )
-                        QrezzyListItem(
+                        BrutalListItem(
                             iconPainter = painterResource(R.drawable.qrezzy_contact),
                             title = stringResource(R.string.settings_contact),
                             onClick = onContactClick,
                             iconSize = SettingsScreenDefaults.iconSize,
                             iconBackgroundColor = QrezzyMintDark
                         )
-                        QrezzyListItem(
+                        BrutalListItem(
                             iconPainter = painterResource(R.drawable.qrezzy_open_source_licenses),
                             title = stringResource(R.string.settings_open_source_licenses),
                             onClick = onOpenSourceLicensesClick,
@@ -197,10 +203,10 @@ fun SettingsScreen(
 }
 
 private object SettingsScreenDefaults {
-    val horizontalPadding = 16.dp
-    val sectionSpacing = 14.dp
-    val topPadding = 16.dp
-    val bottomPadding = 16.dp
+    val horizontalPadding = BrutalSpacing.Space16
+    val sectionSpacing = BrutalSpacing.Space14
+    val topPadding = BrutalSpacing.Space16
+    val bottomPadding = BrutalSpacing.Space16
     const val LIST_WEIGHT = 1f
     val iconSize = 40.dp
     val imageHeight = 90.dp

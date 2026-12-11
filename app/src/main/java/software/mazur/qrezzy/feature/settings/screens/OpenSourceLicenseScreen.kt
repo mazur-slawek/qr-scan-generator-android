@@ -20,15 +20,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import software.mazur.brutalkit.BrutalListItem
+import software.mazur.brutalkit.BrutalListSection
+import software.mazur.brutalkit.BrutalSpacing
+import software.mazur.brutalkit.BrutalTopBar
+import software.mazur.brutalkit.BrutalTopBarButton
 import software.mazur.qrezzy.R
 import software.mazur.qrezzy.core.designsystem.components.QrezzyAnimatedStars
-import software.mazur.qrezzy.core.designsystem.components.QrezzyListItem
-import software.mazur.qrezzy.core.designsystem.components.QrezzyListSection
-import software.mazur.qrezzy.core.designsystem.components.QrezzyTopBar
 import software.mazur.qrezzy.core.designsystem.theme.QrezzyMintDark
 import software.mazur.qrezzy.core.designsystem.theme.QrezzyPinkDark
 import software.mazur.qrezzy.core.designsystem.theme.QrezzyPurpleDark
@@ -36,7 +39,18 @@ import software.mazur.qrezzy.core.designsystem.theme.QrezzyPurpleDark
 @Composable
 fun OpenSourceLicenseScreen(onBackClick: () -> Unit) {
     Column(modifier = Modifier.padding(horizontal = OpenSourceLicenseScreenDefaults.horizontalPadding)) {
-        QrezzyTopBar(titleResId = R.string.open_source_screen_title, onBackClick = onBackClick)
+        BrutalTopBar(
+            title = stringResource(R.string.open_source_screen_title),
+            titleIcon = painterResource(R.drawable.qrezzy_sparkles),
+            navigation = {
+                BrutalTopBarButton(
+                    onClick = onBackClick,
+                    iconPainter = painterResource(R.drawable.qrezzy_arrow_back),
+                    label = stringResource(R.string.accessibility_back),
+                    iconTint = MaterialTheme.colorScheme.onSurface
+                )
+            }
+        )
         QrezzyAnimatedStars(
             modifier = Modifier.fillMaxSize(),
             starsCount = OpenSourceLicenseScreenDefaults.STARS_COUNT
@@ -56,10 +70,10 @@ fun OpenSourceLicenseScreen(onBackClick: () -> Unit) {
                     )
                 }
                 item {
-                    QrezzyListSection(title = stringResource(R.string.open_source_screen_subtitle)) {
+                    BrutalListSection(title = stringResource(R.string.open_source_screen_subtitle)) {
                         Column {
-                            QrezzyListItem(
-                                icon = Icons.Outlined.QrCodeScanner,
+                            BrutalListItem(
+                                iconPainter = rememberVectorPainter(Icons.Outlined.QrCodeScanner),
                                 iconSize = OpenSourceLicenseScreenDefaults.iconSize,
                                 title = stringResource(R.string.open_source_license_zxing_title),
                                 subtitle = stringResource(R.string.open_source_license_apache_2),
@@ -71,8 +85,8 @@ fun OpenSourceLicenseScreen(onBackClick: () -> Unit) {
                                 iconTintColor = QrezzyMintDark,
                                 iconBackgroundColor = QrezzyMintDark
                             )
-                            QrezzyListItem(
-                                icon = Icons.Outlined.CenterFocusStrong,
+                            BrutalListItem(
+                                iconPainter = rememberVectorPainter(Icons.Outlined.CenterFocusStrong),
                                 iconSize = OpenSourceLicenseScreenDefaults.iconSize,
                                 title = stringResource(R.string.open_source_license_mlkit_barcode_title),
                                 subtitle = stringResource(R.string.open_source_license_apache_2),
@@ -118,15 +132,15 @@ private fun LicenseVersionBadge(version: String) {
 
 private object OpenSourceLicenseScreenDefaults {
     const val STARS_COUNT = 150
-    val horizontalPadding = 16.dp
-    val itemSpacing = 16.dp
-    val imageTopPadding = 16.dp
+    val horizontalPadding = BrutalSpacing.Space16
+    val itemSpacing = BrutalSpacing.Space16
+    val imageTopPadding = BrutalSpacing.Space16
     val imageHeight = 150.dp
     val iconSize = 40.dp
 
     object Badge {
-        val horizontalPadding = 6.dp
-        val verticalPadding = 2.dp
+        val horizontalPadding = BrutalSpacing.Space6
+        val verticalPadding = BrutalSpacing.Space2
         const val BACKGROUND_ALPHA = 0.12f
     }
 }

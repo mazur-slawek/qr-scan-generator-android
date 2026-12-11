@@ -21,8 +21,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import software.mazur.brutalkit.BrutalButton
+import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.qrezzy.R
-import software.mazur.qrezzy.core.designsystem.components.QrezzyButton
 import software.mazur.qrezzy.core.designsystem.theme.QrezzyPink
 import software.mazur.qrezzy.core.designsystem.theme.QrezzyYellowDark
 
@@ -111,7 +112,7 @@ private fun DeleteQrConfirmationMessageCard(title: String, subtitle: String, mod
 @Composable
 private fun DeleteQrConfirmationActions(onCancelClick: () -> Unit, onConfirmClick: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier = modifier) {
-        QrezzyButton(
+        BrutalButton(
             text = stringResource(R.string.common_delete),
             containerColor = QrezzyPink,
             depthColor = QrezzyYellowDark,
@@ -121,7 +122,7 @@ private fun DeleteQrConfirmationActions(onCancelClick: () -> Unit, onConfirmClic
 
         Spacer(modifier = Modifier.height(QrezzyDeleteConfirmationDefault.Actions.buttonSpacing))
 
-        QrezzyButton(
+        BrutalButton(
             text = stringResource(R.string.common_cancel),
             onClick = onCancelClick,
             elevation = QrezzyDeleteConfirmationDefault.Actions.buttonElevation
@@ -132,18 +133,18 @@ private fun DeleteQrConfirmationActions(onCancelClick: () -> Unit, onConfirmClic
 private object QrezzyDeleteConfirmationDefault {
     object Container {
         val shape = ShapeDefaults.Large
-        val outerPadding = 16.dp
-        val contentPadding = 16.dp
+        val outerPadding = BrutalSpacing.Space16
+        val contentPadding = BrutalSpacing.Space16
         val borderWidth = 2.dp
     }
 
     object MessageCard {
         val shape = ShapeDefaults.Medium
         val borderWidth = 0.5.dp
-        val horizontalPadding = 16.dp
-        val verticalPadding = 16.dp
-        val imageTextSpacing = 16.dp
-        val textSpacing = 8.dp
+        val horizontalPadding = BrutalSpacing.Space16
+        val verticalPadding = BrutalSpacing.Space16
+        val imageTextSpacing = BrutalSpacing.Space16
+        val textSpacing = BrutalSpacing.Space8
     }
 
     object Illustration {
@@ -151,8 +152,8 @@ private object QrezzyDeleteConfirmationDefault {
     }
 
     object Actions {
-        val topSpacing = 16.dp
-        val buttonSpacing = 8.dp
+        val topSpacing = BrutalSpacing.Space16
+        val buttonSpacing = BrutalSpacing.Space8
         val buttonElevation = 0.dp
     }
 }

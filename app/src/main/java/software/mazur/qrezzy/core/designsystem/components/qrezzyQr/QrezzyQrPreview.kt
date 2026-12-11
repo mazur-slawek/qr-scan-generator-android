@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.unit.dp
+import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.qrezzy.core.designsystem.components.QrezzyAnimatedStars
 
 @Composable
@@ -68,8 +69,8 @@ private object QrezzyQrPreviewDefaults {
     object Container {
         val height = 220.dp
         val elevation = 2.dp
-        val topPadding = 16.dp
-        val bottomPadding = 2.dp
+        val topPadding = BrutalSpacing.Space16
+        val bottomPadding = BrutalSpacing.Space2
     }
 
     object Animation {

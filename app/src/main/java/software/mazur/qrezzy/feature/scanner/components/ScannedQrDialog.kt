@@ -21,11 +21,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import software.mazur.brutalkit.BrutalButton
+import software.mazur.brutalkit.BrutalSpacing
+import software.mazur.brutalkit.BrutalTopBar
+import software.mazur.brutalkit.BrutalTopBarButton
 import software.mazur.qrezzy.R
 import software.mazur.qrezzy.core.designsystem.components.QrezzyAnimatedStars
-import software.mazur.qrezzy.core.designsystem.components.QrezzyButton
-import software.mazur.qrezzy.core.designsystem.components.QrezzyTopBar
-import software.mazur.qrezzy.core.designsystem.components.QrezzyTopBarButton
 import software.mazur.qrezzy.core.designsystem.components.qrezzyQrDetails.QrezzyQrInfo
 import software.mazur.qrezzy.domain.qr.model.Qr
 
@@ -52,8 +53,13 @@ fun ScannedQrDialog(qr: Qr, showSaveButton: Boolean, isSaveEnabled: Boolean, onS
                 .clip(ScannedQrDialogDefaults.shape)
                 .padding(ScannedQrDialogDefaults.padding)
         ) {
-            QrezzyTopBar(titleResId = R.string.scanner_dialog_title, subtitleResId = R.string.scanner_dialog_subtitle) {
-                QrezzyTopBarButton(
+            BrutalTopBar(
+                title = stringResource(R.string.scanner_dialog_title),
+                subtitle = stringResource(R.string.scanner_dialog_subtitle),
+                titleIcon = painterResource(R.drawable.qrezzy_sparkles)
+            ) {
+                BrutalTopBarButton(
+                    label = stringResource(R.string.common_close),
                     onClick = onCancelClick,
                     iconPainter = painterResource(R.drawable.qrezzy_close),
                     iconTint = MaterialTheme.colorScheme.onSurface
@@ -78,7 +84,7 @@ fun ScannedQrDialog(qr: Qr, showSaveButton: Boolean, isSaveEnabled: Boolean, onS
             }
             Spacer(modifier = Modifier.height(ScannedQrDialogDefaults.contentSpacing))
             if (showSaveButton) {
-                QrezzyButton(
+                BrutalButton(
                     text = stringResource(R.string.common_save),
                     onClick = onSaveClick,
                     enabled = isSaveEnabled,
@@ -91,10 +97,10 @@ fun ScannedQrDialog(qr: Qr, showSaveButton: Boolean, isSaveEnabled: Boolean, onS
 
 private object ScannedQrDialogDefaults {
     val shape = ShapeDefaults.Large
-    val outerHorizontalPadding = 16.dp
+    val outerHorizontalPadding = BrutalSpacing.Space16
     val outerVerticalPadding = 5.dp
-    val padding = 16.dp
-    val contentSpacing = 16.dp
+    val padding = BrutalSpacing.Space16
+    val contentSpacing = BrutalSpacing.Space16
 
     object Image {
         val size = 110.dp
