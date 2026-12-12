@@ -1,0 +1,40 @@
+<resources>
+    <string name="common_retry">Спробувати ще раз</string>
+    <string name="accessibility_back">Назад</string>
+    <string name="accessibility_loading_history">Завантаження історії</string>
+    <string name="accessibility_loading_qr_details">Завантаження деталей QR-коду</string>
+
+    <string name="navigation_title_history">Історія</string>
+    <string name="navigation_subtitle_history">Переглядайте збережені та відскановані QR-коди.</string>
+
+    <string name="history_empty_title">Ще немає збережених QR-кодів</string>
+    <string name="history_empty_subtitle">Створіть або відскануйте QR-код, щоб почати формувати історію.</string>
+    <string name="history_error_title">Не вдалося завантажити історію</string>
+    <string name="history_error_description">Сталася помилка під час читання збережених QR-кодів. Спробуйте ще раз.</string>
+
+    <string name="history_source_generated">Створено</string>
+    <string name="history_source_scanned">Відскановано</string>
+
+    <string name="history_details_title">Перегляд QR</string>
+    <string name="history_details_subtitle">Деталі збереженого QR-коду.</string>
+    <string name="history_details_record_id">ID запису</string>
+    <string name="history_details_not_found_title">QR-код не знайдено</string>
+    <string name="history_details_not_found_description">Цей запис недоступний або був видалений. Поверніться до історії.</string>
+    <string name="history_details_error_title">Не вдалося завантажити QR-код</string>
+    <string name="history_details_error_description">Сталася помилка під час читання цього запису. Спробуйте ще раз або поверніться до історії.</string>
+    <string name="history_details_back_to_history">Назад до історії</string>
+
+    <string name="qr_details_section_details">Деталі</string>
+    <string name="qr_details_section_content">Вміст</string>
+    <string name="qr_details_type">Тип</string>
+    <string name="qr_details_source">Джерело</string>
+
+    <string name="qr_type_text">Текст</string>
+    <string name="qr_type_url">URL</string>
+    <string name="qr_type_wifi">Wi-Fi</string>
+    <string name="qr_type_contact">Контакт</string>
+    <string name="qr_type_email">Email</string>
+    <string name="qr_type_phone">Телефон</string>
+    <string name="qr_type_sms">SMS</string>
+    <string name="qr_type_geo_location">Локація</string>
+</resources>

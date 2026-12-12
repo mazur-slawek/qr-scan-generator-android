@@ -1,0 +1,40 @@
+<resources>
+    <string name="common_retry">Spróbuj ponownie</string>
+    <string name="accessibility_back">Wstecz</string>
+    <string name="accessibility_loading_history">Ładowanie historii</string>
+    <string name="accessibility_loading_qr_details">Ładowanie szczegółów kodu QR</string>
+
+    <string name="navigation_title_history">Historia</string>
+    <string name="navigation_subtitle_history">Przeglądaj zapisane i zeskanowane kody QR.</string>
+
+    <string name="history_empty_title">Brak zapisanych kodów QR</string>
+    <string name="history_empty_subtitle">Wygeneruj kod QR albo zeskanuj go, aby rozpocząć tworzenie historii.</string>
+    <string name="history_error_title">Nie udało się wczytać historii</string>
+    <string name="history_error_description">Wystąpił problem podczas odczytu zapisanych kodów QR. Spróbuj ponownie.</string>
+
+    <string name="history_source_generated">Wygenerowano</string>
+    <string name="history_source_scanned">Zeskanowano</string>
+
+    <string name="history_details_title">Podgląd QR</string>
+    <string name="history_details_subtitle">Szczegóły zapisanego kodu QR.</string>
+    <string name="history_details_record_id">ID wpisu</string>
+    <string name="history_details_not_found_title">Nie znaleziono kodu QR</string>
+    <string name="history_details_not_found_description">Ten wpis jest niedostępny lub został usunięty. Wróć do historii, aby wybrać inny element.</string>
+    <string name="history_details_error_title">Nie udało się wczytać kodu QR</string>
+    <string name="history_details_error_description">Wystąpił problem podczas odczytu tego wpisu. Spróbuj ponownie lub wróć do historii.</string>
+    <string name="history_details_back_to_history">Wróć do historii</string>
+
+    <string name="qr_details_section_details">Szczegóły</string>
+    <string name="qr_details_section_content">Zawartość</string>
+    <string name="qr_details_type">Typ</string>
+    <string name="qr_details_source">Źródło</string>
+
+    <string name="qr_type_text">Tekst</string>
+    <string name="qr_type_url">URL</string>
+    <string name="qr_type_wifi">Wi-Fi</string>
+    <string name="qr_type_contact">Kontakt</string>
+    <string name="qr_type_email">Email</string>
+    <string name="qr_type_phone">Telefon</string>
+    <string name="qr_type_sms">SMS</string>
+    <string name="qr_type_geo_location">Lokalizacja</string>
+</resources>

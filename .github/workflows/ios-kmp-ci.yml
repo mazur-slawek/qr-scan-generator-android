@@ -7,6 +7,8 @@ on:
       - develop
       - 'release/**'
     paths:
+      - 'composeApp/**'
+      - 'iosApp/**'
       - 'shared/**'
       - 'shared-test/**'
       - 'gradle/**'
@@ -20,7 +22,7 @@ jobs:
   ios-kmp-verification:
     name: iOS KMP verification
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       ORG_GRADLE_PROJECT_brutalKitSourceDir: .ci/brutalkit
 
@@ -63,6 +65,12 @@ jobs:
       - name: Run iOS simulator tests (iosSimulatorArm64)
         run: ./gradlew :shared:iosSimulatorArm64Test
 
+      - name: Verify composeApp Android, iOS device framework, and simulator tests
+        run: ./gradlew :composeApp:compileAndroidMain :composeApp:testAndroidHostTest :composeApp:linkDebugFrameworkIosArm64 :composeApp:iosSimulatorArm64Test
+
+      - name: Build unsigned iOS simulator app
+        run: xcodebuild -project iosApp/iosApp.xcodeproj -scheme QREZZY -configuration Debug -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+
       - name: Upload iOS test reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -71,4 +79,6 @@ jobs:
           path: |
             shared/build/reports/tests/**
             shared/build/test-results/**
+            composeApp/build/reports/tests/**
+            composeApp/build/test-results/**
           if-no-files-found: ignore
