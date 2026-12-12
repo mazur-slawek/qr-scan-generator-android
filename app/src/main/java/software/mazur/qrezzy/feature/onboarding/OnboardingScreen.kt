@@ -39,14 +39,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import software.mazur.brutalkit.BrutalAccents
+import software.mazur.brutalkit.BrutalAnimatedBackground
+import software.mazur.brutalkit.BrutalButton
+import software.mazur.brutalkit.BrutalCircleButton
+import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.qrezzy.R
-import software.mazur.qrezzy.core.designsystem.components.QrezzyAnimatedBackground
-import software.mazur.qrezzy.core.designsystem.components.QrezzyButton
-import software.mazur.qrezzy.core.designsystem.components.QrezzyCircleButton
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyMint
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyPink
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyPurple
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyYellow
 import software.mazur.qrezzy.feature.onboarding.model.OnboardingItem
 import software.mazur.qrezzy.feature.onboarding.model.OnboardingItemType
 
@@ -63,7 +61,7 @@ fun OnboardingScreen(onGetStartedClick: () -> Unit = {}) {
             .background(MaterialTheme.colorScheme.surface)
     ) {
         key(currentItem.accentColor) {
-            QrezzyAnimatedBackground(
+            BrutalAnimatedBackground(
                 leftColor = currentItem.accentColor,
                 rightColor = currentItem.accentColor
             )
@@ -167,7 +165,7 @@ private fun OnboardingBottomSection(
             .padding(horizontal = OnboardingDefaults.BottomSection.horizontalPadding)
     ) {
         if (isLastPage) {
-            QrezzyButton(
+            BrutalButton(
                 text = stringResource(id = R.string.button_get_started),
                 onClick = onGetStartedClick,
                 rightIcon = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
@@ -205,7 +203,12 @@ private fun OnboardingNavigationSection(
                 .height(OnboardingDefaults.Navigation.nextButtonContainerHeight)
                 .weight(OnboardingDefaults.Layout.INDICATORS_WEIGHT)
         )
-        QrezzyCircleButton(color = currentItem.accentColor, icon = nextIcon, onClick = onNextClick)
+        BrutalCircleButton(
+            label = stringResource(R.string.accessibility_next),
+            color = currentItem.accentColor,
+            icon = nextIcon,
+            onClick = onNextClick
+        )
     }
 }
 
@@ -249,35 +252,35 @@ private object OnboardingDefaults {
         listOf(
             OnboardingItem(
                 type = OnboardingItemType.SCAN,
-                accentColor = QrezzyMint,
+                accentColor = BrutalAccents.Default.mint,
                 iconResId = R.drawable.onboarding_scan_icon,
                 titleResId = R.string.onboarding_scan_title,
                 descriptionResId = R.string.onboarding_scan_description
             ),
             OnboardingItem(
                 type = OnboardingItemType.EDIT,
-                accentColor = QrezzyYellow,
+                accentColor = BrutalAccents.Default.yellow,
                 iconResId = R.drawable.onboarding_generate_icon,
                 titleResId = R.string.onboarding_generate_title,
                 descriptionResId = R.string.onboarding_generate_description
             ),
             OnboardingItem(
                 type = OnboardingItemType.HISTORY,
-                accentColor = QrezzyPink,
+                accentColor = BrutalAccents.Default.pink,
                 iconResId = R.drawable.onboarding_history_icon,
                 titleResId = R.string.onboarding_history_title,
                 descriptionResId = R.string.onboarding_history_description
             ),
             OnboardingItem(
                 type = OnboardingItemType.SHARE,
-                accentColor = QrezzyPurple,
+                accentColor = BrutalAccents.Default.purple,
                 iconResId = R.drawable.onboarding_share_icon,
                 titleResId = R.string.onboarding_share_title,
                 descriptionResId = R.string.onboarding_share_description
             ),
             OnboardingItem(
                 type = OnboardingItemType.SUMMARY,
-                accentColor = QrezzyMint,
+                accentColor = BrutalAccents.Default.mint,
                 iconResId = R.drawable.onboarding_summary_icon,
                 titleResId = R.string.onboarding_summary_title,
                 descriptionResId = R.string.onboarding_summary_description
@@ -296,20 +299,20 @@ private object OnboardingDefaults {
 
     object Content {
         val descriptionHorizontalPadding = 60.dp
-        val imageTitleSpacing = 32.dp
-        val titleDescriptionSpacing = 16.dp
+        val imageTitleSpacing = BrutalSpacing.Space32
+        val titleDescriptionSpacing = BrutalSpacing.Space16
     }
 
     object BottomSection {
-        val topSpacing = 16.dp
-        val horizontalPadding = 16.dp
+        val topSpacing = BrutalSpacing.Space16
+        val horizontalPadding = BrutalSpacing.Space16
         val height = 130.dp
     }
 
     object Indicator {
         val selectedSize = 20.dp
         val defaultSize = 15.dp
-        val horizontalPadding = 10.dp
+        val horizontalPadding = BrutalSpacing.Space10
         val borderWidth = 2.dp
     }
 

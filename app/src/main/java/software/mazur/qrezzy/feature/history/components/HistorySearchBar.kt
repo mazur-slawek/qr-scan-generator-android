@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
@@ -28,14 +29,15 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import software.mazur.brutalkit.BrutalIconSize
+import software.mazur.brutalkit.BrutalSpacing
+import software.mazur.brutalkit.BrutalTheme
 import software.mazur.qrezzy.R
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyMint
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyPurple
 
 @Composable
 fun HistorySearchBar(query: String, onQueryChange: (String) -> Unit, onClearClick: () -> Unit, enabled: Boolean = true) {
     var isFocused by remember { mutableStateOf(false) }
-    val borderColor = if (isFocused && enabled) QrezzyPurple else MaterialTheme.colorScheme.surfaceContainer
+    val borderColor = if (isFocused && enabled) BrutalTheme.accents.purple else MaterialTheme.colorScheme.surfaceContainer
 
     Row(
         modifier = Modifier
@@ -57,14 +59,15 @@ fun HistorySearchBar(query: String, onQueryChange: (String) -> Unit, onClearClic
         Icon(
             imageVector = Icons.Outlined.Search,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(BrutalIconSize.Size24)
         )
         BasicTextField(
             value = query,
             onValueChange = onQueryChange,
             enabled = enabled,
             singleLine = true,
-            cursorBrush = SolidColor(QrezzyMint),
+            cursorBrush = SolidColor(BrutalTheme.accents.mint),
             textStyle = MaterialTheme.typography.bodyMedium.copy(
                 color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.Medium
@@ -91,7 +94,8 @@ fun HistorySearchBar(query: String, onQueryChange: (String) -> Unit, onClearClic
                 Icon(
                     imageVector = Icons.Outlined.Close,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(BrutalIconSize.Size24)
                 )
             }
         }
@@ -101,8 +105,8 @@ fun HistorySearchBar(query: String, onQueryChange: (String) -> Unit, onClearClic
 private object HistorySearchBarDefaults {
     val height = 48.dp
     val borderWidth = 1.5.dp
-    val horizontalPadding = 12.dp
-    val textHorizontalPadding = 10.dp
+    val horizontalPadding = BrutalSpacing.Space12
+    val textHorizontalPadding = BrutalSpacing.Space10
     const val DISABLED_ALPHA = 0.4f
     const val TEXT_FIELD_WEIGHT = 1f
 }

@@ -34,16 +34,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import org.jetbrains.compose.resources.painterResource as brutalPainterResource
+import software.mazur.brutalkit.BrutalButton
+import software.mazur.brutalkit.BrutalIconSize
+import software.mazur.brutalkit.BrutalListSection
+import software.mazur.brutalkit.BrutalSpacing
+import software.mazur.brutalkit.BrutalTheme
+import software.mazur.brutalkit.BrutalTopBar
+import software.mazur.brutalkit.BrutalTopBarButton
+import software.mazur.brutalkit.resources.BrutalResources
+import software.mazur.brutalkit.resources.ic_close
 import software.mazur.qrezzy.R
-import software.mazur.qrezzy.core.designsystem.components.QrezzyButton
-import software.mazur.qrezzy.core.designsystem.components.QrezzyListSection
-import software.mazur.qrezzy.core.designsystem.components.QrezzyTopBar
-import software.mazur.qrezzy.core.designsystem.components.QrezzyTopBarButton
 import software.mazur.qrezzy.core.designsystem.extensions.toComposeColor
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyPinkDark
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyPurple
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyPurpleDark
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyYellow
 import software.mazur.qrezzy.domain.qr.model.style.QrErrorCorrection
 import software.mazur.qrezzy.domain.qr.model.style.QrPatternStyle
 import software.mazur.qrezzy.domain.qr.model.style.QrStyle
@@ -82,10 +84,15 @@ fun QrezzyCustomizeQrDialog(
                 .clip(CustomizeQrDialogDefaults.Container.shape)
                 .padding(CustomizeQrDialogDefaults.Container.contentPadding)
         ) {
-            QrezzyTopBar(titleResId = R.string.customize_qr_title, subtitleResId = R.string.customize_qr_subtitle) {
-                QrezzyTopBarButton(
+            BrutalTopBar(
+                title = stringResource(R.string.customize_qr_title),
+                subtitle = stringResource(R.string.customize_qr_subtitle),
+                titleIcon = painterResource(R.drawable.qrezzy_sparkles)
+            ) {
+                BrutalTopBarButton(
+                    label = stringResource(R.string.common_close),
                     onClick = onCancelClick,
-                    iconPainter = painterResource(R.drawable.qrezzy_close),
+                    iconPainter = brutalPainterResource(BrutalResources.drawable.ic_close),
                     iconTint = MaterialTheme.colorScheme.onSurface
                 )
             }
@@ -136,7 +143,7 @@ fun QrezzyCustomizeQrDialog(
 
 @Composable
 private fun CustomizeQrColorSelector(title: String, selectedColor: Long, colors: List<QrColorOption>, onColorSelected: (Long) -> Unit) {
-    QrezzyListSection(title = title) {
+    BrutalListSection(title = title) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -168,10 +175,10 @@ private fun CustomizeQrColorOption(color: QrColorOption, isSelected: Boolean, on
                     CustomizeQrDialogDefaults.ColorOption.outerBorderWidth
                 },
                 shape = CustomizeQrDialogDefaults.ColorOption.containerShape,
-                color = if (isSelected) QrezzyPurpleDark else MaterialTheme.colorScheme.surfaceDim
+                color = if (isSelected) BrutalTheme.accents.purpleDark else MaterialTheme.colorScheme.surfaceDim
             )
             .background(
-                color = if (isSelected) QrezzyPurple else Color.Transparent,
+                color = if (isSelected) BrutalTheme.accents.purple else Color.Transparent,
                 shape = CustomizeQrDialogDefaults.ColorOption.containerShape
             )
             .padding(
@@ -205,7 +212,7 @@ private fun CustomizeQrColorOption(color: QrColorOption, isSelected: Boolean, on
 
 @Composable
 private fun CustomizeQrPatternSelector(selectedPatternStyle: QrPatternStyle, onPatternStyleSelected: (QrPatternStyle) -> Unit) {
-    QrezzyListSection(title = stringResource(R.string.customize_qr_pattern_style)) {
+    BrutalListSection(title = stringResource(R.string.customize_qr_pattern_style)) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -241,7 +248,7 @@ private fun CustomizeQrErrorCorrectionSelector(
     selectedErrorCorrection: QrErrorCorrection,
     onErrorCorrectionSelected: (QrErrorCorrection) -> Unit
 ) {
-    QrezzyListSection(title = stringResource(R.string.customize_qr_error_correction)) {
+    BrutalListSection(title = stringResource(R.string.customize_qr_error_correction)) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -287,10 +294,10 @@ private fun CustomizeQrOption(iconResId: Int, titleResId: Int, isSelected: Boole
             .border(
                 width = CustomizeQrDialogDefaults.Option.borderWidth,
                 shape = CustomizeQrDialogDefaults.Option.shape,
-                color = if (isSelected) QrezzyPurpleDark else MaterialTheme.colorScheme.onSurfaceVariant
+                color = if (isSelected) BrutalTheme.accents.purpleDark else MaterialTheme.colorScheme.onSurfaceVariant
             )
             .background(
-                color = if (isSelected) QrezzyPurple else Color.Transparent,
+                color = if (isSelected) BrutalTheme.accents.purple else Color.Transparent,
                 shape = CustomizeQrDialogDefaults.Option.shape
             )
             .clip(CustomizeQrDialogDefaults.Option.shape)
@@ -305,7 +312,7 @@ private fun CustomizeQrOption(iconResId: Int, titleResId: Int, isSelected: Boole
             painter = painterResource(iconResId),
             contentDescription = null,
             tint = if (isSelected) MaterialTheme.colorScheme.inverseOnSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(CustomizeQrDialogDefaults.Option.iconSize)
+            modifier = Modifier.size(BrutalIconSize.Size32)
         )
         Spacer(modifier = Modifier.width(CustomizeQrDialogDefaults.Option.iconTextSpacing))
         Text(
@@ -320,16 +327,16 @@ private fun CustomizeQrOption(iconResId: Int, titleResId: Int, isSelected: Boole
 
 @Composable
 private fun CustomizeQrActions(isEditMode: Boolean = false, onResetClick: () -> Unit, onApplyClick: () -> Unit) {
-    QrezzyButton(
+    BrutalButton(
         text = stringResource(id = if (isEditMode) R.string.customize_qr_save else R.string.customize_qr_apply),
         elevation = CustomizeQrDialogDefaults.Actions.buttonElevation,
         onClick = onApplyClick
     )
     Spacer(modifier = Modifier.height(CustomizeQrDialogDefaults.Actions.buttonSpacing))
-    QrezzyButton(
+    BrutalButton(
         text = stringResource(R.string.customize_qr_reset),
-        containerColor = QrezzyYellow,
-        depthColor = QrezzyPinkDark,
+        containerColor = BrutalTheme.accents.yellow,
+        depthColor = BrutalTheme.accents.pinkDark,
         elevation = CustomizeQrDialogDefaults.Actions.buttonElevation,
         onClick = onResetClick
     )
@@ -342,20 +349,20 @@ private object CustomizeQrDialogDefaults {
 
     object Container {
         val shape = ShapeDefaults.Large
-        val outerHorizontalPadding = 16.dp
+        val outerHorizontalPadding = BrutalSpacing.Space16
         val outerVerticalPadding = 5.dp
-        val contentPadding = 16.dp
+        val contentPadding = BrutalSpacing.Space16
         val borderWidth = 2.dp
     }
 
     object Section {
-        val firstTopSpacing = 8.dp
-        val spacing = 16.dp
-        val bottomSpacing = 32.dp
+        val firstTopSpacing = BrutalSpacing.Space8
+        val spacing = BrutalSpacing.Space16
+        val bottomSpacing = BrutalSpacing.Space32
     }
 
     object Selector {
-        val spacing = 10.dp
+        val spacing = BrutalSpacing.Space10
     }
 
     object ColorOption {
@@ -364,7 +371,7 @@ private object CustomizeQrDialogDefaults {
         val selectedColorShape = RoundedCornerShape(9.dp)
         val outerBorderWidth = 1.dp
         val selectedOuterBorderWidth = 1.5.dp
-        val defaultInnerPadding = 0.dp
+        val defaultInnerPadding = BrutalSpacing.None
         val selectedInnerPadding = 5.dp
         val defaultInnerBorderWidth = 0.dp
         val selectedInnerBorderWidth = 1.5.dp
@@ -375,15 +382,14 @@ private object CustomizeQrDialogDefaults {
         val height = 48.dp
         val shape = ShapeDefaults.Medium
         val borderWidth = 2.dp
-        val verticalPadding = 8.dp
-        val horizontalPadding = 10.dp
-        val iconSize = 32.dp
-        val iconTextSpacing = 8.dp
+        val verticalPadding = BrutalSpacing.Space8
+        val horizontalPadding = BrutalSpacing.Space10
+        val iconTextSpacing = BrutalSpacing.Space8
         const val SELECTED_BACKGROUND_ALPHA = 0.2f
     }
 
     object Actions {
-        val buttonSpacing = 8.dp
+        val buttonSpacing = BrutalSpacing.Space8
         val buttonElevation = 0.dp
     }
 

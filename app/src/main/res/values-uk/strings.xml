@@ -13,6 +13,15 @@
     <string name="common_no">Ні</string>
     <string name="common_delete">Видалити</string>
     <string name="common_cancel">Скасувати</string>
+    <string name="accessibility_back">Назад</string>
+    <string name="accessibility_next">Далі</string>
+    <string name="accessibility_torch_on">Увімкнути ліхтарик</string>
+    <string name="accessibility_torch_off">Вимкнути ліхтарик</string>
+    <string name="accessibility_exit_selection">Вийти з режиму вибору</string>
+    <string name="accessibility_delete_selected">Видалити вибрані коди</string>
+    <string name="accessibility_add_favorite">Додати до обраного</string>
+    <string name="accessibility_remove_favorite">Видалити з обраного</string>
+
     <string name="button_get_started">Почати</string>
     <string name="onboarding_scan_title">Скануйте будь-що</string>
     <string name="onboarding_scan_description">Швидко скануйте QR-коди й отримуйте інформацію за лічені секунди.</string>

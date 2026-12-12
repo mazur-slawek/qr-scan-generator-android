@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import software.mazur.brutalkit.BrutalSpacing
 
 @Composable
 fun HistoryListSectionHeader(text: String, modifier: Modifier = Modifier) {
@@ -31,8 +32,8 @@ fun HistoryListSectionHeader(text: String, modifier: Modifier = Modifier) {
 }
 
 private object HistoryListSectionHeaderDefaults {
-    val topPadding = 10.dp
-    val startPadding = 4.dp
+    val topPadding = BrutalSpacing.Space10
+    val startPadding = BrutalSpacing.Space4
     val bottomPadding = 7.dp
     const val MAX_LINES = 1
 }

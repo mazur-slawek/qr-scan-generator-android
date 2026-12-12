@@ -6,8 +6,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -17,7 +17,6 @@ import software.mazur.qrezzy.domain.qr.usecase.DeleteQrItemsUseCase
 import software.mazur.qrezzy.domain.qr.usecase.ObserveQrItemsUseCase
 import software.mazur.qrezzy.domain.qr.usecase.ToggleQrFavoriteUseCase
 import software.mazur.qrezzy.feature.history.mapper.toHistorySections
-import software.mazur.qrezzy.feature.history.mapper.toTabItem
 import software.mazur.qrezzy.feature.history.model.HistoryTab
 import software.mazur.qrezzy.feature.history.model.HistoryUiState
 
@@ -29,7 +28,8 @@ constructor(
     private val deleteQrItemsUseCase: DeleteQrItemsUseCase,
     private val toggleQrFavoriteUseCase: ToggleQrFavoriteUseCase
 ) : ViewModel() {
-    private val selectedTab = MutableStateFlow(HistoryTab.ALL)
+    private val _selectedTab = MutableStateFlow(HistoryTab.ALL)
+    val selectedTab = _selectedTab.asStateFlow()
     private val deleteModeState = MutableStateFlow(DeleteModeState())
     val searchQuery = MutableStateFlow("")
     val uiState =
@@ -58,14 +58,6 @@ constructor(
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = HistoryUiState()
         )
-    val selectedTabItem =
-        selectedTab
-            .map { tab -> tab.toTabItem() }
-            .stateIn(
-                scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(5_000),
-                initialValue = HistoryTab.ALL.toTabItem()
-            )
 
     fun onSearchQueryChange(query: String) {
         if (deleteModeState.value.isEnabled) return
@@ -78,7 +70,7 @@ constructor(
 
     fun onTabSelected(tabId: Int) {
         if (deleteModeState.value.isEnabled) return
-        selectedTab.value = HistoryTab.fromId(tabId)
+        _selectedTab.value = HistoryTab.fromId(tabId)
     }
 
     fun onEnterDeleteMode() {

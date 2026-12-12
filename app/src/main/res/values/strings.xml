@@ -15,6 +15,15 @@
     <string name="common_delete">Delete</string>
     <string name="common_cancel">Cancel</string>
 
+    <string name="accessibility_back">Back</string>
+    <string name="accessibility_next">Next</string>
+    <string name="accessibility_torch_on">Turn on flashlight</string>
+    <string name="accessibility_torch_off">Turn off flashlight</string>
+    <string name="accessibility_exit_selection">Exit selection mode</string>
+    <string name="accessibility_delete_selected">Delete selected codes</string>
+    <string name="accessibility_add_favorite">Add to favorites</string>
+    <string name="accessibility_remove_favorite">Remove from favorites</string>
+
     <string name="button_get_started">Get started</string>
 
     <string name="onboarding_scan_title">Scan anything</string>

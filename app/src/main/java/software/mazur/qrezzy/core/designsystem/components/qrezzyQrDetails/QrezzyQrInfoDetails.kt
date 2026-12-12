@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreTime
@@ -28,17 +29,18 @@ import androidx.compose.ui.unit.sp
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import software.mazur.brutalkit.BrutalIconSize
+import software.mazur.brutalkit.BrutalListSection
+import software.mazur.brutalkit.BrutalSpacing
+import software.mazur.brutalkit.BrutalTheme
 import software.mazur.qrezzy.R
-import software.mazur.qrezzy.core.designsystem.components.QrezzyListSection
 import software.mazur.qrezzy.core.designsystem.extensions.ui
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyPurple
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyPurpleDark
 import software.mazur.qrezzy.domain.qr.model.Qr
 
 @Composable
 fun QrezzyQrInfoDetails(qr: Qr, modifier: Modifier = Modifier) {
     val qrTypeUi = qr.type.ui
-    QrezzyListSection(title = stringResource(R.string.qr_details_section_content)) {
+    BrutalListSection(title = stringResource(R.string.qr_details_section_content)) {
         Column(
             modifier = modifier
                 .fillMaxWidth()
@@ -64,8 +66,8 @@ fun QrezzyQrInfoDetails(qr: Qr, modifier: Modifier = Modifier) {
             )
             QrezzyQrInfoDetailsRow(
                 icon = Icons.Default.MoreTime,
-                iconBorderColor = QrezzyPurpleDark,
-                iconBackgroundColor = QrezzyPurple,
+                iconBorderColor = BrutalTheme.accents.purpleDark,
+                iconBackgroundColor = BrutalTheme.accents.purple,
                 label = stringResource(R.string.qr_details_scanned),
                 value = qr.createdAt.toQrDateTime(),
                 contentDescription = null
@@ -131,6 +133,7 @@ private fun QrezzyQrInfoDetailsIcon(
             )
             .background(color = backgroundColor, shape = ShapeDefaults.Small)
             .padding(QrezzyQrInfoDetailsDefaults.Icon.padding)
+            .size(BrutalIconSize.Size24)
     )
 }
 
@@ -144,11 +147,11 @@ private object QrezzyQrInfoDetailsDefaults {
 
     object Container {
         val borderWidth = 0.5.dp
-        val padding = 12.dp
+        val padding = BrutalSpacing.Space12
     }
 
     object Divider {
-        val verticalPadding = 8.dp
+        val verticalPadding = BrutalSpacing.Space8
     }
 
     object Text {
@@ -157,6 +160,6 @@ private object QrezzyQrInfoDetailsDefaults {
 
     object Icon {
         val borderWidth = 1.5.dp
-        val padding = 12.dp
+        val padding = BrutalSpacing.Space12
     }
 }

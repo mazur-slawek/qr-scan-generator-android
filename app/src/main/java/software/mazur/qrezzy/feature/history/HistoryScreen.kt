@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
@@ -45,12 +46,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.jetbrains.compose.resources.painterResource as brutalPainterResource
+import software.mazur.brutalkit.BrutalIconSize
+import software.mazur.brutalkit.BrutalSpacing
+import software.mazur.brutalkit.BrutalTabs
+import software.mazur.brutalkit.BrutalTheme
+import software.mazur.brutalkit.BrutalTopBar
+import software.mazur.brutalkit.BrutalTopBarButton
+import software.mazur.brutalkit.resources.BrutalResources
+import software.mazur.brutalkit.resources.ic_close
+import software.mazur.brutalkit.resources.ic_delete
 import software.mazur.qrezzy.R
-import software.mazur.qrezzy.core.designsystem.components.QrezzyTabs
-import software.mazur.qrezzy.core.designsystem.components.QrezzyTopBar
-import software.mazur.qrezzy.core.designsystem.components.QrezzyTopBarButton
 import software.mazur.qrezzy.core.designsystem.theme.LocalIsDarkTheme
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyYellowDark
 import software.mazur.qrezzy.domain.qr.model.Qr
 import software.mazur.qrezzy.feature.history.components.DeleteQrConfirmationDialog
 import software.mazur.qrezzy.feature.history.components.HistoryEmptyAction
@@ -59,7 +66,8 @@ import software.mazur.qrezzy.feature.history.components.HistoryListFooter
 import software.mazur.qrezzy.feature.history.components.HistoryListItem
 import software.mazur.qrezzy.feature.history.components.HistoryListSectionHeader
 import software.mazur.qrezzy.feature.history.components.HistorySearchBar
-import software.mazur.qrezzy.feature.history.mapper.historyTabs
+import software.mazur.qrezzy.feature.history.mapper.historyTabItems
+import software.mazur.qrezzy.feature.history.model.HistoryTab
 import software.mazur.qrezzy.feature.history.model.HistoryUiState
 
 @Composable
@@ -70,7 +78,7 @@ fun HistoryScreen(
 ) {
     val focusManager = LocalFocusManager.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val selectedTab by viewModel.selectedTabItem.collectAsStateWithLifecycle()
+    val selectedTab by viewModel.selectedTab.collectAsStateWithLifecycle()
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
 
     if (uiState.isDeleteConfirmationVisible) {
@@ -98,10 +106,10 @@ fun HistoryScreen(
             onClearClick = viewModel::onClearSearchQuery
         )
         Spacer(modifier = Modifier.height(HistoryScreenDefaults.searchBarTabBarSpacing))
-        QrezzyTabs(
-            tabs = historyTabs,
-            selectedTab = selectedTab,
-            onSelect = { tab -> viewModel.onTabSelected(tab.key) },
+        BrutalTabs(
+            tabs = historyTabItems(),
+            selectedKey = selectedTab,
+            onSelect = { tab -> viewModel.onTabSelected(tab.id) },
             enabled = !uiState.isDeleteModeEnabled
         )
         HistoryContent(
@@ -127,7 +135,11 @@ private fun HistoryTopBar(
     onDeleteSelected: () -> Unit
 ) {
     val isDarkTheme = LocalIsDarkTheme.current
-    QrezzyTopBar(titleResId = R.string.navigation_title_history, subtitleResId = R.string.navigation_subtitle_history) {
+    BrutalTopBar(
+        title = stringResource(R.string.navigation_title_history),
+        subtitle = stringResource(R.string.navigation_subtitle_history),
+        titleIcon = painterResource(R.drawable.qrezzy_sparkles)
+    ) {
         AnimatedContent(
             targetState = isDeleteModeEnabled,
             transitionSpec = {
@@ -158,7 +170,8 @@ private fun HistoryTopBar(
                     onDeleteSelected = onDeleteSelected
                 )
             } else {
-                QrezzyTopBarButton(
+                BrutalTopBarButton(
+                    label = stringResource(R.string.history_select),
                     enabled = hasItems,
                     onClick = onEnterDeleteMode,
                     iconPainter = painterResource(
@@ -173,9 +186,10 @@ private fun HistoryTopBar(
 @Composable
 private fun HistoryDeleteModeActions(canDeleteSelected: Boolean, onExitDeleteMode: () -> Unit, onDeleteSelected: () -> Unit) {
     Row {
-        QrezzyTopBarButton(
+        BrutalTopBarButton(
+            label = stringResource(R.string.accessibility_exit_selection),
             onClick = onExitDeleteMode,
-            iconPainter = painterResource(R.drawable.qrezzy_close),
+            iconPainter = brutalPainterResource(BrutalResources.drawable.ic_close),
             iconTint = MaterialTheme.colorScheme.onSurface
         )
         Spacer(modifier = Modifier.width(HistoryScreenDefaults.topBarActionSpacing))
@@ -185,10 +199,11 @@ private fun HistoryDeleteModeActions(canDeleteSelected: Boolean, onExitDeleteMod
                 animationSpec = tween(HistoryScreenDefaults.TopBarAnimation.DELETE_BUTTON_DELAY_MILLIS)
             ) + scaleIn(initialScale = HistoryScreenDefaults.TopBarAnimation.INITIAL_SCALE)
         ) {
-            QrezzyTopBarButton(
+            BrutalTopBarButton(
+                label = stringResource(R.string.accessibility_delete_selected),
                 onClick = onDeleteSelected,
                 enabled = canDeleteSelected,
-                iconPainter = painterResource(R.drawable.qrezzy_delete)
+                iconPainter = brutalPainterResource(BrutalResources.drawable.ic_delete)
             )
         }
     }
@@ -197,7 +212,7 @@ private fun HistoryDeleteModeActions(canDeleteSelected: Boolean, onExitDeleteMod
 @Composable
 private fun HistoryContent(
     uiState: HistoryUiState,
-    selectedTab: software.mazur.qrezzy.core.designsystem.components.QrezzyTabItem,
+    selectedTab: HistoryTab,
     searchQuery: String,
     onHistoryItemClick: (Long) -> Unit,
     onEmptyActionClick: (HistoryEmptyAction) -> Unit,
@@ -356,7 +371,12 @@ private fun FavoritesSectionHeader() {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(HistoryScreenDefaults.FavoritesHeader.iconTextSpacing)
     ) {
-        Icon(imageVector = Icons.Default.Star, tint = QrezzyYellowDark, contentDescription = null)
+        Icon(
+            imageVector = Icons.Default.Star,
+            contentDescription = null,
+            modifier = Modifier.size(BrutalIconSize.Size24),
+            tint = BrutalTheme.accents.yellowDark
+        )
         Text(
             text = stringResource(R.string.history_section_favorites).uppercase(),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -386,12 +406,12 @@ private fun HistoryFooterItem() {
 }
 
 object HistoryScreenDefaults {
-    val screenPadding = 16.dp
-    val topBarSearchSpacing = 16.dp
-    val searchBarTabBarSpacing = 12.dp
-    val topBarActionSpacing = 8.dp
+    val screenPadding = BrutalSpacing.Space16
+    val topBarSearchSpacing = BrutalSpacing.Space16
+    val searchBarTabBarSpacing = BrutalSpacing.Space12
+    val topBarActionSpacing = BrutalSpacing.Space8
     val sectionSpacing = 7.dp
-    val footerVerticalSpacing = 14.dp
+    val footerVerticalSpacing = BrutalSpacing.Space14
 
     object Favorites {
         const val KEY = "favorites_section"
@@ -402,8 +422,8 @@ object HistoryScreenDefaults {
     }
 
     object FavoritesHeader {
-        val horizontalPadding = 12.dp
-        val verticalPadding = 8.dp
+        val horizontalPadding = BrutalSpacing.Space12
+        val verticalPadding = BrutalSpacing.Space8
         val iconTextSpacing = 5.dp
     }
 

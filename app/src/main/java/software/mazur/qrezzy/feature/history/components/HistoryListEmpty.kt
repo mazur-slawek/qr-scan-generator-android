@@ -16,9 +16,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import software.mazur.brutalkit.BrutalButton
+import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.qrezzy.R
-import software.mazur.qrezzy.core.designsystem.components.QrezzyButton
-import software.mazur.qrezzy.core.designsystem.components.QrezzyTabItem
+import software.mazur.qrezzy.feature.history.model.HistoryTab
 
 enum class HistoryEmptyAction {
     Scan,
@@ -26,7 +27,7 @@ enum class HistoryEmptyAction {
 }
 
 @Composable
-fun HistoryListEmpty(selectedTab: QrezzyTabItem, onEmptyActionClick: (HistoryEmptyAction) -> Unit) {
+fun HistoryListEmpty(selectedTab: HistoryTab, onEmptyActionClick: (HistoryEmptyAction) -> Unit) {
     val emptyAction = selectedTab.toEmptyAction()
     val buttonTextResId = emptyAction.toButtonTextResId()
 
@@ -62,7 +63,7 @@ fun HistoryListEmpty(selectedTab: QrezzyTabItem, onEmptyActionClick: (HistoryEmp
 
         Spacer(modifier = Modifier.height(HistoryListEmptyDefaults.buttonPadding))
 
-        QrezzyButton(
+        BrutalButton(
             onClick = { onEmptyActionClick(emptyAction) },
             text = stringResource(buttonTextResId),
             elevation = 0.dp
@@ -70,7 +71,10 @@ fun HistoryListEmpty(selectedTab: QrezzyTabItem, onEmptyActionClick: (HistoryEmp
     }
 }
 
-private fun QrezzyTabItem.toEmptyAction(): HistoryEmptyAction = if (this.key == 2) HistoryEmptyAction.Generate else HistoryEmptyAction.Scan
+private fun HistoryTab.toEmptyAction(): HistoryEmptyAction = when (this) {
+    HistoryTab.GENERATED -> HistoryEmptyAction.Generate
+    HistoryTab.ALL, HistoryTab.SCANNED -> HistoryEmptyAction.Scan
+}
 
 private fun HistoryEmptyAction.toButtonTextResId(): Int = when (this) {
     HistoryEmptyAction.Scan -> R.string.navigation_title_scan
@@ -79,8 +83,8 @@ private fun HistoryEmptyAction.toButtonTextResId(): Int = when (this) {
 
 private object HistoryListEmptyDefaults {
     val imageHeight = 170.dp
-    val horizontalPadding = 32.dp
-    val imageTitleSpacing = 16.dp
-    val titleSubtitleSpacing = 4.dp
-    val buttonPadding = 16.dp
+    val horizontalPadding = BrutalSpacing.Space32
+    val imageTitleSpacing = BrutalSpacing.Space16
+    val titleSubtitleSpacing = BrutalSpacing.Space4
+    val buttonPadding = BrutalSpacing.Space16
 }

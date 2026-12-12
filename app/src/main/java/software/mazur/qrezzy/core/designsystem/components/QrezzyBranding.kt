@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
+import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.qrezzy.R
 import software.mazur.qrezzy.core.designsystem.theme.LocalIsDarkTheme
 
@@ -198,8 +199,8 @@ private object QrezzyBrandingDefaults {
     object Slogan {
         const val WIDTH_FACTOR = 0.65f
         const val CONTENT_DESCRIPTION = "Scan. Create. Share."
-        val topSpacing = 12.dp
-        val startPadding = 10.dp
+        val topSpacing = BrutalSpacing.Space12
+        val startPadding = BrutalSpacing.Space10
     }
 
     object Animation {

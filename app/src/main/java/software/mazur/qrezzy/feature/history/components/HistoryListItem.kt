@@ -36,11 +36,12 @@ import androidx.compose.ui.unit.dp
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import software.mazur.brutalkit.BrutalIconSize
+import software.mazur.brutalkit.BrutalSpacing
+import software.mazur.brutalkit.BrutalTheme
 import software.mazur.qrezzy.R
 import software.mazur.qrezzy.core.designsystem.extensions.label
 import software.mazur.qrezzy.core.designsystem.extensions.ui
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyPinkDark
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyYellowDark
 import software.mazur.qrezzy.domain.qr.model.Qr
 import software.mazur.qrezzy.domain.qr.model.QrSource
 
@@ -74,6 +75,7 @@ fun HistoryListItem(qr: Qr, isDeleteModeEnabled: Boolean, isSelected: Boolean, o
                     .shadow(elevation = HistoryListItemDefaults.Icon.elevation, shape = ShapeDefaults.Small)
                     .background(color = qr.type.ui.contentColor, shape = ShapeDefaults.Small)
                     .padding(HistoryListItemDefaults.Icon.padding)
+                    .size(BrutalIconSize.Size24)
             )
 
             Spacer(modifier = Modifier.width(HistoryListItemDefaults.iconTextSpacing))
@@ -116,26 +118,29 @@ private fun HistoryTrailingIcon(isDeleteModeEnabled: Boolean, isSelected: Boolea
     if (isDeleteModeEnabled) {
         Icon(
             imageVector = if (isSelected) Icons.Outlined.CheckCircle else Icons.Outlined.Circle,
-            tint = if (isSelected) QrezzyPinkDark else MaterialTheme.colorScheme.onSurfaceVariant,
-            contentDescription = null
+            tint = if (isSelected) BrutalTheme.accents.pinkDark else MaterialTheme.colorScheme.onSurfaceVariant,
+            contentDescription = null,
+            modifier = Modifier.size(BrutalIconSize.Size24)
         )
     } else {
         IconButton(
             onClick = onFavoriteClick,
             modifier = Modifier
-                .padding(end = 10.dp)
+                .padding(end = BrutalSpacing.Space10)
                 .size(30.dp)
         ) {
             Icon(
                 imageVector = if (isFavorite) Icons.Default.Star else Icons.Default.StarBorder,
-                tint = if (isFavorite) QrezzyYellowDark else MaterialTheme.colorScheme.onSurfaceVariant,
-                contentDescription = null
+                tint = if (isFavorite) BrutalTheme.accents.yellowDark else MaterialTheme.colorScheme.onSurfaceVariant,
+                contentDescription = null,
+                modifier = Modifier.size(BrutalIconSize.Size24)
             )
         }
         Icon(
             imageVector = Icons.Default.KeyboardArrowRight,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(BrutalIconSize.Size24)
         )
     }
 }
@@ -153,9 +158,9 @@ private fun Long.toHistoryTime(): String =
     SimpleDateFormat(HistoryListItemDefaults.Date.TIME_FORMAT, Locale.getDefault()).format(Date(this))
 
 private object HistoryListItemDefaults {
-    val contentPadding = 16.dp
-    val iconTextSpacing = 16.dp
-    val textSpacing = 2.dp
+    val contentPadding = BrutalSpacing.Space16
+    val iconTextSpacing = BrutalSpacing.Space16
+    val textSpacing = BrutalSpacing.Space2
     const val TEXT_WEIGHT = 1f
     const val TITLE_MAX_LINES = 1
     const val SUBTITLE_MAX_LINES = 1
@@ -163,7 +168,7 @@ private object HistoryListItemDefaults {
     object Icon {
         val borderWidth = 1.5.dp
         val elevation = 1.5.dp
-        val padding = 8.dp
+        val padding = BrutalSpacing.Space8
     }
 
     object Date {

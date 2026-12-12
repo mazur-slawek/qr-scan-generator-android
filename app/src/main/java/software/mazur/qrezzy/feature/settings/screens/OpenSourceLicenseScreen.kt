@@ -20,24 +20,40 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.painterResource as brutalPainterResource
+import software.mazur.brutalkit.BrutalAnimatedStars
+import software.mazur.brutalkit.BrutalIconSize
+import software.mazur.brutalkit.BrutalListItem
+import software.mazur.brutalkit.BrutalListSection
+import software.mazur.brutalkit.BrutalSpacing
+import software.mazur.brutalkit.BrutalTheme
+import software.mazur.brutalkit.BrutalTopBar
+import software.mazur.brutalkit.BrutalTopBarButton
+import software.mazur.brutalkit.resources.BrutalResources
+import software.mazur.brutalkit.resources.ic_back
 import software.mazur.qrezzy.R
-import software.mazur.qrezzy.core.designsystem.components.QrezzyAnimatedStars
-import software.mazur.qrezzy.core.designsystem.components.QrezzyListItem
-import software.mazur.qrezzy.core.designsystem.components.QrezzyListSection
-import software.mazur.qrezzy.core.designsystem.components.QrezzyTopBar
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyMintDark
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyPinkDark
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyPurpleDark
 
 @Composable
 fun OpenSourceLicenseScreen(onBackClick: () -> Unit) {
     Column(modifier = Modifier.padding(horizontal = OpenSourceLicenseScreenDefaults.horizontalPadding)) {
-        QrezzyTopBar(titleResId = R.string.open_source_screen_title, onBackClick = onBackClick)
-        QrezzyAnimatedStars(
+        BrutalTopBar(
+            title = stringResource(R.string.open_source_screen_title),
+            titleIcon = painterResource(R.drawable.qrezzy_sparkles),
+            navigation = {
+                BrutalTopBarButton(
+                    onClick = onBackClick,
+                    iconPainter = brutalPainterResource(BrutalResources.drawable.ic_back),
+                    label = stringResource(R.string.accessibility_back),
+                    iconTint = MaterialTheme.colorScheme.onSurface
+                )
+            }
+        )
+        BrutalAnimatedStars(
             modifier = Modifier.fillMaxSize(),
             starsCount = OpenSourceLicenseScreenDefaults.STARS_COUNT
         ) {
@@ -56,11 +72,11 @@ fun OpenSourceLicenseScreen(onBackClick: () -> Unit) {
                     )
                 }
                 item {
-                    QrezzyListSection(title = stringResource(R.string.open_source_screen_subtitle)) {
+                    BrutalListSection(title = stringResource(R.string.open_source_screen_subtitle)) {
                         Column {
-                            QrezzyListItem(
-                                icon = Icons.Outlined.QrCodeScanner,
-                                iconSize = OpenSourceLicenseScreenDefaults.iconSize,
+                            BrutalListItem(
+                                iconPainter = rememberVectorPainter(Icons.Outlined.QrCodeScanner),
+                                iconSize = BrutalIconSize.Size40,
                                 title = stringResource(R.string.open_source_license_zxing_title),
                                 subtitle = stringResource(R.string.open_source_license_apache_2),
                                 trailing = {
@@ -68,12 +84,12 @@ fun OpenSourceLicenseScreen(onBackClick: () -> Unit) {
                                         version = stringResource(R.string.open_source_license_zxing_version)
                                     )
                                 },
-                                iconTintColor = QrezzyMintDark,
-                                iconBackgroundColor = QrezzyMintDark
+                                iconTintColor = BrutalTheme.accents.mintDark,
+                                iconBackgroundColor = BrutalTheme.accents.mintDark
                             )
-                            QrezzyListItem(
-                                icon = Icons.Outlined.CenterFocusStrong,
-                                iconSize = OpenSourceLicenseScreenDefaults.iconSize,
+                            BrutalListItem(
+                                iconPainter = rememberVectorPainter(Icons.Outlined.CenterFocusStrong),
+                                iconSize = BrutalIconSize.Size40,
                                 title = stringResource(R.string.open_source_license_mlkit_barcode_title),
                                 subtitle = stringResource(R.string.open_source_license_apache_2),
                                 trailing = {
@@ -81,8 +97,8 @@ fun OpenSourceLicenseScreen(onBackClick: () -> Unit) {
                                         version = stringResource(R.string.open_source_license_mlkit_barcode_version)
                                     )
                                 },
-                                iconTintColor = QrezzyPinkDark,
-                                iconBackgroundColor = QrezzyPinkDark
+                                iconTintColor = BrutalTheme.accents.pinkDark,
+                                iconBackgroundColor = BrutalTheme.accents.pinkDark
                             )
                         }
                     }
@@ -98,7 +114,7 @@ private fun LicenseVersionBadge(version: String) {
     Box(
         modifier = Modifier
             .background(
-                color = QrezzyPurpleDark.copy(alpha = OpenSourceLicenseScreenDefaults.Badge.BACKGROUND_ALPHA),
+                color = BrutalTheme.accents.purpleDark.copy(alpha = OpenSourceLicenseScreenDefaults.Badge.BACKGROUND_ALPHA),
                 shape = ShapeDefaults.Small
             )
             .padding(
@@ -109,7 +125,7 @@ private fun LicenseVersionBadge(version: String) {
     ) {
         Text(
             text = version,
-            color = QrezzyPurpleDark,
+            color = BrutalTheme.accents.purpleDark,
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.ExtraBold
         )
@@ -118,15 +134,14 @@ private fun LicenseVersionBadge(version: String) {
 
 private object OpenSourceLicenseScreenDefaults {
     const val STARS_COUNT = 150
-    val horizontalPadding = 16.dp
-    val itemSpacing = 16.dp
-    val imageTopPadding = 16.dp
+    val horizontalPadding = BrutalSpacing.Space16
+    val itemSpacing = BrutalSpacing.Space16
+    val imageTopPadding = BrutalSpacing.Space16
     val imageHeight = 150.dp
-    val iconSize = 40.dp
 
     object Badge {
-        val horizontalPadding = 6.dp
-        val verticalPadding = 2.dp
+        val horizontalPadding = BrutalSpacing.Space6
+        val verticalPadding = BrutalSpacing.Space2
         const val BACKGROUND_ALPHA = 0.12f
     }
 }

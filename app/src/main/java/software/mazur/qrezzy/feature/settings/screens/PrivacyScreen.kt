@@ -9,26 +9,43 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.painterResource as brutalPainterResource
+import software.mazur.brutalkit.BrutalAnimatedStars
+import software.mazur.brutalkit.BrutalIconSize
+import software.mazur.brutalkit.BrutalListItem
+import software.mazur.brutalkit.BrutalListSection
+import software.mazur.brutalkit.BrutalSpacing
+import software.mazur.brutalkit.BrutalTheme
+import software.mazur.brutalkit.BrutalTopBar
+import software.mazur.brutalkit.BrutalTopBarButton
+import software.mazur.brutalkit.resources.BrutalResources
+import software.mazur.brutalkit.resources.ic_back
+import software.mazur.brutalkit.resources.ic_delete
+import software.mazur.brutalkit.resources.ic_share
 import software.mazur.qrezzy.R
-import software.mazur.qrezzy.core.designsystem.components.QrezzyAnimatedStars
-import software.mazur.qrezzy.core.designsystem.components.QrezzyListItem
-import software.mazur.qrezzy.core.designsystem.components.QrezzyListSection
-import software.mazur.qrezzy.core.designsystem.components.QrezzyTopBar
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyMintDark
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyPinkDark
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyPurpleDark
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyYellowDark
 
 @Composable
 fun PrivacyScreen(onBackClick: () -> Unit) {
     Column(modifier = Modifier.padding(horizontal = PrivacyScreenDefaults.horizontalPadding)) {
-        QrezzyTopBar(onBackClick = onBackClick, titleResId = R.string.privacy_screen_title)
-        QrezzyAnimatedStars(modifier = Modifier.fillMaxSize(), starsCount = PrivacyScreenDefaults.STARS_COUNT) {
+        BrutalTopBar(
+            title = stringResource(R.string.privacy_screen_title),
+            titleIcon = painterResource(R.drawable.qrezzy_sparkles),
+            navigation = {
+                BrutalTopBarButton(
+                    onClick = onBackClick,
+                    iconPainter = brutalPainterResource(BrutalResources.drawable.ic_back),
+                    label = stringResource(R.string.accessibility_back),
+                    iconTint = MaterialTheme.colorScheme.onSurface
+                )
+            }
+        )
+        BrutalAnimatedStars(modifier = Modifier.fillMaxSize(), starsCount = PrivacyScreenDefaults.STARS_COUNT) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(PrivacyScreenDefaults.itemSpacing)
@@ -44,42 +61,42 @@ fun PrivacyScreen(onBackClick: () -> Unit) {
                     )
                 }
                 item {
-                    QrezzyListSection(title = stringResource(R.string.privacy_screen_subtitle)) {
+                    BrutalListSection(title = stringResource(R.string.privacy_screen_subtitle)) {
                         Column {
-                            QrezzyListItem(
+                            BrutalListItem(
                                 iconPainter = painterResource(R.drawable.qrezzy_privacy),
-                                iconSize = PrivacyScreenDefaults.iconSize,
+                                iconSize = BrutalIconSize.Size40,
                                 title = stringResource(R.string.privacy_data_collect_title),
                                 subtitle = stringResource(R.string.privacy_data_collect_subtitle),
-                                iconBackgroundColor = QrezzyMintDark
+                                iconBackgroundColor = BrutalTheme.accents.mintDark
                             )
-                            QrezzyListItem(
+                            BrutalListItem(
                                 iconPainter = painterResource(R.drawable.qrezzy_list),
-                                iconSize = PrivacyScreenDefaults.iconSize,
+                                iconSize = BrutalIconSize.Size40,
                                 title = stringResource(R.string.privacy_data_usage_title),
                                 subtitle = stringResource(R.string.privacy_data_usage_subtitle),
-                                iconBackgroundColor = QrezzyPurpleDark
+                                iconBackgroundColor = BrutalTheme.accents.purpleDark
                             )
-                            QrezzyListItem(
-                                iconPainter = painterResource(R.drawable.qrezzy_share),
-                                iconSize = PrivacyScreenDefaults.iconSize,
+                            BrutalListItem(
+                                iconPainter = brutalPainterResource(BrutalResources.drawable.ic_share),
+                                iconSize = BrutalIconSize.Size40,
                                 title = stringResource(R.string.privacy_data_sharing_title),
                                 subtitle = stringResource(R.string.privacy_data_sharing_subtitle),
-                                iconBackgroundColor = QrezzyMintDark
+                                iconBackgroundColor = BrutalTheme.accents.mintDark
                             )
-                            QrezzyListItem(
+                            BrutalListItem(
                                 iconPainter = painterResource(R.drawable.qrezzy_lock),
-                                iconSize = PrivacyScreenDefaults.iconSize,
+                                iconSize = BrutalIconSize.Size40,
                                 title = stringResource(R.string.privacy_data_security_title),
                                 subtitle = stringResource(R.string.privacy_data_security_subtitle),
-                                iconBackgroundColor = QrezzyYellowDark
+                                iconBackgroundColor = BrutalTheme.accents.yellowDark
                             )
-                            QrezzyListItem(
-                                iconPainter = painterResource(R.drawable.qrezzy_delete),
-                                iconSize = PrivacyScreenDefaults.iconSize,
+                            BrutalListItem(
+                                iconPainter = brutalPainterResource(BrutalResources.drawable.ic_delete),
+                                iconSize = BrutalIconSize.Size40,
                                 title = stringResource(R.string.privacy_data_deletion_title),
                                 subtitle = stringResource(R.string.privacy_data_deletion_subtitle),
-                                iconBackgroundColor = QrezzyPinkDark
+                                iconBackgroundColor = BrutalTheme.accents.pinkDark
                             )
                         }
                     }
@@ -92,9 +109,8 @@ fun PrivacyScreen(onBackClick: () -> Unit) {
 
 private object PrivacyScreenDefaults {
     const val STARS_COUNT = 150
-    val horizontalPadding = 16.dp
-    val itemSpacing = 16.dp
-    val imageTopPadding = 16.dp
+    val horizontalPadding = BrutalSpacing.Space16
+    val itemSpacing = BrutalSpacing.Space16
+    val imageTopPadding = BrutalSpacing.Space16
     val imageHeight = 150.dp
-    val iconSize = 40.dp
 }

@@ -1,7 +1,7 @@
 [versions]
 agp = "9.3.1"
 appcompat = "1.7.1"
-brutalkit = "0.1.0"
+brutalkit = "0.4.0"
 coreKtx = "1.10.1"
 firebaseBom = "34.0.0"
 hiltNavigationCompose = "1.3.0"

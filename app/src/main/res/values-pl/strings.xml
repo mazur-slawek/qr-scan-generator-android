@@ -13,6 +13,15 @@
     <string name="common_no">Nie</string>
     <string name="common_delete">Usuń</string>
     <string name="common_cancel">Anuluj</string>
+    <string name="accessibility_back">Wstecz</string>
+    <string name="accessibility_next">Dalej</string>
+    <string name="accessibility_torch_on">Włącz latarkę</string>
+    <string name="accessibility_torch_off">Wyłącz latarkę</string>
+    <string name="accessibility_exit_selection">Zakończ zaznaczanie</string>
+    <string name="accessibility_delete_selected">Usuń zaznaczone kody</string>
+    <string name="accessibility_add_favorite">Dodaj do ulubionych</string>
+    <string name="accessibility_remove_favorite">Usuń z ulubionych</string>
+
     <string name="button_get_started">Zaczynamy</string>
     <string name="onboarding_scan_title">Skanuj wszystko</string>
     <string name="onboarding_scan_description">Szybko skanuj kody QR i otrzymuj informacje w kilka sekund.</string>

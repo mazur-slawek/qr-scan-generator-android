@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -32,8 +33,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
+import software.mazur.brutalkit.BrutalIconSize
+import software.mazur.brutalkit.BrutalListSection
+import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.qrezzy.R
-import software.mazur.qrezzy.core.designsystem.components.QrezzyListSection
 import software.mazur.qrezzy.core.designsystem.extensions.ui
 import software.mazur.qrezzy.feature.generator.mapper.toQrType
 import software.mazur.qrezzy.feature.generator.model.QrInput
@@ -52,7 +55,7 @@ fun QrTypeTabs(qrInputs: List<QrInput>, selectedQrInput: QrInput, onQrInputSelec
         }
     }
 
-    QrezzyListSection(title = stringResource(R.string.generator_select_qr_type)) {
+    BrutalListSection(title = stringResource(R.string.generator_select_qr_type)) {
         Row(
             modifier = Modifier
                 .fillMaxSize()
@@ -88,7 +91,8 @@ fun QrTypeTabs(qrInputs: List<QrInput>, selectedQrInput: QrInput, onQrInputSelec
                     Icon(
                         imageVector = typeUi.icon,
                         contentDescription = null,
-                        tint = if (isSelected) MaterialTheme.colorScheme.inverseOnSurface else MaterialTheme.colorScheme.onSurfaceVariant
+                        tint = if (isSelected) MaterialTheme.colorScheme.inverseOnSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(BrutalIconSize.Size24)
                     )
                     Spacer(modifier = Modifier.height(QrTypeTabsDefaults.iconTextSpacing))
                     Text(
@@ -112,7 +116,7 @@ private object QrTypeTabsDefaults {
     val width = 70.dp
     val padding = 2.5.dp
     val shape = RoundedCornerShape(8.dp)
-    val iconTextSpacing = 2.dp
+    val iconTextSpacing = BrutalSpacing.Space2
     val selectedBorderWidth = 1.dp
     val defaultBorderWidth = 0.dp
     const val LABEL_MAX_LINES = 1
