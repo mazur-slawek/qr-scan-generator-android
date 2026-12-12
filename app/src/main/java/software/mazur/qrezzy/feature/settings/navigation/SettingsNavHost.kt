@@ -12,11 +12,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import software.mazur.qrezzy.R
 import software.mazur.qrezzy.feature.settings.SettingsScreen
 import software.mazur.qrezzy.feature.settings.SettingsViewModel
@@ -35,7 +35,7 @@ import software.mazur.qrezzy.feature.settings.screens.ThemeScreen
 @Composable
 fun SettingsNavHost() {
     val navController = rememberNavController()
-    val settingsViewModel: SettingsViewModel = hiltViewModel()
+    val settingsViewModel: SettingsViewModel = metroViewModel()
     val settingsUiState by settingsViewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 

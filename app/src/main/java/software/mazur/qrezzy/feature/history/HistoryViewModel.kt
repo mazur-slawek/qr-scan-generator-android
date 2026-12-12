@@ -2,8 +2,10 @@ package software.mazur.qrezzy.feature.history
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,10 +22,10 @@ import software.mazur.qrezzy.feature.history.mapper.toHistorySections
 import software.mazur.qrezzy.feature.history.model.HistoryTab
 import software.mazur.qrezzy.feature.history.model.HistoryUiState
 
-@HiltViewModel
-class HistoryViewModel
+@ContributesIntoMap(AppScope::class)
+@ViewModelKey
 @Inject
-constructor(
+class HistoryViewModel(
     observeQrItemsUseCase: ObserveQrItemsUseCase,
     private val deleteQrItemsUseCase: DeleteQrItemsUseCase,
     private val toggleQrFavoriteUseCase: ToggleQrFavoriteUseCase

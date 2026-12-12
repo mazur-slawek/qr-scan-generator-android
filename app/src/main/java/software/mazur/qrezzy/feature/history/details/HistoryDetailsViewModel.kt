@@ -3,9 +3,16 @@ package software.mazur.qrezzy.feature.history.details
 import android.graphics.Bitmap
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
+import androidx.lifecycle.viewmodel.CreationExtras
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,9 +35,9 @@ import software.mazur.qrezzy.feature.history.HistoryRoute
 import software.mazur.qrezzy.feature.history.details.model.HistoryDetailsUiEvent
 import software.mazur.qrezzy.feature.history.details.model.HistoryDetailsUiState
 
-@HiltViewModel
-class HistoryDetailsViewModel @Inject constructor(
-    savedStateHandle: SavedStateHandle,
+@AssistedInject
+class HistoryDetailsViewModel(
+    @Assisted savedStateHandle: SavedStateHandle,
     private val crashReporter: CrashReporter,
     private val getQrByIdUseCase: GetQrByIdUseCase,
     private val qrBitmapGenerator: QrBitmapGenerator,
@@ -260,6 +267,15 @@ class HistoryDetailsViewModel @Inject constructor(
         .ifBlank { DEFAULT_FILE_NAME }
 
     private data class QrShareData(val fileName: String, val bitmap: Bitmap)
+
+    @AssistedFactory
+    @ViewModelAssistedFactoryKey(HistoryDetailsViewModel::class)
+    @ContributesIntoMap(AppScope::class)
+    interface Factory : ViewModelAssistedFactory {
+        override fun create(extras: CreationExtras): HistoryDetailsViewModel = create(extras.createSavedStateHandle())
+
+        fun create(@Assisted savedStateHandle: SavedStateHandle): HistoryDetailsViewModel
+    }
 
     private companion object {
         private const val QR_SHARE_TITLE_MAX_LENGTH = 10

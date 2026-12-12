@@ -1,10 +1,12 @@
 package software.mazur.qrezzy.domain.qr.usecase
 
+import dev.zacsweers.metro.Inject
 import software.mazur.qrezzy.domain.common.TimeProvider
 import software.mazur.qrezzy.domain.qr.model.Qr
 import software.mazur.qrezzy.domain.qr.model.QrSource
 import software.mazur.qrezzy.domain.qr.model.QrType
 
+@Inject
 class CreateScannedQrUseCase(private val timeProvider: TimeProvider) {
     operator fun invoke(content: String): Qr {
         val trimmedContent = content.trim()

@@ -1,5 +1,9 @@
 package software.mazur.qrezzy.data.settings.repository
 
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import software.mazur.qrezzy.data.database.dao.AppSettingsDao
@@ -11,6 +15,9 @@ import software.mazur.qrezzy.domain.settings.model.AppTheme
 import software.mazur.qrezzy.domain.settings.model.HistoryLimit
 import software.mazur.qrezzy.domain.settings.repository.AppSettingsRepository
 
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
 class AppSettingsRepositoryImpl(private val dao: AppSettingsDao) : AppSettingsRepository {
     override fun observeSettings(): Flow<AppSettings> = dao.observeSettings().map { entity -> entity?.toDomain() ?: AppSettings() }
 

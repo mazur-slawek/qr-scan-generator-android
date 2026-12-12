@@ -1,11 +1,15 @@
 package software.mazur.qrezzy.core.common.crash
 
 import com.google.firebase.crashlytics.FirebaseCrashlytics
-import javax.inject.Inject
-import javax.inject.Singleton
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 
-@Singleton
-class FirebaseCrashReporter @Inject constructor() : CrashReporter {
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class FirebaseCrashReporter : CrashReporter {
     private val crashlytics = FirebaseCrashlytics.getInstance()
 
     override fun log(message: String) {

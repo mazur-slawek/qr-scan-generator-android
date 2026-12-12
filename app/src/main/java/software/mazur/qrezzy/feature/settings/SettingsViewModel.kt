@@ -2,8 +2,10 @@ package software.mazur.qrezzy.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -30,8 +32,10 @@ import software.mazur.qrezzy.domain.settings.usecase.SetVibrationEnabledUseCase
 import software.mazur.qrezzy.feature.settings.model.SettingsUiEvent
 import software.mazur.qrezzy.feature.settings.model.SettingsUiState
 
-@HiltViewModel
-class SettingsViewModel @Inject constructor(
+@ContributesIntoMap(AppScope::class)
+@ViewModelKey
+@Inject
+class SettingsViewModel(
     private val crashReporter: CrashReporter,
     observeAppSettingsUseCase: ObserveAppSettingsUseCase,
     private val setAppLanguageUseCase: SetAppLanguageUseCase,

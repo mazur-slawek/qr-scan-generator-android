@@ -44,8 +44,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import org.jetbrains.compose.resources.painterResource as brutalPainterResource
 import software.mazur.brutalkit.BrutalIconSize
 import software.mazur.brutalkit.BrutalSpacing
@@ -73,7 +73,7 @@ import software.mazur.qrezzy.feature.history.model.HistoryUiState
 @Composable
 fun HistoryScreen(
     onHistoryItemClick: (Long) -> Unit,
-    viewModel: HistoryViewModel = hiltViewModel(),
+    viewModel: HistoryViewModel = metroViewModel(),
     onEmptyActionClick: (HistoryEmptyAction) -> Unit
 ) {
     val focusManager = LocalFocusManager.current

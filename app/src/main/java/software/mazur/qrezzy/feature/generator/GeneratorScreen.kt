@@ -23,8 +23,8 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import org.jetbrains.compose.resources.painterResource as brutalPainterResource
 import software.mazur.brutalkit.BrutalButton
 import software.mazur.brutalkit.BrutalSpacing
@@ -45,7 +45,7 @@ import software.mazur.qrezzy.feature.generator.model.QrGenerationError
 import software.mazur.qrezzy.feature.generator.model.QrPreviewState
 
 @Composable
-fun GeneratorScreen(viewModel: GeneratorViewModel = hiltViewModel()) {
+fun GeneratorScreen(viewModel: GeneratorViewModel = metroViewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current

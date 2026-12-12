@@ -1,17 +1,17 @@
 package software.mazur.qrezzy
 
 import android.app.Application
-import dagger.hilt.android.HiltAndroidApp
-import javax.inject.Inject
-import software.mazur.qrezzy.core.common.crash.CrashReporter
+import dev.zacsweers.metro.createGraphFactory
+import software.mazur.qrezzy.di.AndroidAppGraph
 
-@HiltAndroidApp
 class QrezzyApplication : Application() {
-    @Inject
-    lateinit var crashReporter: CrashReporter
+    val appGraph: AndroidAppGraph by lazy {
+        createGraphFactory<AndroidAppGraph.Factory>().create(this)
+    }
 
     override fun onCreate() {
         super.onCreate()
+        val crashReporter = appGraph.crashReporter
         crashReporter.setEnabled(!BuildConfig.DEBUG)
         crashReporter.log("QREZZY application started")
     }
