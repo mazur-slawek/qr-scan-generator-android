@@ -22,9 +22,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import software.mazur.brutalkit.BrutalSpacing
+import software.mazur.brutalkit.BrutalTheme
 import software.mazur.qrezzy.R
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyYellow
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyYellowDark
 
 @Composable
 fun QrezzyHistoryLimitPopup() {
@@ -33,11 +32,11 @@ fun QrezzyHistoryLimitPopup() {
             .fillMaxWidth()
             .border(
                 width = QrezzyHistoryLimitPopupDefaults.Border.width,
-                color = QrezzyYellowDark.copy(alpha = QrezzyHistoryLimitPopupDefaults.Border.ALPHA),
+                color = BrutalTheme.accents.yellowDark.copy(alpha = QrezzyHistoryLimitPopupDefaults.Border.ALPHA),
                 shape = ShapeDefaults.Medium
             )
             .background(
-                color = QrezzyYellow.copy(alpha = QrezzyHistoryLimitPopupDefaults.BACKGROUND_ALPHA),
+                color = BrutalTheme.accents.yellow.copy(alpha = QrezzyHistoryLimitPopupDefaults.BACKGROUND_ALPHA),
                 shape = ShapeDefaults.Medium
             )
             .padding(QrezzyHistoryLimitPopupDefaults.contentPadding),

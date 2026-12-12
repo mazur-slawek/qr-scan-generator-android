@@ -22,6 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import org.jetbrains.compose.resources.painterResource as brutalPainterResource
+import software.mazur.brutalkit.BrutalAnimatedStars
 import software.mazur.brutalkit.BrutalButton
 import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.brutalkit.BrutalTopBar
@@ -29,7 +30,6 @@ import software.mazur.brutalkit.BrutalTopBarButton
 import software.mazur.brutalkit.resources.BrutalResources
 import software.mazur.brutalkit.resources.ic_close
 import software.mazur.qrezzy.R
-import software.mazur.qrezzy.core.designsystem.components.QrezzyAnimatedStars
 import software.mazur.qrezzy.core.designsystem.components.qrezzyQrDetails.QrezzyQrInfo
 import software.mazur.qrezzy.domain.qr.model.Qr
 
@@ -71,7 +71,7 @@ fun ScannedQrDialog(qr: Qr, showSaveButton: Boolean, isSaveEnabled: Boolean, onS
             Spacer(modifier = Modifier.height(ScannedQrDialogDefaults.contentSpacing))
             LazyColumn(modifier = Modifier.weight(1f)) {
                 item {
-                    QrezzyAnimatedStars(
+                    BrutalAnimatedStars(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(ScannedQrDialogDefaults.Image.size)

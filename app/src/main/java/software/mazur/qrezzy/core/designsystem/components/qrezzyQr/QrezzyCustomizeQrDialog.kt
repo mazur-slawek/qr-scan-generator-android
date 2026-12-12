@@ -39,16 +39,13 @@ import software.mazur.brutalkit.BrutalButton
 import software.mazur.brutalkit.BrutalIconSize
 import software.mazur.brutalkit.BrutalListSection
 import software.mazur.brutalkit.BrutalSpacing
+import software.mazur.brutalkit.BrutalTheme
 import software.mazur.brutalkit.BrutalTopBar
 import software.mazur.brutalkit.BrutalTopBarButton
 import software.mazur.brutalkit.resources.BrutalResources
 import software.mazur.brutalkit.resources.ic_close
 import software.mazur.qrezzy.R
 import software.mazur.qrezzy.core.designsystem.extensions.toComposeColor
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyPinkDark
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyPurple
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyPurpleDark
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyYellow
 import software.mazur.qrezzy.domain.qr.model.style.QrErrorCorrection
 import software.mazur.qrezzy.domain.qr.model.style.QrPatternStyle
 import software.mazur.qrezzy.domain.qr.model.style.QrStyle
@@ -178,10 +175,10 @@ private fun CustomizeQrColorOption(color: QrColorOption, isSelected: Boolean, on
                     CustomizeQrDialogDefaults.ColorOption.outerBorderWidth
                 },
                 shape = CustomizeQrDialogDefaults.ColorOption.containerShape,
-                color = if (isSelected) QrezzyPurpleDark else MaterialTheme.colorScheme.surfaceDim
+                color = if (isSelected) BrutalTheme.accents.purpleDark else MaterialTheme.colorScheme.surfaceDim
             )
             .background(
-                color = if (isSelected) QrezzyPurple else Color.Transparent,
+                color = if (isSelected) BrutalTheme.accents.purple else Color.Transparent,
                 shape = CustomizeQrDialogDefaults.ColorOption.containerShape
             )
             .padding(
@@ -297,10 +294,10 @@ private fun CustomizeQrOption(iconResId: Int, titleResId: Int, isSelected: Boole
             .border(
                 width = CustomizeQrDialogDefaults.Option.borderWidth,
                 shape = CustomizeQrDialogDefaults.Option.shape,
-                color = if (isSelected) QrezzyPurpleDark else MaterialTheme.colorScheme.onSurfaceVariant
+                color = if (isSelected) BrutalTheme.accents.purpleDark else MaterialTheme.colorScheme.onSurfaceVariant
             )
             .background(
-                color = if (isSelected) QrezzyPurple else Color.Transparent,
+                color = if (isSelected) BrutalTheme.accents.purple else Color.Transparent,
                 shape = CustomizeQrDialogDefaults.Option.shape
             )
             .clip(CustomizeQrDialogDefaults.Option.shape)
@@ -338,8 +335,8 @@ private fun CustomizeQrActions(isEditMode: Boolean = false, onResetClick: () -> 
     Spacer(modifier = Modifier.height(CustomizeQrDialogDefaults.Actions.buttonSpacing))
     BrutalButton(
         text = stringResource(R.string.customize_qr_reset),
-        containerColor = QrezzyYellow,
-        depthColor = QrezzyPinkDark,
+        containerColor = BrutalTheme.accents.yellow,
+        depthColor = BrutalTheme.accents.pinkDark,
         elevation = CustomizeQrDialogDefaults.Actions.buttonElevation,
         onClick = onResetClick
     )

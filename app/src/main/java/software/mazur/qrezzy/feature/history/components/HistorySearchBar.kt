@@ -31,14 +31,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import software.mazur.brutalkit.BrutalIconSize
 import software.mazur.brutalkit.BrutalSpacing
+import software.mazur.brutalkit.BrutalTheme
 import software.mazur.qrezzy.R
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyMint
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyPurple
 
 @Composable
 fun HistorySearchBar(query: String, onQueryChange: (String) -> Unit, onClearClick: () -> Unit, enabled: Boolean = true) {
     var isFocused by remember { mutableStateOf(false) }
-    val borderColor = if (isFocused && enabled) QrezzyPurple else MaterialTheme.colorScheme.surfaceContainer
+    val borderColor = if (isFocused && enabled) BrutalTheme.accents.purple else MaterialTheme.colorScheme.surfaceContainer
 
     Row(
         modifier = Modifier
@@ -68,7 +67,7 @@ fun HistorySearchBar(query: String, onQueryChange: (String) -> Unit, onClearClic
             onValueChange = onQueryChange,
             enabled = enabled,
             singleLine = true,
-            cursorBrush = SolidColor(QrezzyMint),
+            cursorBrush = SolidColor(BrutalTheme.accents.mint),
             textStyle = MaterialTheme.typography.bodyMedium.copy(
                 color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.Medium

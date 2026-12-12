@@ -11,9 +11,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import software.mazur.brutalkit.BrutalSpacing
+import software.mazur.brutalkit.BrutalTheme
 import software.mazur.qrezzy.BuildConfig
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyPurple
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyPurpleDark
 
 @Composable
 fun QrezzyAppVersion(modifier: Modifier = Modifier) {
@@ -24,12 +23,12 @@ fun QrezzyAppVersion(modifier: Modifier = Modifier) {
         style = MaterialTheme.typography.bodySmall,
         modifier = modifier
             .background(
-                color = QrezzyPurple.copy(alpha = QrezzyAppVersionDefaults.BACKGROUND_ALPHA),
+                color = BrutalTheme.accents.purple.copy(alpha = QrezzyAppVersionDefaults.BACKGROUND_ALPHA),
                 shape = ShapeDefaults.ExtraLarge
             )
             .border(
                 width = QrezzyAppVersionDefaults.borderWidth,
-                color = QrezzyPurpleDark,
+                color = BrutalTheme.accents.purpleDark,
                 shape = ShapeDefaults.ExtraLarge
             )
             .padding(

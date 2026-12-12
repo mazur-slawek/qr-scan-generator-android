@@ -16,22 +16,19 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.painterResource as brutalPainterResource
+import software.mazur.brutalkit.BrutalAnimatedStars
 import software.mazur.brutalkit.BrutalButton
 import software.mazur.brutalkit.BrutalIconSize
 import software.mazur.brutalkit.BrutalListItem
 import software.mazur.brutalkit.BrutalListSection
 import software.mazur.brutalkit.BrutalSpacing
+import software.mazur.brutalkit.BrutalTheme
 import software.mazur.brutalkit.BrutalTopBar
 import software.mazur.brutalkit.BrutalTopBarButton
 import software.mazur.brutalkit.resources.BrutalResources
 import software.mazur.brutalkit.resources.ic_back
 import software.mazur.brutalkit.resources.ic_delete
 import software.mazur.qrezzy.R
-import software.mazur.qrezzy.core.designsystem.components.QrezzyAnimatedStars
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyPink
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyPinkDark
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyPurpleDark
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyYellowDark
 import software.mazur.qrezzy.feature.settings.components.ClearHistoryConfirmationDialog
 import software.mazur.qrezzy.feature.settings.model.SettingsUiState
 
@@ -64,7 +61,7 @@ fun ClearAllHistoryScreen(
                 )
             }
         )
-        QrezzyAnimatedStars(
+        BrutalAnimatedStars(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth(),
@@ -92,14 +89,14 @@ fun ClearAllHistoryScreen(
                                 iconSize = BrutalIconSize.Size40,
                                 title = stringResource(R.string.clear_history_current_items_title),
                                 value = itemsCount.toString(),
-                                iconBackgroundColor = QrezzyPinkDark
+                                iconBackgroundColor = BrutalTheme.accents.pinkDark
                             )
                             BrutalListItem(
                                 iconPainter = painterResource(R.drawable.qrezzy_calendar),
                                 iconSize = BrutalIconSize.Size40,
                                 title = stringResource(R.string.clear_history_latest_item_title),
                                 value = latestCreatedAt.toDisplayDate(),
-                                iconBackgroundColor = QrezzyPurpleDark,
+                                iconBackgroundColor = BrutalTheme.accents.purpleDark,
                                 showDivider = false
                             )
                         }
@@ -113,8 +110,8 @@ fun ClearAllHistoryScreen(
             onClick = onClearAllHistoryClick,
             enabled = itemsCount > 0,
             elevation = 0.dp,
-            containerColor = QrezzyPink,
-            depthColor = QrezzyYellowDark
+            containerColor = BrutalTheme.accents.pink,
+            depthColor = BrutalTheme.accents.yellowDark
         )
         Spacer(modifier = Modifier.height(ClearAllHistoryScreenDefaults.contentPadding))
     }

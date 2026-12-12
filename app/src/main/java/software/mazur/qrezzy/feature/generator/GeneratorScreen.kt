@@ -28,6 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.jetbrains.compose.resources.painterResource as brutalPainterResource
 import software.mazur.brutalkit.BrutalButton
 import software.mazur.brutalkit.BrutalSpacing
+import software.mazur.brutalkit.BrutalTheme
 import software.mazur.brutalkit.BrutalTopBar
 import software.mazur.brutalkit.BrutalTopBarButton
 import software.mazur.brutalkit.resources.BrutalResources
@@ -36,7 +37,6 @@ import software.mazur.qrezzy.R
 import software.mazur.qrezzy.core.designsystem.components.QrezzyHistoryLimitPopup
 import software.mazur.qrezzy.core.designsystem.components.qrezzyQr.QrezzyCustomizeQrDialog
 import software.mazur.qrezzy.core.designsystem.components.qrezzyQr.QrezzyQrPreview
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyPinkDark
 import software.mazur.qrezzy.feature.generator.components.QrTypeForm
 import software.mazur.qrezzy.feature.generator.components.QrTypeTabs
 import software.mazur.qrezzy.feature.generator.model.GeneratorUiEvent
@@ -87,7 +87,7 @@ fun GeneratorScreen(viewModel: GeneratorViewModel = hiltViewModel()) {
         if (previewError != null) {
             Text(
                 text = stringResource(previewError.toMessageResId()),
-                color = QrezzyPinkDark,
+                color = BrutalTheme.accents.pinkDark,
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(top = GeneratorScreenDefaults.errorTopPadding)
             )

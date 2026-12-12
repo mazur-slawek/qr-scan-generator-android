@@ -24,6 +24,7 @@ import dagger.hilt.android.EntryPointAccessors
 import org.jetbrains.compose.resources.painterResource as brutalPainterResource
 import software.mazur.brutalkit.BrutalButton
 import software.mazur.brutalkit.BrutalSpacing
+import software.mazur.brutalkit.BrutalTheme
 import software.mazur.brutalkit.BrutalTopBar
 import software.mazur.brutalkit.BrutalTopBarButton
 import software.mazur.brutalkit.resources.BrutalResources
@@ -35,8 +36,6 @@ import software.mazur.qrezzy.core.common.sharing.QrSharingService
 import software.mazur.qrezzy.core.designsystem.components.qrezzyQr.QrezzyCustomizeQrDialog
 import software.mazur.qrezzy.core.designsystem.components.qrezzyQr.QrezzyQrPreview
 import software.mazur.qrezzy.core.designsystem.components.qrezzyQrDetails.QrezzyQrInfo
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyPink
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyYellowDark
 import software.mazur.qrezzy.feature.history.components.DeleteQrConfirmationDialog
 import software.mazur.qrezzy.feature.history.details.model.HistoryDetailsUiEvent
 
@@ -125,7 +124,7 @@ fun HistoryDetailsScreen(onBackClick: () -> Unit, viewModel: HistoryDetailsViewM
                 iconPainter = painterResource(
                     if (uiState.qr?.isFavorite == true) R.drawable.qrezzy_favorite_on else R.drawable.qrezzy_favorite_off
                 ),
-                iconTint = if (uiState.qr?.isFavorite == true) Color.Unspecified else QrezzyYellowDark,
+                iconTint = if (uiState.qr?.isFavorite == true) Color.Unspecified else BrutalTheme.accents.yellowDark,
                 onClick = viewModel::onFavoriteClick
             )
             Spacer(modifier = Modifier.width(BrutalSpacing.Space10))
@@ -167,8 +166,8 @@ private fun HistoryDetailsActions(onShareClick: () -> Unit, onDownloadClick: () 
         Spacer(modifier = Modifier.height(HistoryDetailsScreenDefaults.buttonSpacing * 2))
         BrutalButton(
             elevation = 0.dp,
-            containerColor = QrezzyPink,
-            depthColor = QrezzyYellowDark,
+            containerColor = BrutalTheme.accents.pink,
+            depthColor = BrutalTheme.accents.yellowDark,
             onClick = onDeleteClick,
             text = stringResource(R.string.history_details_delete)
         )

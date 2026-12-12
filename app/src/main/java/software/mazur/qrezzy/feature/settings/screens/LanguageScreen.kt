@@ -19,18 +19,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.painterResource as brutalPainterResource
+import software.mazur.brutalkit.BrutalAnimatedStars
 import software.mazur.brutalkit.BrutalIconSize
 import software.mazur.brutalkit.BrutalListItem
 import software.mazur.brutalkit.BrutalListSection
 import software.mazur.brutalkit.BrutalRadioButton
 import software.mazur.brutalkit.BrutalSpacing
+import software.mazur.brutalkit.BrutalTheme
 import software.mazur.brutalkit.BrutalTopBar
 import software.mazur.brutalkit.BrutalTopBarButton
 import software.mazur.brutalkit.resources.BrutalResources
 import software.mazur.brutalkit.resources.ic_back
 import software.mazur.qrezzy.R
-import software.mazur.qrezzy.core.designsystem.components.QrezzyAnimatedStars
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyMintDark
 import software.mazur.qrezzy.domain.settings.model.AppLanguage
 
 @Composable
@@ -48,7 +48,7 @@ fun LanguageScreen(selectedLanguage: AppLanguage, onLanguageSelected: (AppLangua
                 )
             }
         )
-        QrezzyAnimatedStars(modifier = Modifier.fillMaxSize(), starsCount = LanguageScreenDefaults.STARS_COUNT) {
+        BrutalAnimatedStars(modifier = Modifier.fillMaxSize(), starsCount = LanguageScreenDefaults.STARS_COUNT) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(LanguageScreenDefaults.itemSpacing)
@@ -77,7 +77,7 @@ fun LanguageScreen(selectedLanguage: AppLanguage, onLanguageSelected: (AppLangua
                                 ),
                                 trailing = { BrutalRadioButton(selected = selectedLanguage == AppLanguage.ENGLISH, onClick = null) },
                                 iconBackgroundColor = if (selectedLanguage == AppLanguage.ENGLISH) {
-                                    QrezzyMintDark
+                                    BrutalTheme.accents.mintDark
                                 } else {
                                     MaterialTheme.colorScheme.surfaceTint.copy(alpha = 0.5f)
                                 }
@@ -93,7 +93,7 @@ fun LanguageScreen(selectedLanguage: AppLanguage, onLanguageSelected: (AppLangua
                                 ),
                                 trailing = { BrutalRadioButton(selected = selectedLanguage == AppLanguage.POLISH, onClick = null) },
                                 iconBackgroundColor = if (selectedLanguage == AppLanguage.POLISH) {
-                                    QrezzyMintDark
+                                    BrutalTheme.accents.mintDark
                                 } else {
                                     MaterialTheme.colorScheme.surfaceTint.copy(alpha = 0.5f)
                                 }
@@ -109,7 +109,7 @@ fun LanguageScreen(selectedLanguage: AppLanguage, onLanguageSelected: (AppLangua
                                 ),
                                 trailing = { BrutalRadioButton(selected = selectedLanguage == AppLanguage.GERMAN, onClick = null) },
                                 iconBackgroundColor = if (selectedLanguage == AppLanguage.GERMAN) {
-                                    QrezzyMintDark
+                                    BrutalTheme.accents.mintDark
                                 } else {
                                     MaterialTheme.colorScheme.surfaceTint.copy(alpha = 0.5f)
                                 }
@@ -125,7 +125,7 @@ fun LanguageScreen(selectedLanguage: AppLanguage, onLanguageSelected: (AppLangua
                                 ),
                                 trailing = { BrutalRadioButton(selected = selectedLanguage == AppLanguage.UKRAINIAN, onClick = null) },
                                 iconBackgroundColor = if (selectedLanguage == AppLanguage.UKRAINIAN) {
-                                    QrezzyMintDark
+                                    BrutalTheme.accents.mintDark
                                 } else {
                                     MaterialTheme.colorScheme.surfaceTint.copy(alpha = 0.5f)
                                 }
@@ -141,7 +141,7 @@ fun LanguageScreen(selectedLanguage: AppLanguage, onLanguageSelected: (AppLangua
                                 ),
                                 trailing = { BrutalRadioButton(selected = selectedLanguage == AppLanguage.ITALIAN, onClick = null) },
                                 iconBackgroundColor = if (selectedLanguage == AppLanguage.ITALIAN) {
-                                    QrezzyMintDark
+                                    BrutalTheme.accents.mintDark
                                 } else {
                                     MaterialTheme.colorScheme.surfaceTint.copy(alpha = 0.5f)
                                 }

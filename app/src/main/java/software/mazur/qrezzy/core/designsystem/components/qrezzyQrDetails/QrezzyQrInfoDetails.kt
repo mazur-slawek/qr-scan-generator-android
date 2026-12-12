@@ -32,10 +32,9 @@ import java.time.format.DateTimeFormatter
 import software.mazur.brutalkit.BrutalIconSize
 import software.mazur.brutalkit.BrutalListSection
 import software.mazur.brutalkit.BrutalSpacing
+import software.mazur.brutalkit.BrutalTheme
 import software.mazur.qrezzy.R
 import software.mazur.qrezzy.core.designsystem.extensions.ui
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyPurple
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyPurpleDark
 import software.mazur.qrezzy.domain.qr.model.Qr
 
 @Composable
@@ -67,8 +66,8 @@ fun QrezzyQrInfoDetails(qr: Qr, modifier: Modifier = Modifier) {
             )
             QrezzyQrInfoDetailsRow(
                 icon = Icons.Default.MoreTime,
-                iconBorderColor = QrezzyPurpleDark,
-                iconBackgroundColor = QrezzyPurple,
+                iconBorderColor = BrutalTheme.accents.purpleDark,
+                iconBackgroundColor = BrutalTheme.accents.purple,
                 label = stringResource(R.string.qr_details_scanned),
                 value = qr.createdAt.toQrDateTime(),
                 contentDescription = null

@@ -27,9 +27,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import software.mazur.brutalkit.BrutalIconSize
 import software.mazur.brutalkit.BrutalSpacing
+import software.mazur.brutalkit.BrutalTheme
 import software.mazur.qrezzy.R
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyMint
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyMintDark
 
 @Composable
 fun SettingsListFooterCard(modifier: Modifier = Modifier, onClick: () -> Unit) {
@@ -43,11 +42,11 @@ fun SettingsListFooterCard(modifier: Modifier = Modifier, onClick: () -> Unit) {
                 .fillMaxSize()
                 .border(
                     width = SettingsListFooterDefaults.Border.width,
-                    color = QrezzyMintDark.copy(alpha = SettingsListFooterDefaults.Border.ALPHA),
+                    color = BrutalTheme.accents.mintDark.copy(alpha = SettingsListFooterDefaults.Border.ALPHA),
                     shape = ShapeDefaults.Medium
                 )
                 .background(
-                    color = QrezzyMint.copy(alpha = SettingsListFooterDefaults.BACKGROUND_ALPHA),
+                    color = BrutalTheme.accents.mint.copy(alpha = SettingsListFooterDefaults.BACKGROUND_ALPHA),
                     shape = ShapeDefaults.Medium
                 )
                 .padding(SettingsListFooterDefaults.contentPadding),

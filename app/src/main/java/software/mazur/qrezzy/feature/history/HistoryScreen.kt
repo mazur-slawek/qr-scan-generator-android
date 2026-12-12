@@ -50,6 +50,7 @@ import org.jetbrains.compose.resources.painterResource as brutalPainterResource
 import software.mazur.brutalkit.BrutalIconSize
 import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.brutalkit.BrutalTabs
+import software.mazur.brutalkit.BrutalTheme
 import software.mazur.brutalkit.BrutalTopBar
 import software.mazur.brutalkit.BrutalTopBarButton
 import software.mazur.brutalkit.resources.BrutalResources
@@ -57,7 +58,6 @@ import software.mazur.brutalkit.resources.ic_close
 import software.mazur.brutalkit.resources.ic_delete
 import software.mazur.qrezzy.R
 import software.mazur.qrezzy.core.designsystem.theme.LocalIsDarkTheme
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyYellowDark
 import software.mazur.qrezzy.domain.qr.model.Qr
 import software.mazur.qrezzy.feature.history.components.DeleteQrConfirmationDialog
 import software.mazur.qrezzy.feature.history.components.HistoryEmptyAction
@@ -375,7 +375,7 @@ private fun FavoritesSectionHeader() {
             imageVector = Icons.Default.Star,
             contentDescription = null,
             modifier = Modifier.size(BrutalIconSize.Size24),
-            tint = QrezzyYellowDark
+            tint = BrutalTheme.accents.yellowDark
         )
         Text(
             text = stringResource(R.string.history_section_favorites).uppercase(),

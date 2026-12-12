@@ -13,10 +13,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import software.mazur.brutalkit.BrutalAnimatedStars
 import software.mazur.brutalkit.BrutalListSection
 import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.qrezzy.R
-import software.mazur.qrezzy.core.designsystem.components.QrezzyAnimatedStars
 import software.mazur.qrezzy.core.designsystem.components.QrezzyAppVersion
 import software.mazur.qrezzy.core.designsystem.theme.LocalIsDarkTheme
 
@@ -24,7 +24,7 @@ import software.mazur.qrezzy.core.designsystem.theme.LocalIsDarkTheme
 fun SettingsListHeaderCard(modifier: Modifier = Modifier) {
     val isDarkTheme = LocalIsDarkTheme.current
     BrutalListSection(modifier = modifier.wrapContentSize()) {
-        QrezzyAnimatedStars(
+        BrutalAnimatedStars(
             starsCount = SettingsListHeaderDefaults.STARTS_COUNT,
             modifier = Modifier.height(SettingsListHeaderDefaults.headerHeight)
         ) {

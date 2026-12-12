@@ -3,10 +3,12 @@ package software.mazur.qrezzy.feature.history.components
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogProperties
+import software.mazur.brutalkit.BrutalDeleteConfirmation
 import software.mazur.qrezzy.R
-import software.mazur.qrezzy.core.designsystem.components.qrezzyQr.QrezzyDeleteConfirmation
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -30,9 +32,12 @@ fun DeleteQrConfirmationDialog(
         onDismissRequest = onCancelClick,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        QrezzyDeleteConfirmation(
+        BrutalDeleteConfirmation(
             title = title,
             subtitle = subtitle,
+            confirmLabel = stringResource(R.string.common_delete),
+            cancelLabel = stringResource(R.string.common_cancel),
+            illustration = painterResource(R.drawable.qrezzy_mascot_delete),
             onCancelClick = onCancelClick,
             onConfirmClick = onConfirmClick
         )

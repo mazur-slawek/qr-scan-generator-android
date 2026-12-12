@@ -32,8 +32,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import java.util.concurrent.atomic.AtomicBoolean
+import software.mazur.brutalkit.BrutalAnimatedStars
 import software.mazur.qrezzy.R
-import software.mazur.qrezzy.core.designsystem.components.QrezzyAnimatedStars
 import software.mazur.qrezzy.feature.scanner.analyzer.QrCodeAnalyzer
 
 @Composable
@@ -44,7 +44,7 @@ fun ScannerPreview(isScanning: Boolean, isTorchEnabled: Boolean, onQrCodeScanned
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = ScannerPreviewDefaults.Container.elevation)
     ) {
-        QrezzyAnimatedStars(modifier = Modifier.fillMaxSize()) {
+        BrutalAnimatedStars(modifier = Modifier.fillMaxSize()) {
             BoxWithConstraints(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center

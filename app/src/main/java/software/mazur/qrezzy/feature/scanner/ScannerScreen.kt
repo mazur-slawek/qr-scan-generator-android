@@ -32,14 +32,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import software.mazur.brutalkit.BrutalButton
 import software.mazur.brutalkit.BrutalNotice
 import software.mazur.brutalkit.BrutalSpacing
+import software.mazur.brutalkit.BrutalTheme
 import software.mazur.brutalkit.BrutalTopBar
 import software.mazur.brutalkit.BrutalTopBarButton
 import software.mazur.qrezzy.R
 import software.mazur.qrezzy.core.designsystem.components.QrezzyHistoryLimitPopup
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyMint
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyPink
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyPurple
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyYellow
 import software.mazur.qrezzy.feature.scanner.components.ScannedQrDialog
 import software.mazur.qrezzy.feature.scanner.components.ScannerPreview
 import software.mazur.qrezzy.feature.scanner.model.ScannerUiEvent
@@ -160,8 +157,8 @@ fun ScannerScreen(viewModel: ScannerViewModel = hiltViewModel()) {
             BrutalButton(
                 onClick = { viewModel.onStopScanning() },
                 text = stringResource(R.string.scanner_action_stop),
-                containerColor = QrezzyPink,
-                depthColor = QrezzyYellow,
+                containerColor = BrutalTheme.accents.pink,
+                depthColor = BrutalTheme.accents.yellow,
                 elevation = 0.dp
             )
         }
@@ -169,8 +166,8 @@ fun ScannerScreen(viewModel: ScannerViewModel = hiltViewModel()) {
         BrutalButton(
             onClick = { imagePickerLauncher.launch("image/*") },
             elevation = 0.dp,
-            containerColor = QrezzyYellow,
-            depthColor = QrezzyPurple,
+            containerColor = BrutalTheme.accents.yellow,
+            depthColor = BrutalTheme.accents.purple,
             text = stringResource(R.string.scanner_action_select_image)
         )
         Spacer(modifier = Modifier.height(ScannerScreenDefaults.buttonPopupSpacing))
@@ -184,8 +181,8 @@ fun ScannerScreen(viewModel: ScannerViewModel = hiltViewModel()) {
             BrutalButton(
                 onClick = { context.openAppSettings() },
                 text = stringResource(R.string.scanner_action_open_settings),
-                containerColor = QrezzyYellow,
-                depthColor = QrezzyMint,
+                containerColor = BrutalTheme.accents.yellow,
+                depthColor = BrutalTheme.accents.mint,
                 elevation = 0.dp
             )
         }

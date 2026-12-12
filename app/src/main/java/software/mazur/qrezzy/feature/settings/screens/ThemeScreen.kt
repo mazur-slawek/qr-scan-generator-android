@@ -19,18 +19,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.painterResource as brutalPainterResource
+import software.mazur.brutalkit.BrutalAnimatedStars
 import software.mazur.brutalkit.BrutalIconSize
 import software.mazur.brutalkit.BrutalListItem
 import software.mazur.brutalkit.BrutalListSection
 import software.mazur.brutalkit.BrutalRadioButton
 import software.mazur.brutalkit.BrutalSpacing
+import software.mazur.brutalkit.BrutalTheme
 import software.mazur.brutalkit.BrutalTopBar
 import software.mazur.brutalkit.BrutalTopBarButton
 import software.mazur.brutalkit.resources.BrutalResources
 import software.mazur.brutalkit.resources.ic_back
 import software.mazur.qrezzy.R
-import software.mazur.qrezzy.core.designsystem.components.QrezzyAnimatedStars
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyMintDark
 import software.mazur.qrezzy.domain.settings.model.AppTheme
 
 @Composable
@@ -48,7 +48,7 @@ fun ThemeScreen(selectedTheme: AppTheme, onThemeSelected: (AppTheme) -> Unit, on
                 )
             }
         )
-        QrezzyAnimatedStars(modifier = Modifier.fillMaxSize(), starsCount = ThemeScreenDefaults.STARS_COUNT) {
+        BrutalAnimatedStars(modifier = Modifier.fillMaxSize(), starsCount = ThemeScreenDefaults.STARS_COUNT) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(ThemeScreenDefaults.itemSpacing)
@@ -77,7 +77,7 @@ fun ThemeScreen(selectedTheme: AppTheme, onThemeSelected: (AppTheme) -> Unit, on
                                 ),
                                 trailing = { BrutalRadioButton(selected = selectedTheme == AppTheme.SYSTEM, onClick = null) },
                                 iconBackgroundColor = if (selectedTheme == AppTheme.SYSTEM) {
-                                    QrezzyMintDark
+                                    BrutalTheme.accents.mintDark
                                 } else {
                                     MaterialTheme.colorScheme.surfaceTint.copy(alpha = 0.5f)
                                 }
@@ -93,7 +93,7 @@ fun ThemeScreen(selectedTheme: AppTheme, onThemeSelected: (AppTheme) -> Unit, on
                                 ),
                                 trailing = { BrutalRadioButton(selected = selectedTheme == AppTheme.LIGHT, onClick = null) },
                                 iconBackgroundColor = if (selectedTheme == AppTheme.LIGHT) {
-                                    QrezzyMintDark
+                                    BrutalTheme.accents.mintDark
                                 } else {
                                     MaterialTheme.colorScheme.surfaceTint.copy(alpha = 0.5f)
                                 }
@@ -109,7 +109,7 @@ fun ThemeScreen(selectedTheme: AppTheme, onThemeSelected: (AppTheme) -> Unit, on
                                 ),
                                 trailing = { BrutalRadioButton(selected = selectedTheme == AppTheme.DARK, onClick = null) },
                                 iconBackgroundColor = if (selectedTheme == AppTheme.DARK) {
-                                    QrezzyMintDark
+                                    BrutalTheme.accents.mintDark
                                 } else {
                                     MaterialTheme.colorScheme.surfaceTint.copy(alpha = 0.5f)
                                 }

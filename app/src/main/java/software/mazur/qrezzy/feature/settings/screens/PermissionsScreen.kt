@@ -21,17 +21,17 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.painterResource as brutalPainterResource
+import software.mazur.brutalkit.BrutalAnimatedStars
 import software.mazur.brutalkit.BrutalIconSize
 import software.mazur.brutalkit.BrutalListItem
 import software.mazur.brutalkit.BrutalListSection
 import software.mazur.brutalkit.BrutalSpacing
+import software.mazur.brutalkit.BrutalTheme
 import software.mazur.brutalkit.BrutalTopBar
 import software.mazur.brutalkit.BrutalTopBarButton
 import software.mazur.brutalkit.resources.BrutalResources
 import software.mazur.brutalkit.resources.ic_back
 import software.mazur.qrezzy.R
-import software.mazur.qrezzy.core.designsystem.components.QrezzyAnimatedStars
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyMintDark
 
 @Composable
 fun PermissionsScreen(onBackClick: () -> Unit) {
@@ -49,7 +49,7 @@ fun PermissionsScreen(onBackClick: () -> Unit) {
                 )
             }
         )
-        QrezzyAnimatedStars(modifier = Modifier.fillMaxSize(), starsCount = PermissionsScreenDefaults.STARS_COUNT) {
+        BrutalAnimatedStars(modifier = Modifier.fillMaxSize(), starsCount = PermissionsScreenDefaults.STARS_COUNT) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(PermissionsScreenDefaults.itemSpacing)
@@ -72,7 +72,7 @@ fun PermissionsScreen(onBackClick: () -> Unit) {
                                 iconSize = BrutalIconSize.Size40,
                                 title = stringResource(R.string.permissions_camera_title),
                                 subtitle = stringResource(R.string.permissions_camera_subtitle),
-                                iconBackgroundColor = QrezzyMintDark,
+                                iconBackgroundColor = BrutalTheme.accents.mintDark,
                                 onClick = { openAppPermissionsSettings(context = context) }
                             )
                         }

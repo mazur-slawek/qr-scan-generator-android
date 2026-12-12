@@ -21,8 +21,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.unit.dp
+import software.mazur.brutalkit.BrutalAnimatedStars
 import software.mazur.brutalkit.BrutalSpacing
-import software.mazur.qrezzy.core.designsystem.components.QrezzyAnimatedStars
 
 @Composable
 fun QrezzyQrPreview(qrBitmap: Bitmap?, modifier: Modifier = Modifier) {
@@ -41,7 +41,7 @@ fun QrezzyQrPreview(qrBitmap: Bitmap?, modifier: Modifier = Modifier) {
             defaultElevation = QrezzyQrPreviewDefaults.Container.elevation
         )
     ) {
-        QrezzyAnimatedStars(modifier = Modifier.fillMaxSize()) {
+        BrutalAnimatedStars(modifier = Modifier.fillMaxSize()) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 androidx.compose.animation.AnimatedVisibility(
                     visible = latestQrBitmap != null,

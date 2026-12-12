@@ -16,13 +16,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.painterResource as brutalPainterResource
+import software.mazur.brutalkit.BrutalAnimatedStars
 import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.brutalkit.BrutalTopBar
 import software.mazur.brutalkit.BrutalTopBarButton
 import software.mazur.brutalkit.resources.BrutalResources
 import software.mazur.brutalkit.resources.ic_back
 import software.mazur.qrezzy.R
-import software.mazur.qrezzy.core.designsystem.components.QrezzyAnimatedStars
 import software.mazur.qrezzy.core.designsystem.components.QrezzyRateApp
 
 @Composable
@@ -40,7 +40,7 @@ fun RateAppScreen(onBackClick: () -> Unit) {
                 )
             }
         )
-        QrezzyAnimatedStars(modifier = Modifier.fillMaxSize(), starsCount = RateAppScreenDefaults.STARS_COUNT) {
+        BrutalAnimatedStars(modifier = Modifier.fillMaxSize(), starsCount = RateAppScreenDefaults.STARS_COUNT) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(RateAppScreenDefaults.itemSpacing)

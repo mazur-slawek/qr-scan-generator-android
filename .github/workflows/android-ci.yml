@@ -21,7 +21,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: mazur-slawek/brutalkit
-          ref: 57492309f5d9c80fdb954a32f669a598d1c5b1df # v0.3.0
+          ref: 0c80f4f694ff72a1b810f5ab0504806f1f2f6ce6 # v0.4.0
           path: .ci/brutalkit
           ssh-key: ${{ secrets.BRUTALKIT_DEPLOY_KEY }}
           persist-credentials: false

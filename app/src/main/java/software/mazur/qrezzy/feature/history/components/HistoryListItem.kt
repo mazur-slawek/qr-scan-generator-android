@@ -38,11 +38,10 @@ import java.util.Date
 import java.util.Locale
 import software.mazur.brutalkit.BrutalIconSize
 import software.mazur.brutalkit.BrutalSpacing
+import software.mazur.brutalkit.BrutalTheme
 import software.mazur.qrezzy.R
 import software.mazur.qrezzy.core.designsystem.extensions.label
 import software.mazur.qrezzy.core.designsystem.extensions.ui
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyPinkDark
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyYellowDark
 import software.mazur.qrezzy.domain.qr.model.Qr
 import software.mazur.qrezzy.domain.qr.model.QrSource
 
@@ -119,7 +118,7 @@ private fun HistoryTrailingIcon(isDeleteModeEnabled: Boolean, isSelected: Boolea
     if (isDeleteModeEnabled) {
         Icon(
             imageVector = if (isSelected) Icons.Outlined.CheckCircle else Icons.Outlined.Circle,
-            tint = if (isSelected) QrezzyPinkDark else MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = if (isSelected) BrutalTheme.accents.pinkDark else MaterialTheme.colorScheme.onSurfaceVariant,
             contentDescription = null,
             modifier = Modifier.size(BrutalIconSize.Size24)
         )
@@ -132,7 +131,7 @@ private fun HistoryTrailingIcon(isDeleteModeEnabled: Boolean, isSelected: Boolea
         ) {
             Icon(
                 imageVector = if (isFavorite) Icons.Default.Star else Icons.Default.StarBorder,
-                tint = if (isFavorite) QrezzyYellowDark else MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = if (isFavorite) BrutalTheme.accents.yellowDark else MaterialTheme.colorScheme.onSurfaceVariant,
                 contentDescription = null,
                 modifier = Modifier.size(BrutalIconSize.Size24)
             )

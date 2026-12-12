@@ -16,10 +16,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.painterResource as brutalPainterResource
+import software.mazur.brutalkit.BrutalAnimatedStars
 import software.mazur.brutalkit.BrutalIconSize
 import software.mazur.brutalkit.BrutalListItem
 import software.mazur.brutalkit.BrutalListSection
 import software.mazur.brutalkit.BrutalSpacing
+import software.mazur.brutalkit.BrutalTheme
 import software.mazur.brutalkit.BrutalTopBar
 import software.mazur.brutalkit.BrutalTopBarButton
 import software.mazur.brutalkit.resources.BrutalResources
@@ -27,11 +29,6 @@ import software.mazur.brutalkit.resources.ic_back
 import software.mazur.brutalkit.resources.ic_delete
 import software.mazur.brutalkit.resources.ic_share
 import software.mazur.qrezzy.R
-import software.mazur.qrezzy.core.designsystem.components.QrezzyAnimatedStars
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyMintDark
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyPinkDark
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyPurpleDark
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyYellowDark
 
 @Composable
 fun PrivacyScreen(onBackClick: () -> Unit) {
@@ -48,7 +45,7 @@ fun PrivacyScreen(onBackClick: () -> Unit) {
                 )
             }
         )
-        QrezzyAnimatedStars(modifier = Modifier.fillMaxSize(), starsCount = PrivacyScreenDefaults.STARS_COUNT) {
+        BrutalAnimatedStars(modifier = Modifier.fillMaxSize(), starsCount = PrivacyScreenDefaults.STARS_COUNT) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(PrivacyScreenDefaults.itemSpacing)
@@ -71,35 +68,35 @@ fun PrivacyScreen(onBackClick: () -> Unit) {
                                 iconSize = BrutalIconSize.Size40,
                                 title = stringResource(R.string.privacy_data_collect_title),
                                 subtitle = stringResource(R.string.privacy_data_collect_subtitle),
-                                iconBackgroundColor = QrezzyMintDark
+                                iconBackgroundColor = BrutalTheme.accents.mintDark
                             )
                             BrutalListItem(
                                 iconPainter = painterResource(R.drawable.qrezzy_list),
                                 iconSize = BrutalIconSize.Size40,
                                 title = stringResource(R.string.privacy_data_usage_title),
                                 subtitle = stringResource(R.string.privacy_data_usage_subtitle),
-                                iconBackgroundColor = QrezzyPurpleDark
+                                iconBackgroundColor = BrutalTheme.accents.purpleDark
                             )
                             BrutalListItem(
                                 iconPainter = brutalPainterResource(BrutalResources.drawable.ic_share),
                                 iconSize = BrutalIconSize.Size40,
                                 title = stringResource(R.string.privacy_data_sharing_title),
                                 subtitle = stringResource(R.string.privacy_data_sharing_subtitle),
-                                iconBackgroundColor = QrezzyMintDark
+                                iconBackgroundColor = BrutalTheme.accents.mintDark
                             )
                             BrutalListItem(
                                 iconPainter = painterResource(R.drawable.qrezzy_lock),
                                 iconSize = BrutalIconSize.Size40,
                                 title = stringResource(R.string.privacy_data_security_title),
                                 subtitle = stringResource(R.string.privacy_data_security_subtitle),
-                                iconBackgroundColor = QrezzyYellowDark
+                                iconBackgroundColor = BrutalTheme.accents.yellowDark
                             )
                             BrutalListItem(
                                 iconPainter = brutalPainterResource(BrutalResources.drawable.ic_delete),
                                 iconSize = BrutalIconSize.Size40,
                                 title = stringResource(R.string.privacy_data_deletion_title),
                                 subtitle = stringResource(R.string.privacy_data_deletion_subtitle),
-                                iconBackgroundColor = QrezzyPinkDark
+                                iconBackgroundColor = BrutalTheme.accents.pinkDark
                             )
                         }
                     }

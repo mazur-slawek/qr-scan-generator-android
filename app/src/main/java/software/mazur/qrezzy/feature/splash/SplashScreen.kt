@@ -31,10 +31,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
+import software.mazur.brutalkit.BrutalAnimatedBackground
 import software.mazur.brutalkit.BrutalButton
 import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.qrezzy.R
-import software.mazur.qrezzy.core.designsystem.components.QrezzyAnimatedBackground
 import software.mazur.qrezzy.core.designsystem.components.QrezzyBranding
 
 @Composable
@@ -72,7 +72,7 @@ fun SplashScreen(onGetStartedClick: () -> Unit) {
             .background(MaterialTheme.colorScheme.surface),
         contentAlignment = Alignment.Center
     ) {
-        QrezzyAnimatedBackground()
+        BrutalAnimatedBackground()
 
         Column(
             modifier = Modifier
