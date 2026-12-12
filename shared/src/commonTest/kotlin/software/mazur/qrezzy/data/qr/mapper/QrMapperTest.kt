@@ -1,7 +1,7 @@
 package software.mazur.qrezzy.data.qr.mapper
 
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import software.mazur.qrezzy.data.qr.local.QrEntity
 import software.mazur.qrezzy.domain.qr.model.QrSource
 import software.mazur.qrezzy.domain.qr.model.QrType
