@@ -35,6 +35,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "QREZZY"
 include(":app")
+include(":composeApp")
 include(":shared")
 include(":shared-test")
 
