@@ -1,7 +1,7 @@
 package software.mazur.qrezzy.data.settings.mapper
 
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import software.mazur.qrezzy.data.settings.local.AppSettingsEntity
 import software.mazur.qrezzy.domain.settings.model.AppLanguage
 import software.mazur.qrezzy.domain.settings.model.AppSettings

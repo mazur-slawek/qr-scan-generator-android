@@ -1,6 +1,5 @@
 package software.mazur.qrezzy.data.settings.repository
 
-import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import software.mazur.qrezzy.data.database.dao.AppSettingsDao
@@ -12,7 +11,7 @@ import software.mazur.qrezzy.domain.settings.model.AppTheme
 import software.mazur.qrezzy.domain.settings.model.HistoryLimit
 import software.mazur.qrezzy.domain.settings.repository.AppSettingsRepository
 
-class AppSettingsRepositoryImpl @Inject constructor(private val dao: AppSettingsDao) : AppSettingsRepository {
+class AppSettingsRepositoryImpl(private val dao: AppSettingsDao) : AppSettingsRepository {
     override fun observeSettings(): Flow<AppSettings> = dao.observeSettings().map { entity -> entity?.toDomain() ?: AppSettings() }
 
     override suspend fun initializeSettingsIfNeeded(language: AppLanguage) {
