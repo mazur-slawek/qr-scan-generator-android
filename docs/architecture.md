@@ -4,25 +4,45 @@ QREZZY scans, generates, and manages QR codes. The migration goal is to ship on 
 share code where the platforms allow it, and preserve the behavior and saved data of the released
 Android app. BrutalKit provides the shared design system.
 
-## Current Android baseline
+## Current architecture baseline
 
-QREZZY builds one Android module, `:app`. The app ID is `software.mazur.qrezzy`. Main Kotlin sources
-are under `app/src/main/java/software/mazur/qrezzy/` and JVM unit tests under `app/src/test/`.
-Module and dependency configuration live in [settings.gradle.kts](../settings.gradle.kts) and the
-[version catalog](../gradle/libs.versions.toml).
+QREZZY is a multi-module Gradle build with three modules configured in
+[settings.gradle.kts](../settings.gradle.kts) and the [version catalog](../gradle/libs.versions.toml):
 
-| Area | Responsibility |
-| --- | --- |
-| `feature/` and `navigation/` | Compose screens, feature state, ViewModels, and Navigation Compose routes. |
-| `domain/` | QR and settings models, use cases, and repository contracts. Use cases currently use constructor injection with `javax.inject`. |
-| `data/` | Repository implementations, persistence mappings, and Room access. Hilt wires the implementations to their contracts. |
-| `core/` | Cross-feature Android integration, including QR rendering and image decoding, localization, and app theme integration. |
+| Module | Source sets | Responsibility |
+| --- | --- | --- |
+| `:app` | `app/src/main/`, `app/src/test/`, `app/src/androidTest/` | Android application (`software.mazur.qrezzy`), Jetpack Compose UI (`feature/`, `navigation/`), Android platform integrations (`core/`), and Android Metro DI entry points (`di/`). |
+| `:shared` | `shared/src/commonMain/`, `androidMain/`, `iosMain/`, `commonTest/`, `androidHostTest/`, `iosTest/` | Kotlin Multiplatform shared module targeting Android, `iosArm64`, and `iosSimulatorArm64`. Owns shared `domain/` (QR and settings models, repository contracts, use cases, language mapping), shared `data/` (Room KMP v4 database, DAOs, entities, mappers, repository implementations), and the iOS Metro graph (`IosAppGraph`). |
+| `:shared-test` | `shared-test/src/commonMain/` | Portable multiplatform test doubles (`FakeQrRepository`, `FakeAppSettingsRepository`, `FakeTimeProvider`, `TestQrFactory`) shared by `:shared` and `:app` unit tests. |
 
-Room stores QR history and app settings in `qrezzy_database`. The current database is schema
-version 4. See [QrezzyDatabase](../app/src/main/java/software/mazur/qrezzy/data/database/QrezzyDatabase.kt)
-and [DatabaseModule](../app/src/main/java/software/mazur/qrezzy/data/database/di/DatabaseModule.kt)
-for the entities and incremental migrations. Live camera scanning uses CameraX with ML Kit.
-Decoding QR codes from selected images and generating QR codes use ZXing.
+### Shared Domain, Data, and Dependency Injection
+
+- **Domain (`:shared`):** QR and settings models, repository contracts, `TimeProvider`,
+  `AppLanguageMapper`, and all domain use cases live in `shared/src/commonMain/` with portable unit
+  tests in `shared/src/commonTest/`.
+- **Persistence (`:shared`):** Room KMP stores both QR history (`qr`) and app settings
+  (`app_settings`) in `qrezzy_database` at schema version 4 using `BundledSQLiteDriver`. See
+  [QrezzyDatabase](../shared/src/commonMain/kotlin/software/mazur/qrezzy/data/database/QrezzyDatabase.kt),
+  [QrezzyDatabaseFactory](../shared/src/commonMain/kotlin/software/mazur/qrezzy/data/database/QrezzyDatabaseFactory.kt),
+  [QrezzyDatabaseMigrations](../shared/src/commonMain/kotlin/software/mazur/qrezzy/data/database/QrezzyDatabaseMigrations.kt),
+  [AndroidQrezzyDatabaseFactory](../shared/src/androidMain/kotlin/software/mazur/qrezzy/data/database/AndroidQrezzyDatabaseFactory.kt),
+  and [IosQrezzyDatabaseFactory](../shared/src/iosMain/kotlin/software/mazur/qrezzy/data/database/IosQrezzyDatabaseFactory.kt).
+  The checked-in schema lives at
+  [4.json](../shared/schemas/software.mazur.qrezzy.data.database.QrezzyDatabase/4.json); KSP writes
+  per-target schema outputs under `shared/build/intermediates/room/schemas/` and Gradle verifies
+  parity against `shared/schemas/` via `:shared:verifyAndroidRoomSchemas` and
+  `:shared:verifyRoomSchemas`.
+- **Dependency injection (Metro):** Hilt has been replaced by Metro across `:shared` and `:app`.
+  Shared bindings use `@Inject`, `@ContributesBinding(AppScope::class)`, and
+  [SharedDatabaseProviders](../shared/src/commonMain/kotlin/software/mazur/qrezzy/data/database/di/SharedDatabaseProviders.kt).
+  Platform dependency graphs live in
+  [AndroidAppGraph](../app/src/main/java/software/mazur/qrezzy/di/AndroidAppGraph.kt) (with
+  [QrezzyViewModelFactory](../app/src/main/java/software/mazur/qrezzy/di/QrezzyViewModelFactory.kt))
+  and [IosAppGraph](../shared/src/iosMain/kotlin/software/mazur/qrezzy/di/IosAppGraph.kt).
+- **Android-only integrations (`:app`):** Live camera scanning uses CameraX with ML Kit, static
+  image decoding and QR generation use ZXing, crash reporting uses Firebase Crashlytics, and
+  Compose UI, navigation, localization, sharing, and vibration currently remain Android-specific in
+  `:app`.
 
 ## Design system boundary
 
@@ -33,30 +53,46 @@ window styling. Keep feature UI with the feature that owns it. Compose code inte
 apps belongs in BrutalKit once its API can work without QREZZY-specific state or resources.
 
 The [BrutalKit setup](../README.md#brutalkit) describes local builds and the Maven alternative.
-[Android CI](../.github/workflows/android-ci.yml) pins the library checkout to the exact commit
-for the integrated release.
+Both [Android CI](../.github/workflows/android-ci.yml) and
+[iOS KMP CI](../.github/workflows/ios-kmp-ci.yml) pin the BrutalKit checkout to the exact commit
+for the integrated release (`v0.4.0`).
 
-## Migration order
+## Migration status and roadmap
 
-1. **Finish design-system extraction.** BrutalKit is already integrated on `develop`. Review the
-   remaining app-owned UI in `core/designsystem`, move it to the appropriate feature or shared UI
-   package, and verify QREZZY on Android in both themes. Shared library changes also need Android
-   and iOS verification.
-2. **Migrate QREZZY architecture.** Move Domain models, use cases, contracts, and portable tests to
-   KMP first. Share Data repositories and mappings as dependencies permit. Evaluate Room KMP
-   against the current schema and validate Android upgrades. Any move of settings out of Room needs
-   a migration plan. Migrate Hilt bindings to Metro in a focused change.
-3. **Migrate screens and native integrations.** Share Compose UI, presentation logic, navigation,
-   and resources as the target architecture allows. Implement camera and gallery access,
-   permissions, iOS QR scanning, and sharing at the platform boundary. Verify both apps on devices.
-4. **Release QREZZY.** Test an upgrade from the installed Android release, including history and
+### Completed
+
+1. **BrutalKit integration (Android baseline):** BrutalKit is integrated on `develop` and consumed
+   directly for shared design-system components.
+2. **Domain, Data, and DI KMP migration:**
+   - Moved Domain models, contracts, use cases, and portable tests into `:shared` and `:shared-test`.
+   - Migrated Room (`qrezzy_database`, v4, incremental migrations v1 → v4) and repositories to Room
+     KMP with `BundledSQLiteDriver`, reproducible schema verification, and Android/iOS upgrade tests.
+   - Replaced Hilt with Metro (`AndroidAppGraph`, `IosAppGraph`, `QrezzyViewModelFactory`) and
+     verified both Android ViewModel wiring and iOS `IosAppGraph` + Room persistence integration.
+
+### Planned
+
+3. **Finish remaining design-system cleanup and migrate screens/native integrations:**
+   - Review remaining app-owned UI in `core/designsystem` and keep feature UI with its feature.
+   - Share Compose UI, presentation logic, navigation, and resources across Android and iOS.
+   - Add the Xcode iOS application target (`iosApp/`) and implement platform-boundary integrations
+     for camera and gallery access, permissions, iOS QR scanning, QR rendering, sharing, vibration,
+     and localization. Verify both apps on physical devices.
+4. **Release QREZZY:** Test an upgrade from the installed Android release, including history and
    settings. Validate the iOS build through TestFlight before publishing, then release on the
    App Store and update Google Play.
-5. **Build SkyLens.** Start after the QREZZY release. Reuse BrutalKit as an independent dependency
+5. **Build SkyLens:** Start after the QREZZY release. Reuse BrutalKit as an independent dependency
    for the weather app.
-6. **Release SkyLens.** Verify behavior on Android and iOS before publishing to both stores.
-7. **Publish BrutalKit as open source.** Stabilize the API, document its components and their usage,
+6. **Release SkyLens:** Verify behavior on Android and iOS before publishing to both stores.
+7. **Publish BrutalKit as open source:** Stabilize the API, document its components and their usage,
    and publish version `1.0.0` to Maven Central.
 
-Use the checks in [Android CI](../.github/workflows/android-ci.yml) as the current Android baseline
-and follow [Git Flow](git-flow.md) for integration and releases.
+## Automated CI verification
+
+| Workflow | Job | Runner | Triggers | Checks |
+| --- | --- | --- | --- | --- |
+| [Android CI](../.github/workflows/android-ci.yml) | `Build and test` | `ubuntu-latest` | PRs to `main`, `develop`, `release/**`; pushes to `main`, `develop`, `hotfix/**` | `./gradlew detekt`, `./gradlew :shared:verifyAndroidRoomSchemas`, `./gradlew :shared:testAndroidHostTest :app:testDebugUnitTest`, `./gradlew :app:assembleDebug` |
+| [Android CI](../.github/workflows/android-ci.yml) | `Android instrumentation tests` | `ubuntu-latest` (Android API 35 emulator) | Same as `Build and test` | `QrezzyDatabaseAndroidUpgradeTest` and `AndroidAppGraphSmokeTest` via `:app:connectedDebugAndroidTest` |
+| [iOS KMP CI](../.github/workflows/ios-kmp-ci.yml) | `iOS KMP verification` | `macos-15` (Apple Silicon) | PRs to `main`, `develop`, `release/**` touching `shared/**`, `shared-test/**`, `gradle/**`, `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`, or the workflow file; manual `workflow_dispatch` | `./gradlew :shared:verifyRoomSchemas`, `./gradlew :shared:compileKotlinIosArm64`, `./gradlew :shared:iosSimulatorArm64Test` |
+
+Follow [Git Flow](git-flow.md) for branch integration, branch protection, and releases.
