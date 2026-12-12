@@ -7,8 +7,13 @@ import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSUserDomainMask
 
+fun createQrezzyDatabaseBuilder(databaseDirectoryPath: String = defaultIosDatabaseDirectoryPath()): RoomDatabase.Builder<QrezzyDatabase> {
+    val dbFilePath = "${databaseDirectoryPath.trimEnd('/')}/${QrezzyDatabase.DATABASE_NAME}"
+    return Room.databaseBuilder<QrezzyDatabase>(name = dbFilePath)
+}
+
 @OptIn(ExperimentalForeignApi::class)
-fun createQrezzyDatabaseBuilder(): RoomDatabase.Builder<QrezzyDatabase> {
+internal fun defaultIosDatabaseDirectoryPath(): String {
     val documentDirectory = NSFileManager.defaultManager.URLForDirectory(
         directory = NSDocumentDirectory,
         inDomain = NSUserDomainMask,
@@ -16,6 +21,5 @@ fun createQrezzyDatabaseBuilder(): RoomDatabase.Builder<QrezzyDatabase> {
         create = false,
         error = null
     )
-    val dbFilePath = requireNotNull(documentDirectory?.path) + "/${QrezzyDatabase.DATABASE_NAME}"
-    return Room.databaseBuilder<QrezzyDatabase>(name = dbFilePath)
+    return requireNotNull(documentDirectory?.path)
 }
