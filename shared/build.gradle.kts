@@ -13,6 +13,7 @@ kotlin {
         namespace = "software.mazur.qrezzy.shared"
         compileSdk = 36
         minSdk = 28
+        withHostTest {}
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_17)
         }
@@ -24,6 +25,12 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(libs.kotlinx.coroutines.core)
+        }
+
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+            implementation(libs.kotlinx.coroutines.test)
+            implementation(project(":shared-test"))
         }
     }
 }

@@ -56,7 +56,7 @@ jobs:
         run: ./gradlew detekt
 
       - name: Run unit tests
-        run: ./gradlew :app:testDebugUnitTest
+        run: ./gradlew :shared:testAndroidHostTest :app:testDebugUnitTest
 
       - name: Build debug APK
         run: ./gradlew :app:assembleDebug
