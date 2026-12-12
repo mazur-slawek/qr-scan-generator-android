@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -32,6 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
+import software.mazur.brutalkit.BrutalIconSize
 import software.mazur.brutalkit.BrutalListSection
 import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.qrezzy.R
@@ -89,7 +91,8 @@ fun QrTypeTabs(qrInputs: List<QrInput>, selectedQrInput: QrInput, onQrInputSelec
                     Icon(
                         imageVector = typeUi.icon,
                         contentDescription = null,
-                        tint = if (isSelected) MaterialTheme.colorScheme.inverseOnSurface else MaterialTheme.colorScheme.onSurfaceVariant
+                        tint = if (isSelected) MaterialTheme.colorScheme.inverseOnSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(BrutalIconSize.Size24)
                     )
                     Spacer(modifier = Modifier.height(QrTypeTabsDefaults.iconTextSpacing))
                     Text(

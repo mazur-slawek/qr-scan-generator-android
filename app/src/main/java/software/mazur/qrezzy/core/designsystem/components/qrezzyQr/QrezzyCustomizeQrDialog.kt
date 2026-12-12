@@ -34,11 +34,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import org.jetbrains.compose.resources.painterResource as brutalPainterResource
 import software.mazur.brutalkit.BrutalButton
+import software.mazur.brutalkit.BrutalIconSize
 import software.mazur.brutalkit.BrutalListSection
 import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.brutalkit.BrutalTopBar
 import software.mazur.brutalkit.BrutalTopBarButton
+import software.mazur.brutalkit.resources.BrutalResources
+import software.mazur.brutalkit.resources.ic_close
 import software.mazur.qrezzy.R
 import software.mazur.qrezzy.core.designsystem.extensions.toComposeColor
 import software.mazur.qrezzy.core.designsystem.theme.QrezzyPinkDark
@@ -91,7 +95,7 @@ fun QrezzyCustomizeQrDialog(
                 BrutalTopBarButton(
                     label = stringResource(R.string.common_close),
                     onClick = onCancelClick,
-                    iconPainter = painterResource(R.drawable.qrezzy_close),
+                    iconPainter = brutalPainterResource(BrutalResources.drawable.ic_close),
                     iconTint = MaterialTheme.colorScheme.onSurface
                 )
             }
@@ -311,7 +315,7 @@ private fun CustomizeQrOption(iconResId: Int, titleResId: Int, isSelected: Boole
             painter = painterResource(iconResId),
             contentDescription = null,
             tint = if (isSelected) MaterialTheme.colorScheme.inverseOnSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(CustomizeQrDialogDefaults.Option.iconSize)
+            modifier = Modifier.size(BrutalIconSize.Size32)
         )
         Spacer(modifier = Modifier.width(CustomizeQrDialogDefaults.Option.iconTextSpacing))
         Text(
@@ -383,7 +387,6 @@ private object CustomizeQrDialogDefaults {
         val borderWidth = 2.dp
         val verticalPadding = BrutalSpacing.Space8
         val horizontalPadding = BrutalSpacing.Space10
-        val iconSize = 32.dp
         val iconTextSpacing = BrutalSpacing.Space8
         const val SELECTED_BACKGROUND_ALPHA = 0.2f
     }

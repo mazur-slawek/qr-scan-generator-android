@@ -25,11 +25,15 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.painterResource as brutalPainterResource
+import software.mazur.brutalkit.BrutalIconSize
 import software.mazur.brutalkit.BrutalListItem
 import software.mazur.brutalkit.BrutalListSection
 import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.brutalkit.BrutalTopBar
 import software.mazur.brutalkit.BrutalTopBarButton
+import software.mazur.brutalkit.resources.BrutalResources
+import software.mazur.brutalkit.resources.ic_back
 import software.mazur.qrezzy.R
 import software.mazur.qrezzy.core.designsystem.components.QrezzyAnimatedStars
 import software.mazur.qrezzy.core.designsystem.theme.QrezzyMintDark
@@ -45,7 +49,7 @@ fun OpenSourceLicenseScreen(onBackClick: () -> Unit) {
             navigation = {
                 BrutalTopBarButton(
                     onClick = onBackClick,
-                    iconPainter = painterResource(R.drawable.qrezzy_arrow_back),
+                    iconPainter = brutalPainterResource(BrutalResources.drawable.ic_back),
                     label = stringResource(R.string.accessibility_back),
                     iconTint = MaterialTheme.colorScheme.onSurface
                 )
@@ -74,7 +78,7 @@ fun OpenSourceLicenseScreen(onBackClick: () -> Unit) {
                         Column {
                             BrutalListItem(
                                 iconPainter = rememberVectorPainter(Icons.Outlined.QrCodeScanner),
-                                iconSize = OpenSourceLicenseScreenDefaults.iconSize,
+                                iconSize = BrutalIconSize.Size40,
                                 title = stringResource(R.string.open_source_license_zxing_title),
                                 subtitle = stringResource(R.string.open_source_license_apache_2),
                                 trailing = {
@@ -87,7 +91,7 @@ fun OpenSourceLicenseScreen(onBackClick: () -> Unit) {
                             )
                             BrutalListItem(
                                 iconPainter = rememberVectorPainter(Icons.Outlined.CenterFocusStrong),
-                                iconSize = OpenSourceLicenseScreenDefaults.iconSize,
+                                iconSize = BrutalIconSize.Size40,
                                 title = stringResource(R.string.open_source_license_mlkit_barcode_title),
                                 subtitle = stringResource(R.string.open_source_license_apache_2),
                                 trailing = {
@@ -136,7 +140,6 @@ private object OpenSourceLicenseScreenDefaults {
     val itemSpacing = BrutalSpacing.Space16
     val imageTopPadding = BrutalSpacing.Space16
     val imageHeight = 150.dp
-    val iconSize = 40.dp
 
     object Badge {
         val horizontalPadding = BrutalSpacing.Space6

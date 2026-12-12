@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreTime
@@ -28,6 +29,7 @@ import androidx.compose.ui.unit.sp
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import software.mazur.brutalkit.BrutalIconSize
 import software.mazur.brutalkit.BrutalListSection
 import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.qrezzy.R
@@ -132,6 +134,7 @@ private fun QrezzyQrInfoDetailsIcon(
             )
             .background(color = backgroundColor, shape = ShapeDefaults.Small)
             .padding(QrezzyQrInfoDetailsDefaults.Icon.padding)
+            .size(BrutalIconSize.Size24)
     )
 }
 

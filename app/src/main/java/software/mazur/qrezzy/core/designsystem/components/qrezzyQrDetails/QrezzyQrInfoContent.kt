@@ -30,6 +30,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import software.mazur.brutalkit.BrutalIconSize
 import software.mazur.brutalkit.BrutalListSection
 import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.qrezzy.R
@@ -101,7 +102,8 @@ private fun QrezzyQrInfoRow(row: QrInfoRow, onCopyClick: () -> Unit, onOpenLinkC
                 Icon(
                     imageVector = Icons.Outlined.CopyAll,
                     contentDescription = stringResource(R.string.qr_details_copy_content),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(BrutalIconSize.Size24)
                 )
             }
         }
@@ -115,7 +117,8 @@ private fun QrezzyQrInfoRow(row: QrInfoRow, onCopyClick: () -> Unit, onOpenLinkC
                 Icon(
                     imageVector = Icons.Default.OpenInNew,
                     contentDescription = stringResource(R.string.qr_details_open_link),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(BrutalIconSize.Size24)
                 )
             }
         }

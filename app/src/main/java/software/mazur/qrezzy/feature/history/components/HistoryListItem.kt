@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import software.mazur.brutalkit.BrutalIconSize
 import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.qrezzy.R
 import software.mazur.qrezzy.core.designsystem.extensions.label
@@ -75,6 +76,7 @@ fun HistoryListItem(qr: Qr, isDeleteModeEnabled: Boolean, isSelected: Boolean, o
                     .shadow(elevation = HistoryListItemDefaults.Icon.elevation, shape = ShapeDefaults.Small)
                     .background(color = qr.type.ui.contentColor, shape = ShapeDefaults.Small)
                     .padding(HistoryListItemDefaults.Icon.padding)
+                    .size(BrutalIconSize.Size24)
             )
 
             Spacer(modifier = Modifier.width(HistoryListItemDefaults.iconTextSpacing))
@@ -118,7 +120,8 @@ private fun HistoryTrailingIcon(isDeleteModeEnabled: Boolean, isSelected: Boolea
         Icon(
             imageVector = if (isSelected) Icons.Outlined.CheckCircle else Icons.Outlined.Circle,
             tint = if (isSelected) QrezzyPinkDark else MaterialTheme.colorScheme.onSurfaceVariant,
-            contentDescription = null
+            contentDescription = null,
+            modifier = Modifier.size(BrutalIconSize.Size24)
         )
     } else {
         IconButton(
@@ -130,13 +133,15 @@ private fun HistoryTrailingIcon(isDeleteModeEnabled: Boolean, isSelected: Boolea
             Icon(
                 imageVector = if (isFavorite) Icons.Default.Star else Icons.Default.StarBorder,
                 tint = if (isFavorite) QrezzyYellowDark else MaterialTheme.colorScheme.onSurfaceVariant,
-                contentDescription = null
+                contentDescription = null,
+                modifier = Modifier.size(BrutalIconSize.Size24)
             )
         }
         Icon(
             imageVector = Icons.Default.KeyboardArrowRight,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(BrutalIconSize.Size24)
         )
     }
 }

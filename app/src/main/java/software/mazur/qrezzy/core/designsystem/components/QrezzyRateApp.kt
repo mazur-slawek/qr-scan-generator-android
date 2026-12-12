@@ -7,10 +7,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import org.jetbrains.compose.resources.painterResource as brutalPainterResource
+import software.mazur.brutalkit.BrutalIconSize
 import software.mazur.brutalkit.BrutalListItem
 import software.mazur.brutalkit.BrutalListSection
+import software.mazur.brutalkit.resources.BrutalResources
+import software.mazur.brutalkit.resources.ic_share
 import software.mazur.qrezzy.R
 import software.mazur.qrezzy.core.designsystem.theme.QrezzyMintDark
 import software.mazur.qrezzy.core.designsystem.theme.QrezzyPurpleDark
@@ -28,15 +31,15 @@ fun QrezzyRateApp(title: String) {
                 title = stringResource(R.string.rate_app_title),
                 subtitle = stringResource(R.string.rate_app_subtitle),
                 iconBackgroundColor = QrezzyYellowDark,
-                iconSize = QrezzyRateAppDefaults.IconSize,
+                iconSize = BrutalIconSize.Size40,
                 onClick = { launchPlayStore(context) }
             )
             BrutalListItem(
-                iconPainter = painterResource(R.drawable.qrezzy_share),
+                iconPainter = brutalPainterResource(BrutalResources.drawable.ic_share),
                 title = stringResource(R.string.rate_app_share_title),
                 subtitle = stringResource(R.string.rate_app_share_subtitle),
                 iconBackgroundColor = QrezzyMintDark,
-                iconSize = QrezzyRateAppDefaults.IconSize,
+                iconSize = BrutalIconSize.Size40,
                 onClick = { shareApplication(context = context, text = shareText) }
             )
             BrutalListItem(
@@ -44,7 +47,7 @@ fun QrezzyRateApp(title: String) {
                 title = stringResource(R.string.rate_app_feedback_title),
                 subtitle = stringResource(R.string.rate_app_feedback_subtitle),
                 iconBackgroundColor = QrezzyPurpleDark,
-                iconSize = QrezzyRateAppDefaults.IconSize,
+                iconSize = BrutalIconSize.Size40,
                 onClick = { sendFeedbackEmail(context = context, subject = feedbackSubject) },
                 showDivider = false
             )
@@ -88,6 +91,5 @@ private fun sendFeedbackEmail(context: Context, subject: String) {
 }
 
 private object QrezzyRateAppDefaults {
-    val IconSize = 40.dp
     const val EMAIL_ADDRESS = "slawek.mazur.software@gmail.com"
 }

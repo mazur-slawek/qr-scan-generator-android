@@ -15,9 +15,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.painterResource as brutalPainterResource
 import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.brutalkit.BrutalTopBar
 import software.mazur.brutalkit.BrutalTopBarButton
+import software.mazur.brutalkit.resources.BrutalResources
+import software.mazur.brutalkit.resources.ic_back
 import software.mazur.qrezzy.R
 import software.mazur.qrezzy.core.designsystem.components.QrezzyAnimatedStars
 import software.mazur.qrezzy.core.designsystem.components.QrezzyRateApp
@@ -31,7 +34,7 @@ fun RateAppScreen(onBackClick: () -> Unit) {
             navigation = {
                 BrutalTopBarButton(
                     onClick = onBackClick,
-                    iconPainter = painterResource(R.drawable.qrezzy_arrow_back),
+                    iconPainter = brutalPainterResource(BrutalResources.drawable.ic_back),
                     label = stringResource(R.string.accessibility_back),
                     iconTint = MaterialTheme.colorScheme.onSurface
                 )

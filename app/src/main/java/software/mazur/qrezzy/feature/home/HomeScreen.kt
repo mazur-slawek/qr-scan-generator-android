@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -25,6 +26,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import software.mazur.brutalkit.BrutalIconSize
 import software.mazur.qrezzy.feature.generator.GeneratorScreen
 import software.mazur.qrezzy.feature.history.HistoryNavHost
 import software.mazur.qrezzy.feature.history.components.HistoryEmptyAction
@@ -76,7 +78,11 @@ private fun QrezzyBottomNavigationBar(selectedTab: HomeTab, onTabSelected: (Home
                         disabledTextColor = MaterialTheme.colorScheme.surfaceTint
                     ),
                     icon = {
-                        Icon(imageVector = tab.icon, contentDescription = title)
+                        Icon(
+                            imageVector = tab.icon,
+                            contentDescription = title,
+                            modifier = Modifier.size(BrutalIconSize.Size24)
+                        )
                     },
                     label = {
                         Text(

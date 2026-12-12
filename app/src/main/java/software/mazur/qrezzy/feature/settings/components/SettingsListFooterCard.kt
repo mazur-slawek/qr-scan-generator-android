@@ -25,6 +25,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import software.mazur.brutalkit.BrutalIconSize
 import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.qrezzy.R
 import software.mazur.qrezzy.core.designsystem.theme.QrezzyMint
@@ -64,7 +65,7 @@ fun SettingsListFooterCard(modifier: Modifier = Modifier, onClick: () -> Unit) {
                         painter = painterResource(R.drawable.qrezzy_heart_purple),
                         contentDescription = null,
                         tint = Color.Unspecified,
-                        modifier = Modifier.size(SettingsListFooterDefaults.titleHeartSize)
+                        modifier = Modifier.size(BrutalIconSize.Size20)
                     )
                 }
                 Spacer(Modifier.height(SettingsListFooterDefaults.textSpacing))
@@ -78,7 +79,7 @@ fun SettingsListFooterCard(modifier: Modifier = Modifier, onClick: () -> Unit) {
                         painter = painterResource(R.drawable.qrezzy_heart_red),
                         contentDescription = null,
                         tint = Color.Unspecified,
-                        modifier = Modifier.size(SettingsListFooterDefaults.bodyHeartSize)
+                        modifier = Modifier.size(BrutalIconSize.Size16)
                     )
                     Spacer(Modifier.size(SettingsListFooterDefaults.tinySpacing))
                     FooterText(
@@ -108,6 +109,4 @@ private object SettingsListFooterDefaults {
     val textSpacing = BrutalSpacing.Space6
     val smallSpacing = 5.dp
     val tinySpacing = 3.dp
-    val titleHeartSize = 20.dp
-    val bodyHeartSize = 16.dp
 }

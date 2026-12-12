@@ -18,12 +18,16 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.painterResource as brutalPainterResource
+import software.mazur.brutalkit.BrutalIconSize
 import software.mazur.brutalkit.BrutalListItem
 import software.mazur.brutalkit.BrutalListSection
 import software.mazur.brutalkit.BrutalRadioButton
 import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.brutalkit.BrutalTopBar
 import software.mazur.brutalkit.BrutalTopBarButton
+import software.mazur.brutalkit.resources.BrutalResources
+import software.mazur.brutalkit.resources.ic_back
 import software.mazur.qrezzy.R
 import software.mazur.qrezzy.core.designsystem.components.QrezzyAnimatedStars
 import software.mazur.qrezzy.core.designsystem.theme.QrezzyMintDark
@@ -38,7 +42,7 @@ fun LanguageScreen(selectedLanguage: AppLanguage, onLanguageSelected: (AppLangua
             navigation = {
                 BrutalTopBarButton(
                     onClick = onBackClick,
-                    iconPainter = painterResource(R.drawable.qrezzy_arrow_back),
+                    iconPainter = brutalPainterResource(BrutalResources.drawable.ic_back),
                     label = stringResource(R.string.accessibility_back),
                     iconTint = MaterialTheme.colorScheme.onSurface
                 )
@@ -64,7 +68,7 @@ fun LanguageScreen(selectedLanguage: AppLanguage, onLanguageSelected: (AppLangua
                         Column(modifier = Modifier.selectableGroup()) {
                             BrutalListItem(
                                 iconPainter = painterResource(R.drawable.language_english),
-                                iconSize = LanguageScreenDefaults.iconSize,
+                                iconSize = BrutalIconSize.Size40,
                                 title = stringResource(R.string.language_english),
                                 modifier = Modifier.selectable(
                                     selected = selectedLanguage == AppLanguage.ENGLISH,
@@ -80,7 +84,7 @@ fun LanguageScreen(selectedLanguage: AppLanguage, onLanguageSelected: (AppLangua
                             )
                             BrutalListItem(
                                 iconPainter = painterResource(R.drawable.language_polish),
-                                iconSize = LanguageScreenDefaults.iconSize,
+                                iconSize = BrutalIconSize.Size40,
                                 title = stringResource(R.string.language_polish),
                                 modifier = Modifier.selectable(
                                     selected = selectedLanguage == AppLanguage.POLISH,
@@ -96,7 +100,7 @@ fun LanguageScreen(selectedLanguage: AppLanguage, onLanguageSelected: (AppLangua
                             )
                             BrutalListItem(
                                 iconPainter = painterResource(R.drawable.language_german),
-                                iconSize = LanguageScreenDefaults.iconSize,
+                                iconSize = BrutalIconSize.Size40,
                                 title = stringResource(R.string.language_german),
                                 modifier = Modifier.selectable(
                                     selected = selectedLanguage == AppLanguage.GERMAN,
@@ -112,7 +116,7 @@ fun LanguageScreen(selectedLanguage: AppLanguage, onLanguageSelected: (AppLangua
                             )
                             BrutalListItem(
                                 iconPainter = painterResource(R.drawable.language_ukrainian),
-                                iconSize = LanguageScreenDefaults.iconSize,
+                                iconSize = BrutalIconSize.Size40,
                                 title = stringResource(R.string.language_ukrainian),
                                 modifier = Modifier.selectable(
                                     selected = selectedLanguage == AppLanguage.UKRAINIAN,
@@ -128,7 +132,7 @@ fun LanguageScreen(selectedLanguage: AppLanguage, onLanguageSelected: (AppLangua
                             )
                             BrutalListItem(
                                 iconPainter = painterResource(R.drawable.language_italian),
-                                iconSize = LanguageScreenDefaults.iconSize,
+                                iconSize = BrutalIconSize.Size40,
                                 title = stringResource(R.string.language_italian),
                                 modifier = Modifier.selectable(
                                     selected = selectedLanguage == AppLanguage.ITALIAN,
@@ -157,5 +161,4 @@ private object LanguageScreenDefaults {
     val itemSpacing = BrutalSpacing.Space16
     val imageTopPadding = BrutalSpacing.Space16
     val imageHeight = 150.dp
-    val iconSize = 40.dp
 }

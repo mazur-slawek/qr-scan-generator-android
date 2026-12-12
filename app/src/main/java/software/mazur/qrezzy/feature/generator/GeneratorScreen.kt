@@ -25,10 +25,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.jetbrains.compose.resources.painterResource as brutalPainterResource
 import software.mazur.brutalkit.BrutalButton
 import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.brutalkit.BrutalTopBar
 import software.mazur.brutalkit.BrutalTopBarButton
+import software.mazur.brutalkit.resources.BrutalResources
+import software.mazur.brutalkit.resources.ic_edit
 import software.mazur.qrezzy.R
 import software.mazur.qrezzy.core.designsystem.components.QrezzyHistoryLimitPopup
 import software.mazur.qrezzy.core.designsystem.components.qrezzyQr.QrezzyCustomizeQrDialog
@@ -75,7 +78,7 @@ fun GeneratorScreen(viewModel: GeneratorViewModel = hiltViewModel()) {
             BrutalTopBarButton(
                 label = stringResource(R.string.customize_qr_title),
                 enabled = uiState.canSave,
-                iconPainter = painterResource(R.drawable.qrezzy_edit),
+                iconPainter = brutalPainterResource(BrutalResources.drawable.ic_edit),
                 onClick = viewModel::onCustomizeQrClick
             )
         }

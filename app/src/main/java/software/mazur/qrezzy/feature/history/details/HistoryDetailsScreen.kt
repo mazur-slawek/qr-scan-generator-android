@@ -21,10 +21,14 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.EntryPointAccessors
+import org.jetbrains.compose.resources.painterResource as brutalPainterResource
 import software.mazur.brutalkit.BrutalButton
 import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.brutalkit.BrutalTopBar
 import software.mazur.brutalkit.BrutalTopBarButton
+import software.mazur.brutalkit.resources.BrutalResources
+import software.mazur.brutalkit.resources.ic_back
+import software.mazur.brutalkit.resources.ic_edit
 import software.mazur.qrezzy.R
 import software.mazur.qrezzy.core.common.di.QrSharingEntryPoint
 import software.mazur.qrezzy.core.common.sharing.QrSharingService
@@ -104,7 +108,7 @@ fun HistoryDetailsScreen(onBackClick: () -> Unit, viewModel: HistoryDetailsViewM
             navigation = {
                 BrutalTopBarButton(
                     onClick = onBackClick,
-                    iconPainter = painterResource(R.drawable.qrezzy_arrow_back),
+                    iconPainter = brutalPainterResource(BrutalResources.drawable.ic_back),
                     label = stringResource(R.string.accessibility_back),
                     iconTint = MaterialTheme.colorScheme.onSurface
                 )
@@ -127,7 +131,7 @@ fun HistoryDetailsScreen(onBackClick: () -> Unit, viewModel: HistoryDetailsViewM
             Spacer(modifier = Modifier.width(BrutalSpacing.Space10))
             BrutalTopBarButton(
                 label = stringResource(R.string.customize_qr_title),
-                iconPainter = painterResource(R.drawable.qrezzy_edit),
+                iconPainter = brutalPainterResource(BrutalResources.drawable.ic_edit),
                 onClick = viewModel::onCustomizeQrClick
             )
         }

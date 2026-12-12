@@ -13,12 +13,16 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.painterResource as brutalPainterResource
+import software.mazur.brutalkit.BrutalIconSize
 import software.mazur.brutalkit.BrutalListItem
 import software.mazur.brutalkit.BrutalListSection
 import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.brutalkit.BrutalSwitch
 import software.mazur.brutalkit.BrutalTopBar
 import software.mazur.brutalkit.BrutalTopBarButton
+import software.mazur.brutalkit.resources.BrutalResources
+import software.mazur.brutalkit.resources.ic_delete
 import software.mazur.qrezzy.R
 import software.mazur.qrezzy.core.designsystem.components.QrezzyCopyright
 import software.mazur.qrezzy.core.designsystem.theme.QrezzyMintDark
@@ -72,7 +76,7 @@ fun SettingsScreen(
                             iconPainter = painterResource(R.drawable.qrezzy_language),
                             title = stringResource(R.string.settings_language),
                             value = uiState.language.displayName(),
-                            iconSize = SettingsScreenDefaults.iconSize,
+                            iconSize = BrutalIconSize.Size40,
                             iconBackgroundColor = QrezzyYellowDark,
                             onClick = onLanguageClick
                         )
@@ -80,7 +84,7 @@ fun SettingsScreen(
                             iconPainter = painterResource(R.drawable.qrezzy_theme),
                             title = stringResource(R.string.settings_theme),
                             value = uiState.theme.displayName(),
-                            iconSize = SettingsScreenDefaults.iconSize,
+                            iconSize = BrutalIconSize.Size40,
                             iconBackgroundColor = QrezzyMintDark,
                             onClick = onThemeClick
                         )
@@ -101,7 +105,7 @@ fun SettingsScreen(
                                         onCheckedChange = onAutoSaveScansChanged
                                     )
                                 },
-                                iconSize = SettingsScreenDefaults.iconSize,
+                                iconSize = BrutalIconSize.Size40,
                                 iconBackgroundColor = QrezzyMintDark
                             )
                             BrutalListItem(
@@ -113,7 +117,7 @@ fun SettingsScreen(
                                         onCheckedChange = onVibrationEnabledChanged
                                     )
                                 },
-                                iconSize = SettingsScreenDefaults.iconSize,
+                                iconSize = BrutalIconSize.Size40,
                                 iconBackgroundColor = QrezzyPurpleDark
                             )
                         }
@@ -129,16 +133,16 @@ fun SettingsScreen(
                             title = stringResource(R.string.settings_max_history_items),
                             value = uiState.historyLimit.displayName(),
                             onClick = onMaximumHistoryItemsClick,
-                            iconSize = SettingsScreenDefaults.iconSize,
+                            iconSize = BrutalIconSize.Size40,
                             iconBackgroundColor = QrezzyYellowDark
                         )
                         BrutalListItem(
-                            iconPainter = painterResource(R.drawable.qrezzy_delete),
+                            iconPainter = brutalPainterResource(BrutalResources.drawable.ic_delete),
                             title = stringResource(R.string.settings_clear_all_history),
                             titleColor = QrezzyPinkDark,
                             showDivider = false,
                             onClick = onClearAllHistoryClick,
-                            iconSize = SettingsScreenDefaults.iconSize,
+                            iconSize = BrutalIconSize.Size40,
                             iconBackgroundColor = QrezzyPinkDark
                         )
                     }
@@ -152,35 +156,35 @@ fun SettingsScreen(
                             iconPainter = painterResource(R.drawable.qrezzy_privacy),
                             title = stringResource(R.string.settings_privacy),
                             onClick = onPrivacyClick,
-                            iconSize = SettingsScreenDefaults.iconSize,
+                            iconSize = BrutalIconSize.Size40,
                             iconBackgroundColor = QrezzyMintDark
                         )
                         BrutalListItem(
                             iconPainter = painterResource(R.drawable.qrezzy_permission),
                             title = stringResource(R.string.settings_permission),
                             onClick = onPermissionsClick,
-                            iconSize = SettingsScreenDefaults.iconSize,
+                            iconSize = BrutalIconSize.Size40,
                             iconBackgroundColor = QrezzyPurpleDark
                         )
                         BrutalListItem(
                             iconPainter = painterResource(R.drawable.qrezzy_rate),
                             title = stringResource(R.string.settings_rate_app),
                             onClick = onRateAppClick,
-                            iconSize = SettingsScreenDefaults.iconSize,
+                            iconSize = BrutalIconSize.Size40,
                             iconBackgroundColor = QrezzyYellowDark
                         )
                         BrutalListItem(
                             iconPainter = painterResource(R.drawable.qrezzy_contact),
                             title = stringResource(R.string.settings_contact),
                             onClick = onContactClick,
-                            iconSize = SettingsScreenDefaults.iconSize,
+                            iconSize = BrutalIconSize.Size40,
                             iconBackgroundColor = QrezzyMintDark
                         )
                         BrutalListItem(
                             iconPainter = painterResource(R.drawable.qrezzy_open_source_licenses),
                             title = stringResource(R.string.settings_open_source_licenses),
                             onClick = onOpenSourceLicensesClick,
-                            iconSize = SettingsScreenDefaults.iconSize,
+                            iconSize = BrutalIconSize.Size40,
                             iconBackgroundColor = QrezzyPurpleDark,
                             showDivider = false
                         )
@@ -208,6 +212,5 @@ private object SettingsScreenDefaults {
     val topPadding = BrutalSpacing.Space16
     val bottomPadding = BrutalSpacing.Space16
     const val LIST_WEIGHT = 1f
-    val iconSize = 40.dp
     val imageHeight = 90.dp
 }

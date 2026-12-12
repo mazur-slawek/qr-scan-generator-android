@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
@@ -45,10 +46,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.jetbrains.compose.resources.painterResource as brutalPainterResource
+import software.mazur.brutalkit.BrutalIconSize
 import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.brutalkit.BrutalTabs
 import software.mazur.brutalkit.BrutalTopBar
 import software.mazur.brutalkit.BrutalTopBarButton
+import software.mazur.brutalkit.resources.BrutalResources
+import software.mazur.brutalkit.resources.ic_close
+import software.mazur.brutalkit.resources.ic_delete
 import software.mazur.qrezzy.R
 import software.mazur.qrezzy.core.designsystem.theme.LocalIsDarkTheme
 import software.mazur.qrezzy.core.designsystem.theme.QrezzyYellowDark
@@ -183,7 +189,7 @@ private fun HistoryDeleteModeActions(canDeleteSelected: Boolean, onExitDeleteMod
         BrutalTopBarButton(
             label = stringResource(R.string.accessibility_exit_selection),
             onClick = onExitDeleteMode,
-            iconPainter = painterResource(R.drawable.qrezzy_close),
+            iconPainter = brutalPainterResource(BrutalResources.drawable.ic_close),
             iconTint = MaterialTheme.colorScheme.onSurface
         )
         Spacer(modifier = Modifier.width(HistoryScreenDefaults.topBarActionSpacing))
@@ -197,7 +203,7 @@ private fun HistoryDeleteModeActions(canDeleteSelected: Boolean, onExitDeleteMod
                 label = stringResource(R.string.accessibility_delete_selected),
                 onClick = onDeleteSelected,
                 enabled = canDeleteSelected,
-                iconPainter = painterResource(R.drawable.qrezzy_delete)
+                iconPainter = brutalPainterResource(BrutalResources.drawable.ic_delete)
             )
         }
     }
@@ -365,7 +371,12 @@ private fun FavoritesSectionHeader() {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(HistoryScreenDefaults.FavoritesHeader.iconTextSpacing)
     ) {
-        Icon(imageVector = Icons.Default.Star, tint = QrezzyYellowDark, contentDescription = null)
+        Icon(
+            imageVector = Icons.Default.Star,
+            contentDescription = null,
+            modifier = Modifier.size(BrutalIconSize.Size24),
+            tint = QrezzyYellowDark
+        )
         Text(
             text = stringResource(R.string.history_section_favorites).uppercase(),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
