@@ -67,19 +67,21 @@ Or download the APK directly from GitHub Releases.
 
 | 🔍 QR Recognition                | 💾 Local Storage                           | ☁️ Firebase            | 🧪 Testing                                       | 🛠 Code Quality                        | 📦 Build                                |
 |----------------------------------|--------------------------------------------|------------------------|--------------------------------------------------|----------------------------------------|-----------------------------------------|
-| • Google ML Kit Barcode Scanning | • Room Database<br>• DataStore Preferences | • Firebase Crashlytics | • JUnit<br>• Mockito<br>• Kotlin Coroutines Test | • Detekt<br>• Ktlint<br>• EditorConfig | • Gradle Kotlin DSL<br>• GitHub Actions |
+| • Google ML Kit Barcode Scanning | • Room for QR history and app settings | • Firebase Crashlytics | • JUnit<br>• MockK<br>• Kotlin Coroutines Test | • Detekt<br>• Ktlint<br>• EditorConfig | • Gradle Kotlin DSL<br>• GitHub Actions |
 
 ---
 
 # 🏗 Architecture
 
 The application follows **Clean Architecture** with a feature-oriented package structure.
+See the [architecture guide](docs/architecture.md) for the current module boundaries and the Kotlin
+Multiplatform migration plan.
 <div align="center">
 
 ```text
 ┌─────────────────┐    ┌──────────────┐    ┌───────────────┐    ┌────────────────────────────────────────┐
 │   Presentation  │    │    Domain    │    │      Data     │    │ Android Framework / External Libraries │
-│ Compose         │───▶│ Use Cases    │───▶│ Repository    │───▶│ Room • CameraX • ML Kit • DataStore    │
+│ Compose         │───▶│ Use Cases    │───▶│ Repository    │───▶│ Room • CameraX • ML Kit • ZXing        │
 │ ViewModels      │    │ Models       │    │ Mappers       │    │ Firebase • Coil                        │
 └─────────────────┘    └──────────────┘    └───────────────┘    └────────────────────────────────────────┘
 ```
@@ -147,8 +149,7 @@ app
 | 🧭 **Navigation Compose**      | Screen navigation                  |
 | 📷 **CameraX**                 | Camera integration                 |
 | 🔍 **ML Kit Barcode Scanning** | QR code recognition                |
-| 💾 **Room**                    | Local database                     |
-| ⚙️ **DataStore**               | User preferences                   |
+| 💾 **Room**                    | QR history and app settings        |
 | 💉 **Hilt**                    | Dependency injection               |
 | ⚡ **Kotlin Coroutines**        | Asynchronous programming           |
 | 🌊 **Kotlin Flow**             | Reactive data streams              |
@@ -218,7 +219,7 @@ QREZZY currently includes **120+ unit tests** covering the application's core bu
 | Framework                | Purpose                      |
 |--------------------------|------------------------------|
 | 🧪 JUnit                 | Unit testing                 |
-| 🎭 Mockito               | Mocking dependencies         |
+| 🎭 MockK                 | Mocking dependencies         |
 | ⚡ Kotlin Coroutines Test | Testing coroutines and Flows |
 
 ### Run Tests
@@ -314,7 +315,7 @@ Android Developer
 
 📧 Email: <a href="mailto:slawek.mazur.software@gmail.com">slawek.mazur.software@gmail.com</a>
 
-🌐 Portfolio: https://mazur.software
+🌐 Website: https://mazur.software
 
 ⭐ If you like this project, consider giving it a star!
 
@@ -324,7 +325,7 @@ Android Developer
 
 © 2026 QREZZY. All rights reserved.
 
-This repository is published for portfolio and educational purposes.
+This repository is published for educational purposes.
 
 ### Unauthorized redistribution or publication of this application under another name is prohibited.
 

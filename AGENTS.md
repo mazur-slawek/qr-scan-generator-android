@@ -5,6 +5,25 @@ This document defines repository-wide instructions for AI coding agents working 
 These instructions are vendor-neutral and should be followed by any coding agent working in this
 repository.
 
+## Delegated work and project skills
+
+Read [architecture.md](docs/architecture.md) for the current Android baseline, the design-system
+boundary, and the migration goals. Read the skill named in the task brief or choose the workflow
+that matches the task. Codex and Gemini CLI discover these files in `.agents/skills/`. In Claude Code,
+the task brief can point directly to the shared `SKILL.md`.
+
+| Task | Skill |
+| --- | --- |
+| Prepare a task brief or review returned work | [qrezzy-task-handoff](.agents/skills/qrezzy-task-handoff/SKILL.md) |
+| Review changes or propose commits for approval | [qrezzy-git-review](.agents/skills/qrezzy-git-review/SKILL.md) |
+| Diagnose a build or run Android verification | [qrezzy-android-verification](.agents/skills/qrezzy-android-verification/SKILL.md) |
+| Review Compose UI or extract components into BrutalKit | [qrezzy-compose-ui-review](.agents/skills/qrezzy-compose-ui-review/SKILL.md) |
+| Assess or implement a Kotlin Multiplatform migration slice | [qrezzy-kmp-migration](.agents/skills/qrezzy-kmp-migration/SKILL.md) |
+
+Keep delegated work within the scope of its task brief. Return the patch, rationale for material
+decisions, and verification evidence for review. Follow the [Git rules](#23-git) and
+[Git Flow](docs/git-flow.md) for commits and integration.
+
 ---
 
 ## 1. Project
@@ -116,11 +135,8 @@ Examples include:
 - `core/common/`
 - `core/localization/`
 
-Reusable Compose UI belongs under:
-
-```text
-core/designsystem/components/
-```
+Shared UI intended for multiple apps belongs in BrutalKit. In QREZZY, keep feature-specific UI with
+its feature. Check existing cross-feature app UI under `core/designsystem/` when migrating callers.
 
 Framework-facing QR rendering and decoding utilities belong under:
 
@@ -324,7 +340,7 @@ Prefer:
 - immutable UI state,
 - lifecycle-aware state collection,
 - small and focused composables,
-- reusable QREZZY design-system components,
+- direct use of BrutalKit components for shared design-system UI,
 - clear separation between UI rendering and application logic.
 
 Keep business logic out of composables.
@@ -334,30 +350,9 @@ Do not duplicate state unnecessarily.
 Use `remember`, derived state, and side-effect APIs only when their lifecycle and purpose are
 understood.
 
-Before creating a reusable component, search:
-
-```text
-core/designsystem/components/
-```
-
-Existing reusable components follow the:
-
-```text
-Qrezzy*
-```
-
-naming convention.
-
-Examples include:
-
-```text
-QrezzyButton
-QrezzySwitch
-QrezzyTopBar
-QrezzyPopup
-```
-
-Do not duplicate an existing design-system component.
+Before creating a reusable component, search BrutalKit and the app's existing UI. Use the library
+component directly when its API fits. Keep localized content, app-specific artwork, and feature
+behavior in QREZZY.
 
 ---
 
@@ -533,8 +528,6 @@ Do not expose infrastructure-specific exceptions directly to UI unless the surro
 explicitly expects that behavior.
 
 User-facing errors must use localized resources where possible.
-
-Do not introduce new raw English user-facing error strings inside ViewModels.
 
 ---
 
