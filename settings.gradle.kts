@@ -35,6 +35,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "QREZZY"
 include(":app")
+include(":shared")
 
 if (brutalKitRepositoryUrl == null) {
     val brutalKitSourceDir = file(providers.gradleProperty("brutalKitSourceDir").getOrElse("../brutalkit"))
