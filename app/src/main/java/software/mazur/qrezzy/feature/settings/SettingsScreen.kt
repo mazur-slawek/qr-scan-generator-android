@@ -5,16 +5,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import software.mazur.brutalkit.BrutalSwitch
 import software.mazur.qrezzy.R
 import software.mazur.qrezzy.core.designsystem.components.QrezzyCopyright
 import software.mazur.qrezzy.core.designsystem.components.QrezzyListItem
 import software.mazur.qrezzy.core.designsystem.components.QrezzyListSection
-import software.mazur.qrezzy.core.designsystem.components.QrezzySwitch
 import software.mazur.qrezzy.core.designsystem.components.QrezzyTopBar
 import software.mazur.qrezzy.core.designsystem.components.QrezzyTopBarButton
 import software.mazur.qrezzy.core.designsystem.theme.QrezzyMintDark
@@ -81,31 +84,33 @@ fun SettingsScreen(
 
             item {
                 QrezzyListSection(title = stringResource(R.string.settings_section_scanner)) {
-                    Column {
-                        QrezzyListItem(
-                            iconPainter = painterResource(R.drawable.qrezzy_autosave),
-                            title = stringResource(R.string.settings_auto_save_scanned_qr),
-                            trailing = {
-                                QrezzySwitch(
-                                    checked = uiState.autoSaveScans,
-                                    onCheckedChange = onAutoSaveScansChanged
-                                )
-                            },
-                            iconSize = SettingsScreenDefaults.iconSize,
-                            iconBackgroundColor = QrezzyMintDark
-                        )
-                        QrezzyListItem(
-                            iconPainter = painterResource(R.drawable.qrezzy_vibro),
-                            title = stringResource(R.string.settings_vibrate_on_scan),
-                            trailing = {
-                                QrezzySwitch(
-                                    checked = uiState.vibrationEnabled,
-                                    onCheckedChange = onVibrationEnabledChanged
-                                )
-                            },
-                            iconSize = SettingsScreenDefaults.iconSize,
-                            iconBackgroundColor = QrezzyPurpleDark
-                        )
+                    CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
+                        Column {
+                            QrezzyListItem(
+                                iconPainter = painterResource(R.drawable.qrezzy_autosave),
+                                title = stringResource(R.string.settings_auto_save_scanned_qr),
+                                trailing = {
+                                    BrutalSwitch(
+                                        checked = uiState.autoSaveScans,
+                                        onCheckedChange = onAutoSaveScansChanged
+                                    )
+                                },
+                                iconSize = SettingsScreenDefaults.iconSize,
+                                iconBackgroundColor = QrezzyMintDark
+                            )
+                            QrezzyListItem(
+                                iconPainter = painterResource(R.drawable.qrezzy_vibro),
+                                title = stringResource(R.string.settings_vibrate_on_scan),
+                                trailing = {
+                                    BrutalSwitch(
+                                        checked = uiState.vibrationEnabled,
+                                        onCheckedChange = onVibrationEnabledChanged
+                                    )
+                                },
+                                iconSize = SettingsScreenDefaults.iconSize,
+                                iconBackgroundColor = QrezzyPurpleDark
+                            )
+                        }
                     }
                 }
             }
