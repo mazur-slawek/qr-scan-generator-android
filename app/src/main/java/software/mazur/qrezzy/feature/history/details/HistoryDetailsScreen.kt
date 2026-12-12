@@ -18,9 +18,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dagger.hilt.android.EntryPointAccessors
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import org.jetbrains.compose.resources.painterResource as brutalPainterResource
 import software.mazur.brutalkit.BrutalButton
 import software.mazur.brutalkit.BrutalSpacing
@@ -30,8 +29,8 @@ import software.mazur.brutalkit.BrutalTopBarButton
 import software.mazur.brutalkit.resources.BrutalResources
 import software.mazur.brutalkit.resources.ic_back
 import software.mazur.brutalkit.resources.ic_edit
+import software.mazur.qrezzy.QrezzyApplication
 import software.mazur.qrezzy.R
-import software.mazur.qrezzy.core.common.di.QrSharingEntryPoint
 import software.mazur.qrezzy.core.common.sharing.QrSharingService
 import software.mazur.qrezzy.core.designsystem.components.qrezzyQr.QrezzyCustomizeQrDialog
 import software.mazur.qrezzy.core.designsystem.components.qrezzyQr.QrezzyQrPreview
@@ -40,7 +39,7 @@ import software.mazur.qrezzy.feature.history.components.DeleteQrConfirmationDial
 import software.mazur.qrezzy.feature.history.details.model.HistoryDetailsUiEvent
 
 @Composable
-fun HistoryDetailsScreen(onBackClick: () -> Unit, viewModel: HistoryDetailsViewModel = hiltViewModel()) {
+fun HistoryDetailsScreen(onBackClick: () -> Unit, viewModel: HistoryDetailsViewModel = metroViewModel()) {
     val context = LocalContext.current
     val qrSharingService = rememberQrSharingService()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -179,7 +178,7 @@ private fun HistoryDetailsActions(onShareClick: () -> Unit, onDownloadClick: () 
 private fun rememberQrSharingService(): QrSharingService {
     val context = LocalContext.current.applicationContext
     return remember(context) {
-        EntryPointAccessors.fromApplication(context, QrSharingEntryPoint::class.java).qrSharingService()
+        (context as QrezzyApplication).appGraph.qrSharingService
     }
 }
 

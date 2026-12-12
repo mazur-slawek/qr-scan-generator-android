@@ -3,8 +3,10 @@ package software.mazur.qrezzy.feature.scanner
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,8 +27,10 @@ import software.mazur.qrezzy.domain.settings.usecase.ObserveAppSettingsUseCase
 import software.mazur.qrezzy.feature.scanner.model.ScannerUiEvent
 import software.mazur.qrezzy.feature.scanner.model.ScannerUiState
 
-@HiltViewModel
-class ScannerViewModel @Inject constructor(
+@ContributesIntoMap(AppScope::class)
+@ViewModelKey
+@Inject
+class ScannerViewModel(
     private val crashReporter: CrashReporter,
     private val createScannedQrUseCase: CreateScannedQrUseCase,
     private val saveQrUseCase: SaveQrUseCase,

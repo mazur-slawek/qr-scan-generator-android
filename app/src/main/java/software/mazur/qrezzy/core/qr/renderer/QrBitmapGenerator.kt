@@ -9,13 +9,14 @@ import com.google.zxing.EncodeHintType
 import com.google.zxing.WriterException
 import com.google.zxing.qrcode.encoder.ByteMatrix
 import com.google.zxing.qrcode.encoder.Encoder
+import dev.zacsweers.metro.Inject
 import java.util.EnumMap
-import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import software.mazur.qrezzy.domain.qr.model.style.QrPatternStyle
 import software.mazur.qrezzy.domain.qr.model.style.QrStyle
 
-class QrBitmapGenerator @Inject constructor() {
+@Inject
+class QrBitmapGenerator {
     fun generate(content: String, size: Int = DEFAULT_SIZE, style: QrStyle = QrStyle()): QrGenerationResult? {
         val trimmedContent = content.trim()
         if (trimmedContent.isBlank()) return null

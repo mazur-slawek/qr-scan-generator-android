@@ -8,14 +8,17 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.util.Log
 import androidx.core.content.FileProvider
-import dagger.hilt.android.qualifiers.ApplicationContext
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import java.io.File
 import java.io.FileOutputStream
-import javax.inject.Inject
 
-class AndroidQrSharingService
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
 @Inject
-constructor(@ApplicationContext private val context: Context) : QrSharingService {
+class AndroidQrSharingService(private val context: Context) : QrSharingService {
     override fun shareBitmap(bitmap: Bitmap, fileName: String) {
         val safeFileName = fileName.toSafeQrFileName()
         val file = File(context.cacheDir, safeFileName)

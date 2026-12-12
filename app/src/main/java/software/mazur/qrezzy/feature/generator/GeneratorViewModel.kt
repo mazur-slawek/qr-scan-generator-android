@@ -2,8 +2,10 @@ package software.mazur.qrezzy.feature.generator
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
@@ -47,8 +49,10 @@ import software.mazur.qrezzy.feature.generator.model.QrPreviewState
 import software.mazur.qrezzy.feature.generator.model.isSameTypeAs
 import software.mazur.qrezzy.feature.generator.model.toPendingState
 
-@HiltViewModel
-class GeneratorViewModel @Inject constructor(
+@ContributesIntoMap(AppScope::class)
+@ViewModelKey
+@Inject
+class GeneratorViewModel(
     private val crashReporter: CrashReporter,
     private val createGeneratedQrUseCase: CreateGeneratedQrUseCase,
     private val qrBitmapGenerator: QrBitmapGenerator,

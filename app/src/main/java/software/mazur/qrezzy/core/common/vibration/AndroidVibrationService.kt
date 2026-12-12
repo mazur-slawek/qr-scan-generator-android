@@ -8,12 +8,15 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import androidx.annotation.RequiresPermission
-import dagger.hilt.android.qualifiers.ApplicationContext
-import javax.inject.Inject
-import javax.inject.Singleton
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 
-@Singleton
-class AndroidVibrationService @Inject constructor(@ApplicationContext private val context: Context) : VibrationService {
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+@Inject
+class AndroidVibrationService(private val context: Context) : VibrationService {
     @SuppressLint("MissingPermission")
     @RequiresPermission(Manifest.permission.VIBRATE)
     override fun vibrateShort() {

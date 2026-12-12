@@ -1,10 +1,10 @@
 package software.mazur.qrezzy.navigation
 
 import androidx.compose.runtime.Composable
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import software.mazur.qrezzy.feature.generator.GeneratorScreen
 import software.mazur.qrezzy.feature.history.HistoryNavHost
 import software.mazur.qrezzy.feature.home.HomeScreen
@@ -21,7 +21,7 @@ fun QrezzyNavHost() {
 
     NavHost(navController = navController, startDestination = QrezzyDestination.Splash.route) {
         composable(QrezzyDestination.Splash.route) {
-            val viewModel: SplashViewModel = hiltViewModel()
+            val viewModel: SplashViewModel = metroViewModel()
             SplashScreen(
                 onGetStartedClick = {
                     viewModel.checkStartDestination(
@@ -41,7 +41,7 @@ fun QrezzyNavHost() {
         }
 
         composable(QrezzyDestination.Onboarding.route) {
-            val viewModel: OnboardingViewModel = hiltViewModel()
+            val viewModel: OnboardingViewModel = metroViewModel()
             OnboardingScreen(
                 onGetStartedClick = {
                     viewModel.completeOnboarding {
