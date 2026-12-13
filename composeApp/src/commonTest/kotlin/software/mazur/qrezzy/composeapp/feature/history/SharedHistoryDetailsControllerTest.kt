@@ -419,6 +419,45 @@ class SharedHistoryDetailsControllerTest {
     }
 
     @Test
+    fun `should keep existing low-contrast qr viewable and block saving low-contrast edits until passing pair is chosen`() = runTest {
+        val storedLowContrastStyle = QrStyle(qrColor = 0xFFFFEB3B, backgroundColor = 0xFFFFFDE7)
+        val qr = createQr(id = 4L, content = "https://qrezzy.app", style = storedLowContrastStyle)
+        val repository = FakeQrRepository(initialItems = listOf(qr))
+        val controller = createController(historyId = 4L, repository = repository)
+
+        controller.load()
+        advanceUntilIdle()
+
+        // Stored low-contrast style stays viewable and untouched in repository.
+        assertEquals(storedLowContrastStyle, controller.uiState.value.qr!!.style)
+        assertEquals(storedLowContrastStyle, repository.getById(4L)!!.style)
+        assertNull(repository.updatedStyle)
+
+        controller.onCustomizeQrClick()
+        advanceUntilIdle()
+        assertTrue(controller.uiState.value.qrStyleEditor.isDialogVisible)
+        assertTrue(controller.uiState.value.qrStyleEditor.hasLowContrast)
+        assertFalse(controller.uiState.value.qrStyleEditor.canApply)
+
+        controller.onSaveQrStyleClick()
+        advanceUntilIdle()
+        assertNull(repository.updatedStyle)
+        assertTrue(controller.uiState.value.qrStyleEditor.isDialogVisible)
+
+        // Switching to a passing pair re-enables save and persists.
+        controller.onQrColorSelected(0xFF1A237E)
+        advanceUntilIdle()
+        assertTrue(controller.uiState.value.qrStyleEditor.canApply)
+
+        controller.onSaveQrStyleClick()
+        advanceUntilIdle()
+        val expectedStyle = storedLowContrastStyle.copy(qrColor = 0xFF1A237E)
+        assertEquals(4L to expectedStyle, repository.updatedStyle)
+        assertEquals(expectedStyle, controller.uiState.value.qr!!.style)
+        assertFalse(controller.uiState.value.qrStyleEditor.isDialogVisible)
+    }
+
+    @Test
     fun `should delete on confirm and emit OnBack while cancel preserves record`() = runTest {
         val qr = createQr(id = 9L)
         val repository = FakeQrRepository(initialItems = listOf(qr))

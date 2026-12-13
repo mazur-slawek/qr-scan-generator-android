@@ -128,6 +128,8 @@
     <string name="customize_qr_apply">Zastosuj</string>
     <string name="customize_qr_save">Zapisz</string>
     <string name="customize_qr_reset">Przywróć domyślne</string>
+    <string name="customize_qr_low_contrast_error">Wybierz ciemniejszy kolor QR lub jaśniejsze tło, aby kod był czytelny.</string>
+    <string name="customize_qr_dense_pattern_fallback_notice">Gęste kody QR używają kwadratowych modułów, aby skanery mogły je pewnie odczytać.</string>
     <string name="accessibility_clear_search">Wyczyść wyszukiwanie</string>
     <string name="accessibility_qr_preview">Podgląd kodu QR</string>
     <string name="history_details_share_error">Nie udało się udostępnić kodu QR</string>

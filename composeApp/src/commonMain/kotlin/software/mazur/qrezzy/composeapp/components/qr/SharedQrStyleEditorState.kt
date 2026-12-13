@@ -11,6 +11,12 @@ data class SharedQrStyleEditorState(
     val draftStyle: QrStyle = QrStyle(),
     val isDialogVisible: Boolean = false
 ) {
+    val hasLowContrast: Boolean
+        get() = !draftStyle.hasSufficientContrast()
+
+    val canApply: Boolean
+        get() = !hasLowContrast
+
     fun open(): SharedQrStyleEditorState = copy(
         draftStyle = appliedStyle,
         isDialogVisible = true
@@ -20,10 +26,14 @@ data class SharedQrStyleEditorState(
 
     fun resetDraft(): SharedQrStyleEditorState = copy(draftStyle = QrStyle())
 
-    fun applyDraft(): SharedQrStyleEditorState = copy(
-        appliedStyle = draftStyle,
-        isDialogVisible = false
-    )
+    fun applyDraft(): SharedQrStyleEditorState = if (canApply) {
+        copy(
+            appliedStyle = draftStyle,
+            isDialogVisible = false
+        )
+    } else {
+        this
+    }
 
     fun updateQrColor(color: Long): SharedQrStyleEditorState = copy(draftStyle = draftStyle.copy(qrColor = color))
 

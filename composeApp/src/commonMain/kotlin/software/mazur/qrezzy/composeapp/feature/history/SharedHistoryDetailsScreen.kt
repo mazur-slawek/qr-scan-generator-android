@@ -8,10 +8,12 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,6 +46,7 @@ import software.mazur.qrezzy.composeapp.resources.accessibility_back
 import software.mazur.qrezzy.composeapp.resources.accessibility_loading_qr_details
 import software.mazur.qrezzy.composeapp.resources.accessibility_remove_favorite
 import software.mazur.qrezzy.composeapp.resources.common_retry
+import software.mazur.qrezzy.composeapp.resources.customize_qr_dense_pattern_fallback_notice
 import software.mazur.qrezzy.composeapp.resources.customize_qr_title
 import software.mazur.qrezzy.composeapp.resources.history_details_back_to_history
 import software.mazur.qrezzy.composeapp.resources.history_details_delete
@@ -101,7 +104,9 @@ fun SharedHistoryDetailsScreen(
             onErrorCorrectionSelected = onErrorCorrectionSelected,
             onCancelClick = onDismissCustomizeQrDialog,
             onResetClick = onResetQrStyleClick,
-            onApplyClick = onSaveQrStyleClick
+            onApplyClick = onSaveQrStyleClick,
+            isApplyEnabled = uiState.qrStyleEditor.canApply,
+            showDensePatternFallbackNotice = uiState.editPreviewImage?.usedSquarePatternFallback == true
         )
     }
 
@@ -250,6 +255,14 @@ private fun SharedHistoryDetailsContent(
     ) {
         item(key = "qr_preview") {
             SharedQrPreview(imageBitmap = uiState.qrImage?.imageBitmap)
+            if (uiState.qrImage?.usedSquarePatternFallback == true) {
+                Text(
+                    text = stringResource(QrezzyRes.string.customize_qr_dense_pattern_fallback_notice),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = SharedHistoryDetailsScreenDefaults.noticeTopPadding)
+                )
+            }
         }
         item(key = "qr_info") {
             SharedQrInfo(qr = qr)
@@ -294,4 +307,5 @@ private fun SharedHistoryDetailsActions(onShareClick: () -> Unit, onDownloadClic
 private object SharedHistoryDetailsScreenDefaults {
     val screenHorizontalPadding = BrutalSpacing.Space16
     val buttonSpacing = BrutalSpacing.Space8
+    val noticeTopPadding = BrutalSpacing.Space8
 }

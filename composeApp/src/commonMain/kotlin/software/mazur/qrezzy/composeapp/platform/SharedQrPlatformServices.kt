@@ -5,7 +5,11 @@ import software.mazur.qrezzy.domain.qr.model.style.QrStyle
 
 const val DEFAULT_QR_RENDER_SIZE_PX = 512
 
-class SharedQrRenderedImage(val imageBitmap: ImageBitmap? = null, val platformPayload: Any? = null)
+class SharedQrRenderedImage(
+    val imageBitmap: ImageBitmap? = null,
+    val platformPayload: Any? = null,
+    val usedSquarePatternFallback: Boolean = false
+)
 
 sealed interface SharedQrRenderResult {
     data object Blank : SharedQrRenderResult

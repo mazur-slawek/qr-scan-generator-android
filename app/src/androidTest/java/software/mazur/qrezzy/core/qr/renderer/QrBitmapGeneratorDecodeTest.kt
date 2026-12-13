@@ -11,9 +11,11 @@ import com.google.zxing.qrcode.QRCodeReader
 import java.io.ByteArrayOutputStream
 import java.util.EnumMap
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import software.mazur.qrezzy.composeapp.components.qr.QrStyleContrast
 import software.mazur.qrezzy.composeapp.feature.generator.mapper.toQrContent
 import software.mazur.qrezzy.composeapp.feature.generator.model.SharedQrInput
 import software.mazur.qrezzy.domain.qr.model.style.QrErrorCorrection
@@ -97,6 +99,57 @@ class QrBitmapGeneratorDecodeTest {
             }
             assertEquals("Decoded payload mismatch for style=$style", payload.trim(), decoded)
         }
+    }
+
+    @Test
+    fun shouldGenerateAndDecodeDenseUrlAt512And1024And1536WithGeometryAndStylizedRule() {
+        val denseUrl = "https://example.com/" + "a".repeat(1100)
+        val cases = listOf(
+            Triple(512, QrStyle(patternStyle = QrPatternStyle.SQUARE, errorCorrection = QrErrorCorrection.MEDIUM), false),
+            Triple(1024, QrStyle(patternStyle = QrPatternStyle.SQUARE, errorCorrection = QrErrorCorrection.MEDIUM), false),
+            Triple(1536, QrStyle(patternStyle = QrPatternStyle.SQUARE, errorCorrection = QrErrorCorrection.MEDIUM), false),
+            Triple(512, QrStyle(patternStyle = QrPatternStyle.DOTS, errorCorrection = QrErrorCorrection.MEDIUM), true),
+            Triple(512, QrStyle(patternStyle = QrPatternStyle.ROUNDED, errorCorrection = QrErrorCorrection.MEDIUM), true),
+            Triple(1024, QrStyle(patternStyle = QrPatternStyle.DOTS, errorCorrection = QrErrorCorrection.MEDIUM), false),
+            Triple(1024, QrStyle(patternStyle = QrPatternStyle.ROUNDED, errorCorrection = QrErrorCorrection.MEDIUM), false),
+            Triple(512, QrStyle(patternStyle = QrPatternStyle.SQUARE, errorCorrection = QrErrorCorrection.HIGH), false)
+        )
+
+        cases.forEach { (sizePx, style, expectedFallback) ->
+            val result = generator.generate(content = denseUrl, size = sizePx, style = style)
+            assertTrue("Expected Success for size=$sizePx style=$style", result is QrGenerationResult.Success)
+            val success = result as QrGenerationResult.Success
+            assertEquals(
+                "Unexpected square fallback flag for size=$sizePx style=$style",
+                expectedFallback,
+                success.usedSquarePatternFallback
+            )
+            assertEquals(sizePx, success.bitmap.width)
+            assertEquals(sizePx, success.bitmap.height)
+
+            val pngBytes = ByteArrayOutputStream().use { out ->
+                assertTrue(success.bitmap.compress(Bitmap.CompressFormat.PNG, 100, out))
+                out.toByteArray()
+            }
+            val reloaded = BitmapFactory.decodeByteArray(pngBytes, 0, pngBytes.size)
+            val decoded = runCatching { decodeQrBitmap(reloaded) }.getOrElse { error ->
+                throw AssertionError("Failed to decode dense QR for size=$sizePx style=$style", error)
+            }
+            assertEquals("Dense QR payload mismatch for size=$sizePx style=$style", denseUrl, decoded)
+        }
+    }
+
+    @Test
+    fun shouldEnforceContrastRuleAndDecodePassingColorPair() {
+        assertFalse(QrStyleContrast.hasSufficientContrast(qrColor = 0xFFFFEB3B, backgroundColor = 0xFFFFFDE7))
+        assertTrue(QrStyleContrast.hasSufficientContrast(qrColor = 0xFF1A237E, backgroundColor = 0xFFFFF8E1))
+
+        val payload = "https://qrezzy.app"
+        val passingStyle = QrStyle(qrColor = 0xFF1A237E, backgroundColor = 0xFFFFF8E1)
+        val result = generator.generate(content = payload, size = 512, style = passingStyle)
+        assertTrue(result is QrGenerationResult.Success)
+        val decoded = decodeQrBitmap((result as QrGenerationResult.Success).bitmap)
+        assertEquals(payload, decoded)
     }
 
     @Test

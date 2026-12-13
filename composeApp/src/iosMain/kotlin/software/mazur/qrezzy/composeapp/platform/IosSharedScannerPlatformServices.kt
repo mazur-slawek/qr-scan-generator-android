@@ -19,8 +19,10 @@ import kotlinx.cinterop.alloc
 import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.ptr
 import kotlinx.cinterop.readValue
+import kotlinx.cinterop.reinterpret
 import kotlinx.cinterop.value
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import platform.AVFoundation.AVAuthorizationStatusAuthorized
@@ -48,21 +50,38 @@ import platform.AVFoundation.isTorchAvailable
 import platform.AVFoundation.isTorchModeSupported
 import platform.AVFoundation.requestAccessForMediaType
 import platform.AVFoundation.torchMode
+import platform.CoreFoundation.CFDictionaryCreateMutable
+import platform.CoreFoundation.CFDictionaryRef
+import platform.CoreFoundation.CFDictionarySetValue
+import platform.CoreFoundation.CFRelease
+import platform.CoreFoundation.kCFBooleanFalse
+import platform.CoreFoundation.kCFBooleanTrue
+import platform.CoreFoundation.kCFTypeDictionaryKeyCallBacks
+import platform.CoreFoundation.kCFTypeDictionaryValueCallBacks
 import platform.CoreGraphics.CGImageRef
+import platform.CoreGraphics.CGImageRelease
 import platform.CoreGraphics.CGRectZero
+import platform.Foundation.CFBridgingRetain
 import platform.Foundation.NSData
 import platform.Foundation.NSError
+import platform.Foundation.NSFileManager
 import platform.Foundation.NSNotificationCenter
+import platform.Foundation.NSNumber
+import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSURL
+import platform.Foundation.NSUUID
+import platform.Foundation.numberWithInt
 import platform.ImageIO.CGImagePropertyOrientation
-import platform.ImageIO.kCGImagePropertyOrientationDown
-import platform.ImageIO.kCGImagePropertyOrientationDownMirrored
-import platform.ImageIO.kCGImagePropertyOrientationLeft
-import platform.ImageIO.kCGImagePropertyOrientationLeftMirrored
-import platform.ImageIO.kCGImagePropertyOrientationRight
-import platform.ImageIO.kCGImagePropertyOrientationRightMirrored
+import platform.ImageIO.CGImageSourceCreateThumbnailAtIndex
+import platform.ImageIO.CGImageSourceCreateWithData
+import platform.ImageIO.CGImageSourceCreateWithURL
+import platform.ImageIO.CGImageSourceRef
 import platform.ImageIO.kCGImagePropertyOrientationUp
-import platform.ImageIO.kCGImagePropertyOrientationUpMirrored
+import platform.ImageIO.kCGImageSourceCreateThumbnailFromImageAlways
+import platform.ImageIO.kCGImageSourceCreateThumbnailWithTransform
+import platform.ImageIO.kCGImageSourceShouldCache
+import platform.ImageIO.kCGImageSourceShouldCacheImmediately
+import platform.ImageIO.kCGImageSourceThumbnailMaxPixelSize
 import platform.PhotosUI.PHPickerConfiguration
 import platform.PhotosUI.PHPickerFilter
 import platform.PhotosUI.PHPickerResult
@@ -73,8 +92,6 @@ import platform.UIKit.UIApplicationDidBecomeActiveNotification
 import platform.UIKit.UIApplicationDidEnterBackgroundNotification
 import platform.UIKit.UIApplicationOpenSettingsURLString
 import platform.UIKit.UIApplicationWillResignActiveNotification
-import platform.UIKit.UIImage
-import platform.UIKit.UIImageOrientation
 import platform.UIKit.UIView
 import platform.Vision.VNBarcodeObservation
 import platform.Vision.VNBarcodeSymbologyQR
@@ -201,12 +218,20 @@ class IosSharedScannerHostBindings(private val errorReporter: SharedErrorReporte
                             when (pickResult) {
                                 IosImagePickResult.Cancelled -> currentOnResult(SharedImageScanResult.Cancelled)
                                 is IosImagePickResult.Failed -> currentOnResult(SharedImageScanResult.Failed(pickResult.throwable))
-                                is IosImagePickResult.Loaded -> {
-                                    decodeScope.launch {
-                                        val scanResult = withContext(Dispatchers.Default) {
-                                            IosQrVisionDecoder.decodeFromImageData(pickResult.data)
+                                is IosImagePickResult.LoadedFile -> {
+                                    if (!decodeScope.isActive) {
+                                        deleteTemporaryImportFile(pickResult.fileUrl)
+                                    } else {
+                                        decodeScope.launch {
+                                            val scanResult = try {
+                                                withContext(Dispatchers.Default) {
+                                                    IosQrVisionDecoder.decodeFromFileUrl(pickResult.fileUrl)
+                                                }
+                                            } finally {
+                                                deleteTemporaryImportFile(pickResult.fileUrl)
+                                            }
+                                            currentOnResult(scanResult)
                                         }
-                                        currentOnResult(scanResult)
                                     }
                                 }
                             }
@@ -269,18 +294,121 @@ class IosSharedScannerHostBindings(private val errorReporter: SharedErrorReporte
 
 @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
 internal object IosQrVisionDecoder {
-    fun decodeFromImageData(data: NSData): SharedImageScanResult {
+    const val MAX_IMPORT_IMAGE_PIXEL_SIZE = 2048
+
+    fun decodeFromFileUrl(url: NSURL, maxPixelSize: Int = MAX_IMPORT_IMAGE_PIXEL_SIZE): SharedImageScanResult {
+        val cfUrl = CFBridgingRetain(url)
+            ?: return SharedImageScanResult.Failed(IllegalStateException("Failed to bridge selected image URL"))
+        val sourceOptions = createImageSourceOptions()
+        return try {
+            val source = CGImageSourceCreateWithURL(cfUrl.reinterpret(), sourceOptions)
+                ?: return SharedImageScanResult.Failed(IllegalStateException("Failed to open selected image file"))
+            try {
+                decodeFromImageSource(source = source, maxPixelSize = maxPixelSize)
+            } finally {
+                CFRelease(source)
+            }
+        } finally {
+            if (sourceOptions != null) {
+                CFRelease(sourceOptions)
+            }
+            CFRelease(cfUrl)
+        }
+    }
+
+    fun decodeFromImageData(data: NSData, maxPixelSize: Int = MAX_IMPORT_IMAGE_PIXEL_SIZE): SharedImageScanResult {
         if (data.length.toInt() <= 0) {
             return SharedImageScanResult.Failed(IllegalStateException("Selected image data is empty"))
         }
-        val image = UIImage.imageWithData(data)
-            ?: return SharedImageScanResult.Failed(IllegalStateException("Failed to decode selected image into UIImage"))
-        val cgImage = image.CGImage
-            ?: return SharedImageScanResult.Failed(IllegalStateException("Selected UIImage does not contain a CGImage"))
-        return decodeFromCgImage(
-            cgImage = cgImage,
-            orientation = image.imageOrientation.toCgImagePropertyOrientation()
-        )
+        val cfData = CFBridgingRetain(data)
+            ?: return SharedImageScanResult.Failed(IllegalStateException("Failed to bridge selected image data"))
+        val sourceOptions = createImageSourceOptions()
+        return try {
+            val source = CGImageSourceCreateWithData(cfData.reinterpret(), sourceOptions)
+                ?: return SharedImageScanResult.Failed(IllegalStateException("Failed to read selected image data"))
+            try {
+                decodeFromImageSource(source = source, maxPixelSize = maxPixelSize)
+            } finally {
+                CFRelease(source)
+            }
+        } finally {
+            if (sourceOptions != null) {
+                CFRelease(sourceOptions)
+            }
+            CFRelease(cfData)
+        }
+    }
+
+    internal fun createDownsampledCgImageFromFileUrl(url: NSURL, maxPixelSize: Int = MAX_IMPORT_IMAGE_PIXEL_SIZE): CGImageRef? {
+        val cfUrl = CFBridgingRetain(url) ?: return null
+        val sourceOptions = createImageSourceOptions()
+        return try {
+            val source = CGImageSourceCreateWithURL(cfUrl.reinterpret(), sourceOptions) ?: return null
+            try {
+                createDownsampledCgImage(source = source, maxPixelSize = maxPixelSize)
+            } finally {
+                CFRelease(source)
+            }
+        } finally {
+            if (sourceOptions != null) {
+                CFRelease(sourceOptions)
+            }
+            CFRelease(cfUrl)
+        }
+    }
+
+    private fun decodeFromImageSource(source: CGImageSourceRef, maxPixelSize: Int): SharedImageScanResult {
+        val cgImage = createDownsampledCgImage(source = source, maxPixelSize = maxPixelSize)
+            ?: return SharedImageScanResult.Failed(IllegalStateException("Failed to downsample selected image with ImageIO"))
+        return try {
+            // kCGImageSourceCreateThumbnailWithTransform already applies EXIF orientation to the thumbnail pixels.
+            decodeFromCgImage(cgImage = cgImage, orientation = kCGImagePropertyOrientationUp)
+        } finally {
+            CGImageRelease(cgImage)
+        }
+    }
+
+    private fun createDownsampledCgImage(source: CGImageSourceRef, maxPixelSize: Int): CGImageRef? {
+        val options = createThumbnailOptions(maxPixelSize = maxPixelSize) ?: return null
+        return try {
+            CGImageSourceCreateThumbnailAtIndex(source, 0u, options)
+        } finally {
+            CFRelease(options)
+        }
+    }
+
+    private fun createImageSourceOptions(): CFDictionaryRef? {
+        val dict = CFDictionaryCreateMutable(
+            allocator = null,
+            capacity = 1,
+            keyCallBacks = kCFTypeDictionaryKeyCallBacks.ptr,
+            valueCallBacks = kCFTypeDictionaryValueCallBacks.ptr
+        ) ?: return null
+        CFDictionarySetValue(dict, kCGImageSourceShouldCache, kCFBooleanFalse)
+        return dict
+    }
+
+    private fun createThumbnailOptions(maxPixelSize: Int): CFDictionaryRef? {
+        val dict = CFDictionaryCreateMutable(
+            allocator = null,
+            capacity = 4,
+            keyCallBacks = kCFTypeDictionaryKeyCallBacks.ptr,
+            valueCallBacks = kCFTypeDictionaryValueCallBacks.ptr
+        ) ?: return null
+        val maxSizeNumber = CFBridgingRetain(NSNumber.numberWithInt(maxPixelSize))
+        try {
+            CFDictionarySetValue(dict, kCGImageSourceCreateThumbnailFromImageAlways, kCFBooleanTrue)
+            CFDictionarySetValue(dict, kCGImageSourceCreateThumbnailWithTransform, kCFBooleanTrue)
+            CFDictionarySetValue(dict, kCGImageSourceShouldCacheImmediately, kCFBooleanTrue)
+            if (maxSizeNumber != null) {
+                CFDictionarySetValue(dict, kCGImageSourceThumbnailMaxPixelSize, maxSizeNumber)
+            }
+            return dict
+        } finally {
+            if (maxSizeNumber != null) {
+                CFRelease(maxSizeNumber)
+            }
+        }
     }
 
     fun decodeFromCgImage(
@@ -354,23 +482,43 @@ internal object IosQrVisionDecoder {
     }
 }
 
-private fun UIImageOrientation.toCgImagePropertyOrientation(): CGImagePropertyOrientation = when (this) {
-    UIImageOrientation.UIImageOrientationUp -> kCGImagePropertyOrientationUp
-    UIImageOrientation.UIImageOrientationDown -> kCGImagePropertyOrientationDown
-    UIImageOrientation.UIImageOrientationLeft -> kCGImagePropertyOrientationLeft
-    UIImageOrientation.UIImageOrientationRight -> kCGImagePropertyOrientationRight
-    UIImageOrientation.UIImageOrientationUpMirrored -> kCGImagePropertyOrientationUpMirrored
-    UIImageOrientation.UIImageOrientationDownMirrored -> kCGImagePropertyOrientationDownMirrored
-    UIImageOrientation.UIImageOrientationLeftMirrored -> kCGImagePropertyOrientationLeftMirrored
-    UIImageOrientation.UIImageOrientationRightMirrored -> kCGImagePropertyOrientationRightMirrored
-}
-
-private sealed interface IosImagePickResult {
+internal sealed interface IosImagePickResult {
     data object Cancelled : IosImagePickResult
 
-    data class Loaded(val data: NSData) : IosImagePickResult
+    data class LoadedFile(val fileUrl: NSURL) : IosImagePickResult
 
     data class Failed(val throwable: Throwable) : IosImagePickResult
+}
+
+@OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
+internal fun copyPickerFileToTemporaryImport(sourceUrl: NSURL): IosImagePickResult {
+    val fileManager = NSFileManager.defaultManager
+    val extension = sourceUrl.pathExtension?.takeIf { it.isNotBlank() } ?: "img"
+    val tempDirectory = NSURL.fileURLWithPath(NSTemporaryDirectory(), isDirectory = true)
+    val destinationUrl = tempDirectory.URLByAppendingPathComponent("qrezzy-import-${NSUUID().UUIDString}.$extension")
+        ?: return IosImagePickResult.Failed(IllegalStateException("Failed to create temporary import file URL"))
+
+    return memScoped {
+        val errorPtr = alloc<ObjCObjectVar<NSError?>>()
+        val copied = fileManager.copyItemAtURL(srcURL = sourceUrl, toURL = destinationUrl, error = errorPtr.ptr)
+        val nsError = errorPtr.value
+        if (!copied || nsError != null) {
+            deleteTemporaryImportFile(destinationUrl)
+            IosImagePickResult.Failed(
+                IllegalStateException(
+                    "Failed to copy selected photo file: ${nsError?.localizedDescription ?: "unknown error"} " +
+                        "(domain=${nsError?.domain}, code=${nsError?.code})"
+                )
+            )
+        } else {
+            IosImagePickResult.LoadedFile(destinationUrl)
+        }
+    }
+}
+
+@OptIn(ExperimentalForeignApi::class)
+internal fun deleteTemporaryImportFile(fileUrl: NSURL) {
+    NSFileManager.defaultManager.removeItemAtURL(fileUrl, error = null)
 }
 
 @OptIn(ExperimentalForeignApi::class)
@@ -393,7 +541,8 @@ private class IosQrImagePickerDelegate(private val onFinished: (IosImagePickResu
             )
             return
         }
-        provider.loadDataRepresentationForTypeIdentifier(IOS_IMAGE_TYPE_IDENTIFIER) { data, error ->
+        provider.loadFileRepresentationForTypeIdentifier(IOS_IMAGE_TYPE_IDENTIFIER) { fileUrl, error ->
+            // Copy synchronously before this callback returns because iOS deletes fileUrl upon return.
             val outcome = when {
                 error != null -> IosImagePickResult.Failed(
                     IllegalStateException(
@@ -402,11 +551,11 @@ private class IosQrImagePickerDelegate(private val onFinished: (IosImagePickResu
                     )
                 )
 
-                data == null || data.length.toInt() <= 0 -> IosImagePickResult.Failed(
-                    IllegalStateException("Selected photo returned empty image data")
+                fileUrl == null -> IosImagePickResult.Failed(
+                    IllegalStateException("Selected photo returned no image file URL")
                 )
 
-                else -> IosImagePickResult.Loaded(data)
+                else -> copyPickerFileToTemporaryImport(fileUrl)
             }
             dispatch_async(dispatch_get_main_queue()) {
                 onFinished(outcome)

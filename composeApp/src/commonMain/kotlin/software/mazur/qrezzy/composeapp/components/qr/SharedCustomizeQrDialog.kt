@@ -48,11 +48,13 @@ import software.mazur.qrezzy.composeapp.resources.QrezzyRes
 import software.mazur.qrezzy.composeapp.resources.common_close
 import software.mazur.qrezzy.composeapp.resources.customize_qr_apply
 import software.mazur.qrezzy.composeapp.resources.customize_qr_background_color
+import software.mazur.qrezzy.composeapp.resources.customize_qr_dense_pattern_fallback_notice
 import software.mazur.qrezzy.composeapp.resources.customize_qr_error_correction
 import software.mazur.qrezzy.composeapp.resources.customize_qr_error_high
 import software.mazur.qrezzy.composeapp.resources.customize_qr_error_low
 import software.mazur.qrezzy.composeapp.resources.customize_qr_error_medium
 import software.mazur.qrezzy.composeapp.resources.customize_qr_error_quartile
+import software.mazur.qrezzy.composeapp.resources.customize_qr_low_contrast_error
 import software.mazur.qrezzy.composeapp.resources.customize_qr_pattern_dots
 import software.mazur.qrezzy.composeapp.resources.customize_qr_pattern_rounded
 import software.mazur.qrezzy.composeapp.resources.customize_qr_pattern_square
@@ -84,8 +86,11 @@ fun SharedCustomizeQrDialog(
     onErrorCorrectionSelected: (QrErrorCorrection) -> Unit,
     onCancelClick: () -> Unit,
     onResetClick: () -> Unit,
-    onApplyClick: () -> Unit
+    onApplyClick: () -> Unit,
+    isApplyEnabled: Boolean = style.hasSufficientContrast(),
+    showDensePatternFallbackNotice: Boolean = false
 ) {
+    val hasLowContrast = !style.hasSufficientContrast()
     BasicAlertDialog(
         onDismissRequest = onCancelClick,
         properties = DialogProperties(usePlatformDefaultWidth = false)
@@ -157,8 +162,24 @@ fun SharedCustomizeQrDialog(
                 }
                 item { Spacer(modifier = Modifier.height(SharedCustomizeQrDialogDefaults.Section.bottomSpacing)) }
             }
+            if (hasLowContrast) {
+                Text(
+                    text = stringResource(QrezzyRes.string.customize_qr_low_contrast_error),
+                    color = BrutalTheme.accents.pinkDark,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(bottom = SharedCustomizeQrDialogDefaults.Actions.feedbackBottomPadding)
+                )
+            } else if (showDensePatternFallbackNotice) {
+                Text(
+                    text = stringResource(QrezzyRes.string.customize_qr_dense_pattern_fallback_notice),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(bottom = SharedCustomizeQrDialogDefaults.Actions.feedbackBottomPadding)
+                )
+            }
             CustomizeQrActions(
                 isEditMode = isEditMode,
+                isApplyEnabled = isApplyEnabled && !hasLowContrast,
                 onResetClick = onResetClick,
                 onApplyClick = onApplyClick
             )
@@ -348,10 +369,11 @@ private fun CustomizeQrOption(iconRes: DrawableResource, titleRes: StringResourc
 }
 
 @Composable
-private fun CustomizeQrActions(isEditMode: Boolean, onResetClick: () -> Unit, onApplyClick: () -> Unit) {
+private fun CustomizeQrActions(isEditMode: Boolean, isApplyEnabled: Boolean, onResetClick: () -> Unit, onApplyClick: () -> Unit) {
     BrutalButton(
         text = stringResource(if (isEditMode) QrezzyRes.string.customize_qr_save else QrezzyRes.string.customize_qr_apply),
         elevation = SharedCustomizeQrDialogDefaults.Actions.buttonElevation,
+        enabled = isApplyEnabled,
         onClick = onApplyClick
     )
     Spacer(modifier = Modifier.height(SharedCustomizeQrDialogDefaults.Actions.buttonSpacing))
@@ -412,6 +434,7 @@ private object SharedCustomizeQrDialogDefaults {
     object Actions {
         val buttonSpacing = BrutalSpacing.Space8
         val buttonElevation = 0.dp
+        val feedbackBottomPadding = BrutalSpacing.Space8
     }
 
     object Colors {

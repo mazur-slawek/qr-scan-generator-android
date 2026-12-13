@@ -2,21 +2,178 @@ package software.mazur.qrezzy.composeapp.platform
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.toKString
 import kotlinx.cinterop.usePinned
 import kotlinx.coroutines.test.runTest
+import platform.CoreGraphics.CGBitmapContextCreate
+import platform.CoreGraphics.CGBitmapContextCreateImage
+import platform.CoreGraphics.CGColorSpaceCreateDeviceRGB
+import platform.CoreGraphics.CGColorSpaceRelease
+import platform.CoreGraphics.CGContextFillRect
+import platform.CoreGraphics.CGContextRef
+import platform.CoreGraphics.CGContextRelease
+import platform.CoreGraphics.CGContextSetRGBFillColor
+import platform.CoreGraphics.CGContextSetShouldAntialias
+import platform.CoreGraphics.CGImageAlphaInfo
+import platform.CoreGraphics.CGImageRelease
+import platform.CoreGraphics.CGRectMake
 import platform.Foundation.NSData
+import platform.UIKit.UIImage
+import platform.UIKit.UIImagePNGRepresentation
+import platform.posix.getenv
 import platform.posix.memcpy
+import software.mazur.qrezzy.composeapp.components.qr.QrStyleContrast
 import software.mazur.qrezzy.composeapp.feature.generator.mapper.toQrContent
 import software.mazur.qrezzy.composeapp.feature.generator.model.SharedQrInput
 import software.mazur.qrezzy.domain.qr.model.style.QrErrorCorrection
 import software.mazur.qrezzy.domain.qr.model.style.QrPatternStyle
 import software.mazur.qrezzy.domain.qr.model.style.QrStyle
+
+@OptIn(ExperimentalForeignApi::class)
+internal object IosQrRoundTripVerifier {
+    const val CONTROL_PAYLOAD = "QREZZY-CTRL"
+
+    // Pre-generated independently by Apple CoreImage CIQRCodeGenerator (Version 1-L) for CONTROL_PAYLOAD.
+    private val CONTROL_QR_ROWS = listOf(
+        ".......................",
+        ".#######.##..#.#######.",
+        ".#.....#..#..#.#.....#.",
+        ".#.###.#.#.#.#.#.###.#.",
+        ".#.###.#.#..#..#.###.#.",
+        ".#.###.#.###...#.###.#.",
+        ".#.....#.......#.....#.",
+        ".#######.#.#.#.#######.",
+        "..........##...........",
+        ".####..#.#.#..#..###.#.",
+        "..###.#.##...##...###..",
+        ".....###.###.#.##...#..",
+        ".#####....#..##..#..##.",
+        ".###..##.#..#.....#..#.",
+        ".........##...#.###..#.",
+        ".#######...#..##.###.#.",
+        ".#.....#..######....#..",
+        ".#.###.#..###..###..##.",
+        ".#.###.#.#.#..#..#..#..",
+        ".#.###.#.##.#.#.#......",
+        ".#.....#.#..##.#.#.....",
+        ".#######.#..##....###..",
+        "......................."
+    )
+
+    fun createIndependentReferenceQrPng(): NSData {
+        val gridSize = CONTROL_QR_ROWS.size
+        val modulePx = 10
+        val paddingPx = 40
+        val canvasSize = gridSize * modulePx + paddingPx * 2
+        val colorSpace = CGColorSpaceCreateDeviceRGB() ?: error("Failed to create RGB color space")
+        val bitmapContext = CGBitmapContextCreate(
+            data = null,
+            width = canvasSize.toULong(),
+            height = canvasSize.toULong(),
+            bitsPerComponent = 8u,
+            bytesPerRow = (canvasSize * 4).toULong(),
+            space = colorSpace,
+            bitmapInfo = CGImageAlphaInfo.kCGImageAlphaPremultipliedLast.value
+        )
+        CGColorSpaceRelease(colorSpace)
+        bitmapContext ?: error("Failed to create control bitmap context")
+
+        return try {
+            drawControlModules(
+                bitmapContext = bitmapContext,
+                canvasSize = canvasSize,
+                modulePx = modulePx,
+                paddingPx = paddingPx
+            )
+            val composedCg = CGBitmapContextCreateImage(bitmapContext)
+                ?: error("Failed to compose control QR image")
+            try {
+                UIImagePNGRepresentation(UIImage.imageWithCGImage(composedCg))
+                    ?: error("Failed to encode control QR PNG")
+            } finally {
+                CGImageRelease(composedCg)
+            }
+        } finally {
+            CGContextRelease(bitmapContext)
+        }
+    }
+
+    private fun drawControlModules(bitmapContext: CGContextRef, canvasSize: Int, modulePx: Int, paddingPx: Int) {
+        CGContextSetShouldAntialias(bitmapContext, false)
+        CGContextSetRGBFillColor(bitmapContext, 1.0, 1.0, 1.0, 1.0)
+        CGContextFillRect(bitmapContext, CGRectMake(0.0, 0.0, canvasSize.toDouble(), canvasSize.toDouble()))
+        CGContextSetRGBFillColor(bitmapContext, 0.0, 0.0, 0.0, 1.0)
+        CONTROL_QR_ROWS.forEachIndexed { y, row ->
+            val bottom = (canvasSize - paddingPx - (y + 1) * modulePx).toDouble()
+            row.forEachIndexed { x, cell ->
+                if (cell == '#') {
+                    val left = (paddingPx + x * modulePx).toDouble()
+                    CGContextFillRect(bitmapContext, CGRectMake(left, bottom, modulePx.toDouble(), modulePx.toDouble()))
+                }
+            }
+        }
+    }
+
+    fun probeDecoderBackend(decode: (NSData) -> SharedImageScanResult = IosQrVisionDecoder::decodeFromImageData): Boolean {
+        val controlPng = createIndependentReferenceQrPng()
+        val requireBackend = getenv(REQUIRE_VISION_ENV_VAR)?.toKString() == "1"
+        return when (val controlResult = decode(controlPng)) {
+            is SharedImageScanResult.Decoded -> {
+                if (controlResult.content == CONTROL_PAYLOAD) {
+                    println("INFO: iOS Vision QR decoder backend verified active via independent control image")
+                    true
+                } else {
+                    val message = "iOS Vision decoder control mismatch: expected '$CONTROL_PAYLOAD', got '${controlResult.content}'"
+                    if (requireBackend) throw AssertionError(message)
+                    println("WARNING: $message")
+                    false
+                }
+            }
+
+            else -> {
+                val message = "iOS Vision QR decoder backend unavailable in this test environment " +
+                    "(independent CoreImage control image returned: $controlResult)"
+                if (requireBackend) throw AssertionError(message)
+                println("WARNING: $message")
+                false
+            }
+        }
+    }
+
+    private const val REQUIRE_VISION_ENV_VAR = "QREZZY_REQUIRE_IOS_VISION_DECODE"
+
+    fun assertRoundTripDecoded(
+        expectedPayload: String,
+        pngData: NSData,
+        contextLabel: String,
+        decode: (NSData) -> SharedImageScanResult = IosQrVisionDecoder::decodeFromImageData
+    ) {
+        val expected = expectedPayload.trim()
+        when (val result = decode(pngData)) {
+            is SharedImageScanResult.Decoded -> assertEquals(
+                expected,
+                result.content,
+                "Round-trip decoded payload mismatch ($contextLabel)"
+            )
+
+            is SharedImageScanResult.Failed -> throw AssertionError(
+                "Round-trip decode returned Failed: ${result.throwable.message} ($contextLabel)",
+                result.throwable
+            )
+
+            SharedImageScanResult.NoQrFound, SharedImageScanResult.Cancelled -> throw AssertionError(
+                "Round-trip decode returned $result ($contextLabel)"
+            )
+        }
+    }
+}
 
 @OptIn(ExperimentalForeignApi::class)
 class IosSharedQrRendererTest {
@@ -40,7 +197,6 @@ class IosSharedQrRendererTest {
                 assertEquals(matrix.width, matrix.height)
                 assertTrue(matrix.width >= 21 && (matrix.width - 17) % 4 == 0)
 
-                // Verify top-left, top-right, and bottom-left 7x7 finder corners and dark module.
                 assertTrue(matrix.isDark(0, 0))
                 assertTrue(matrix.isDark(3, 3))
                 assertFalse(matrix.isDark(1, 1))
@@ -66,95 +222,162 @@ class IosSharedQrRendererTest {
     }
 
     @Test
-    fun `should render styled png bitmaps across all qr formats and decode when Vision backend is active`() = runTest {
-        val renderer = IosSharedQrRenderer()
+    fun `should fail round-trip verification when functioning backend returns NoQrFound or Failed or wrong content`() {
+        val samplePng = IosQrRoundTripVerifier.createIndependentReferenceQrPng()
 
+        assertTrue(
+            IosQrRoundTripVerifier.probeDecoderBackend { _ ->
+                SharedImageScanResult.Decoded(IosQrRoundTripVerifier.CONTROL_PAYLOAD)
+            }
+        )
+
+        assertFailsWith<AssertionError> {
+            IosQrRoundTripVerifier.assertRoundTripDecoded(
+                expectedPayload = "https://qrezzy.app",
+                pngData = samplePng,
+                contextLabel = "NoQrFound check",
+                decode = { SharedImageScanResult.NoQrFound }
+            )
+        }
+        assertFailsWith<AssertionError> {
+            IosQrRoundTripVerifier.assertRoundTripDecoded(
+                expectedPayload = "https://qrezzy.app",
+                pngData = samplePng,
+                contextLabel = "Failed check",
+                decode = { SharedImageScanResult.Failed(IllegalStateException("decode failed")) }
+            )
+        }
+        assertFailsWith<AssertionError> {
+            IosQrRoundTripVerifier.assertRoundTripDecoded(
+                expectedPayload = "https://qrezzy.app",
+                pngData = samplePng,
+                contextLabel = "wrong content check",
+                decode = { SharedImageScanResult.Decoded("https://wrong.example") }
+            )
+        }
+    }
+
+    @Test
+    fun `should round-trip decode short default QR and Unicode and dense URL and stylized rules and contrast rule`() = runTest {
+        val renderer = IosSharedQrRenderer()
+        val backendAvailable = IosQrRoundTripVerifier.probeDecoderBackend()
+
+        // Contrast rule: failing low-contrast pair is rejected; passing pair is accepted.
+        assertFalse(QrStyleContrast.hasSufficientContrast(qrColor = 0xFFFFEB3B, backgroundColor = 0xFFFFFDE7))
+        assertTrue(QrStyleContrast.hasSufficientContrast(qrColor = 0xFF1A237E, backgroundColor = 0xFFFFF8E1))
+
+        val denseUrl = "https://example.com/" + "a".repeat(1100)
         val cases = listOf(
-            SharedQrInput.Text(text = "Zażółć gęślą jaźń — Привіт QREZZY").toQrContent() to QrStyle(
-                qrColor = 0xFF512DA8,
-                backgroundColor = 0xFFFFF8E1,
-                patternStyle = QrPatternStyle.ROUNDED,
-                errorCorrection = QrErrorCorrection.HIGH
+            RoundTripCase(
+                label = "short default QR",
+                payload = "https://qrezzy.app",
+                style = QrStyle(),
+                sizePx = 512,
+                expectedFallback = false
             ),
-            SharedQrInput.Url(url = "https://qrezzy.app/ios-history-fixture").toQrContent() to QrStyle(
-                qrColor = 0xFF000000,
-                backgroundColor = 0xFFFFFFFF,
-                patternStyle = QrPatternStyle.SQUARE,
-                errorCorrection = QrErrorCorrection.MEDIUM
+            RoundTripCase(
+                label = "Unicode text rounded",
+                payload = "Zażółć gęślą jaźń — Привіт QREZZY",
+                style = QrStyle(
+                    qrColor = 0xFF512DA8,
+                    backgroundColor = 0xFFFFF8E1,
+                    patternStyle = QrPatternStyle.ROUNDED,
+                    errorCorrection = QrErrorCorrection.HIGH
+                ),
+                sizePx = 512,
+                expectedFallback = false
             ),
-            SharedQrInput.Wifi(ssid = "QrezzyNet", password = "Secret123").toQrContent() to QrStyle(
-                qrColor = 0xFF0D47A1,
-                backgroundColor = 0xFFE3F2FD,
-                patternStyle = QrPatternStyle.DOTS,
-                errorCorrection = QrErrorCorrection.QUARTILE
+            RoundTripCase(
+                label = "passing contrast pair dots",
+                payload = SharedQrInput.Wifi(ssid = "QrezzyNet", password = "Secret123").toQrContent(),
+                style = QrStyle(
+                    qrColor = 0xFF1A237E,
+                    backgroundColor = 0xFFFFF8E1,
+                    patternStyle = QrPatternStyle.DOTS,
+                    errorCorrection = QrErrorCorrection.QUARTILE
+                ),
+                sizePx = 512,
+                expectedFallback = false
             ),
-            SharedQrInput.Contact(
-                firstName = "Sławek",
-                lastName = "Mazur",
-                phone = "+48123456789",
-                email = "slawek@qrezzy.app",
-                company = "QREZZY"
-            ).toQrContent() to QrStyle(
-                qrColor = 0xFF1B5E20,
-                backgroundColor = 0xFFF1F8E9,
-                patternStyle = QrPatternStyle.SQUARE,
-                errorCorrection = QrErrorCorrection.LOW
+            RoundTripCase(
+                label = "dense URL 512px square",
+                payload = denseUrl,
+                style = QrStyle(patternStyle = QrPatternStyle.SQUARE, errorCorrection = QrErrorCorrection.MEDIUM),
+                sizePx = 512,
+                expectedFallback = false
             ),
-            SharedQrInput.Email(email = "contact@qrezzy.app", subject = "Größe", body = "Caffè").toQrContent() to QrStyle(
-                patternStyle = QrPatternStyle.ROUNDED,
-                errorCorrection = QrErrorCorrection.MEDIUM
+            RoundTripCase(
+                label = "dense URL 1024px square",
+                payload = denseUrl,
+                style = QrStyle(patternStyle = QrPatternStyle.SQUARE, errorCorrection = QrErrorCorrection.MEDIUM),
+                sizePx = 1024,
+                expectedFallback = false
             ),
-            SharedQrInput.Phone(phoneNumber = "+48123456789").toQrContent() to QrStyle(
-                patternStyle = QrPatternStyle.DOTS,
-                errorCorrection = QrErrorCorrection.HIGH
+            RoundTripCase(
+                label = "dense URL 1536px square",
+                payload = denseUrl,
+                style = QrStyle(patternStyle = QrPatternStyle.SQUARE, errorCorrection = QrErrorCorrection.MEDIUM),
+                sizePx = 1536,
+                expectedFallback = false
             ),
-            SharedQrInput.Sms(phoneNumber = "+48123456789", message = "QREZZY test? a=1&b=2").toQrContent() to QrStyle(
-                patternStyle = QrPatternStyle.ROUNDED,
-                errorCorrection = QrErrorCorrection.QUARTILE
+            RoundTripCase(
+                label = "dense URL 512px dots fallback",
+                payload = denseUrl,
+                style = QrStyle(patternStyle = QrPatternStyle.DOTS, errorCorrection = QrErrorCorrection.MEDIUM),
+                sizePx = 512,
+                expectedFallback = true
             ),
-            SharedQrInput.GeoLocation(latitude = "52.4064", longitude = "16.9252").toQrContent() to QrStyle(
-                patternStyle = QrPatternStyle.SQUARE,
-                errorCorrection = QrErrorCorrection.LOW
+            RoundTripCase(
+                label = "dense URL 512px rounded fallback",
+                payload = denseUrl,
+                style = QrStyle(patternStyle = QrPatternStyle.ROUNDED, errorCorrection = QrErrorCorrection.MEDIUM),
+                sizePx = 512,
+                expectedFallback = true
+            ),
+            RoundTripCase(
+                label = "dense URL 1024px dots preserved",
+                payload = denseUrl,
+                style = QrStyle(patternStyle = QrPatternStyle.DOTS, errorCorrection = QrErrorCorrection.MEDIUM),
+                sizePx = 1024,
+                expectedFallback = false
+            ),
+            RoundTripCase(
+                label = "dense URL 1024px rounded preserved",
+                payload = denseUrl,
+                style = QrStyle(patternStyle = QrPatternStyle.ROUNDED, errorCorrection = QrErrorCorrection.MEDIUM),
+                sizePx = 1024,
+                expectedFallback = false
             )
         )
 
-        cases.forEach { (payload, style) ->
-            val result = renderer.renderResult(content = payload, style = style, sizePx = 512)
-            assertTrue(result is SharedQrRenderResult.Success, "Expected Success for $payload")
+        cases.forEach { case ->
+            val result = renderer.renderResult(content = case.payload, style = case.style, sizePx = case.sizePx)
+            assertTrue(result is SharedQrRenderResult.Success, "Expected Success for ${case.label}")
             val rendered = result.image
+            assertEquals(case.expectedFallback, rendered.usedSquarePatternFallback, "Fallback mismatch for ${case.label}")
             val bitmap = rendered.imageBitmap
             assertNotNull(bitmap)
-            assertEquals(512, bitmap.width)
-            assertEquals(512, bitmap.height)
+            assertEquals(case.sizePx, bitmap.width)
+            assertEquals(case.sizePx, bitmap.height)
 
             val iosPayload = rendered.platformPayload as? IosQrPayload
-            assertNotNull(iosPayload, "Expected iOS payload for $payload")
+            assertNotNull(iosPayload, "Expected iOS payload for ${case.label}")
             val pngBytes = iosPayload.pngData.toByteArray()
-            assertTrue(pngBytes.size > 100, "Expected non-trivial PNG output")
+            assertTrue(pngBytes.size > 100, "Expected non-trivial PNG output for ${case.label}")
             assertEquals(PNG_MAGIC, pngBytes.take(4))
 
-            // In a booted simulator / device, Vision decodes the exact payload; in standalone headless test processes
-            // without simulator media services, Vision may return NoQrFound or a preserved Vision NSError.
-            val cgImage = iosPayload.uiImage.CGImage
-            assertNotNull(cgImage)
-            when (val decodeResult = IosQrVisionDecoder.decodeFromImageData(iosPayload.pngData)) {
-                is SharedImageScanResult.Decoded -> assertEquals(payload.trim(), decodeResult.content)
-                is SharedImageScanResult.Failed -> {
-                    assertTrue(
-                        decodeResult.throwable.message?.contains("Vision QR decode failed") == true,
-                        "Unexpected decode failure: ${decodeResult.throwable.message}"
-                    )
-                }
-
-                SharedImageScanResult.NoQrFound -> Unit
-                SharedImageScanResult.Cancelled -> error("Unexpected Cancelled outcome for rendered QR '$payload'")
+            if (backendAvailable) {
+                IosQrRoundTripVerifier.assertRoundTripDecoded(
+                    expectedPayload = case.payload,
+                    pngData = iosPayload.pngData,
+                    contextLabel = case.label
+                )
             }
         }
     }
 
     @Test
     fun `should account for UTF-8 ECI header when choosing qr matrix version`() {
-        // Version 1-L has 19 data codewords (152 bits): 12-bit ECI + 4-bit mode + 8-bit length leaves 16 bytes max.
         val fitsVersion1 = IosQrMatrixEncoder.encode("a".repeat(16), QrErrorCorrection.LOW)
         val requiresVersion2 = IosQrMatrixEncoder.encode("a".repeat(17), QrErrorCorrection.LOW)
         assertNotNull(fitsVersion1)
@@ -162,13 +385,11 @@ class IosSharedQrRendererTest {
         assertEquals(21, fitsVersion1.width)
         assertEquals(25, requiresVersion2.width)
 
-        // Polish diacritics ("Zażółć gęślą jaźń" = 26 UTF-8 bytes) require ECI + 26 bytes -> Version 2-L (25x25).
         val polishText = "Zażółć gęślą jaźń"
         val polish = IosQrMatrixEncoder.encode(polishText, QrErrorCorrection.LOW)
         assertNotNull(polish)
         assertEquals(25, polish.width)
 
-        // Verify the bitstream begins with ECI (0111) + UTF-8 assignment 26 (00011010) + Byte mode (0100) + length (26).
         val codewords = IosQrMatrixEncoder.encodeDataCodewords(polishText, QrErrorCorrection.LOW)
         assertNotNull(codewords)
         assertEquals(0x71, codewords[0].toInt() and 0xFF)
@@ -181,6 +402,14 @@ class IosSharedQrRendererTest {
         val result = IosQrVisionDecoder.decodeFromImageData(NSData())
         assertTrue(result is SharedImageScanResult.Failed)
     }
+
+    private data class RoundTripCase(
+        val label: String,
+        val payload: String,
+        val style: QrStyle,
+        val sizePx: Int,
+        val expectedFallback: Boolean
+    )
 
     private fun NSData.toByteArray(): ByteArray {
         val size = length.toInt()

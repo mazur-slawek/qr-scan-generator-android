@@ -2,8 +2,8 @@ package software.mazur.qrezzy.composeapp.feature.generator
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -11,13 +11,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -69,10 +63,19 @@ class SharedGeneratorController(
     private val _events = MutableSharedFlow<SharedGeneratorUiEvent>()
     val events: SharedFlow<SharedGeneratorUiEvent> = _events.asSharedFlow()
 
+    private var qrPreviewJob: Job? = null
+    private var editPreviewJob: Job? = null
+
     init {
         observeHistoryLimit()
-        observeQrPreview()
-        observeEditPreview()
+        val initialState = _uiState.value
+        if (initialState.qrContent.isNotBlank()) {
+            scheduleQrPreview(
+                content = initialState.qrContent,
+                style = initialState.qrStyle,
+                debounce = true
+            )
+        }
     }
 
     private fun observeHistoryLimit() {
@@ -85,30 +88,46 @@ class SharedGeneratorController(
             .launchIn(scope)
     }
 
-    @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
-    private fun observeQrPreview() {
-        val debouncedContent = uiState
-            .map { it.qrContent }
-            .distinctUntilChanged()
-            .debounce(QR_CONTENT_DEBOUNCE_MS)
-        val style = uiState.map { it.qrStyle }.distinctUntilChanged()
-
-        combine(debouncedContent, style) { content, qrStyle -> content to qrStyle }
-            .distinctUntilChanged()
-            .mapLatest { (content, qrStyle) -> renderPreview(content = content, style = qrStyle) }
-            .onEach { preview -> updateUiState { it.copy(qrPreview = preview) } }
-            .launchIn(scope)
+    private fun scheduleQrPreview(content: String, style: QrStyle, debounce: Boolean) {
+        qrPreviewJob?.cancel()
+        if (content.isBlank()) {
+            qrPreviewJob = null
+            return
+        }
+        qrPreviewJob = scope.launch {
+            if (debounce) {
+                delay(QR_CONTENT_DEBOUNCE_MS)
+            }
+            val preview = renderPreview(content = content, style = style)
+            _uiState.update { current ->
+                if (current.qrContent == content && current.qrStyle == style) {
+                    current.copy(qrPreview = preview)
+                } else {
+                    current
+                }
+            }
+        }
     }
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    private fun observeEditPreview() {
-        uiState
-            .filter { it.qrStyleEditor.isDialogVisible }
-            .map { it.qrContent to it.qrStyleEditor.draftStyle }
-            .distinctUntilChanged()
-            .mapLatest { (content, style) -> renderPreview(content = content, style = style) }
-            .onEach { preview -> updateUiState { it.copy(editPreview = preview) } }
-            .launchIn(scope)
+    private fun scheduleEditPreview(content: String, style: QrStyle) {
+        editPreviewJob?.cancel()
+        if (content.isBlank()) {
+            editPreviewJob = null
+            return
+        }
+        editPreviewJob = scope.launch {
+            val preview = renderPreview(content = content, style = style)
+            _uiState.update { current ->
+                if (current.qrStyleEditor.isDialogVisible &&
+                    current.qrContent == content &&
+                    current.qrStyleEditor.draftStyle == style
+                ) {
+                    current.copy(editPreview = preview)
+                } else {
+                    current
+                }
+            }
+        }
     }
 
     private suspend fun renderPreview(content: String, style: QrStyle): SharedQrPreviewState {
@@ -199,6 +218,7 @@ class SharedGeneratorController(
     }
 
     fun onApplyQrStyleClick() {
+        if (!uiState.value.qrStyleEditor.canApply) return
         updateQrStyleEditor { editor -> editor.applyDraft() }
     }
 
@@ -428,25 +448,52 @@ class SharedGeneratorController(
     private fun updateUiState(transform: (SharedGeneratorUiState) -> SharedGeneratorUiState) {
         var previousDraft: SharedGeneratorDraft? = null
         var nextDraft: SharedGeneratorDraft? = null
+        var contentChanged = false
+        var styleChanged = false
+        var shouldRenderEditPreview = false
+        var dialogJustClosed = false
+        var latestState: SharedGeneratorUiState? = null
         _uiState.update { state ->
             previousDraft = state.toDraft()
             val next = transform(state)
-            val qrPreview = if (next.qrContent != state.qrContent || next.qrStyle != state.qrStyle) {
+            contentChanged = next.qrContent != state.qrContent
+            styleChanged = next.qrStyle != state.qrStyle
+            val qrPreview = if (contentChanged || styleChanged) {
                 next.qrPreview.toPendingState(next.qrContent)
             } else {
                 next.qrPreview
             }
 
             val dialogJustOpened = next.qrStyleEditor.isDialogVisible && !state.qrStyleEditor.isDialogVisible
+            dialogJustClosed = !next.qrStyleEditor.isDialogVisible && state.qrStyleEditor.isDialogVisible
             val draftChanged = next.qrContent != state.qrContent || next.qrStyleEditor.draftStyle != state.qrStyleEditor.draftStyle
-            val editPreview = if (next.qrStyleEditor.isDialogVisible && (dialogJustOpened || draftChanged)) {
+            shouldRenderEditPreview = next.qrStyleEditor.isDialogVisible && (dialogJustOpened || draftChanged)
+            val editPreview = if (shouldRenderEditPreview) {
                 next.editPreview.toPendingState(next.qrContent)
             } else {
                 next.editPreview
             }
             val updated = next.copy(qrPreview = qrPreview, editPreview = editPreview)
             nextDraft = updated.toDraft()
+            latestState = updated
             updated
+        }
+        val stateAfterUpdate = latestState ?: return
+        if (contentChanged || styleChanged) {
+            scheduleQrPreview(
+                content = stateAfterUpdate.qrContent,
+                style = stateAfterUpdate.qrStyle,
+                debounce = contentChanged
+            )
+        }
+        if (dialogJustClosed) {
+            editPreviewJob?.cancel()
+            editPreviewJob = null
+        } else if (shouldRenderEditPreview) {
+            scheduleEditPreview(
+                content = stateAfterUpdate.qrContent,
+                style = stateAfterUpdate.qrStyleEditor.draftStyle
+            )
         }
         val latestDraft = nextDraft
         if (latestDraft != null && latestDraft != previousDraft) {

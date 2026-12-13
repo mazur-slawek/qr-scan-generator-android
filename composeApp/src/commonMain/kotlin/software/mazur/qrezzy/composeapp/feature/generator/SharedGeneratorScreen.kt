@@ -65,6 +65,7 @@ import software.mazur.qrezzy.composeapp.platform.SharedFeedbackNotifier
 import software.mazur.qrezzy.composeapp.platform.SharedQrRenderer
 import software.mazur.qrezzy.composeapp.platform.SharedTopBarButton
 import software.mazur.qrezzy.composeapp.resources.QrezzyRes
+import software.mazur.qrezzy.composeapp.resources.customize_qr_dense_pattern_fallback_notice
 import software.mazur.qrezzy.composeapp.resources.customize_qr_title
 import software.mazur.qrezzy.composeapp.resources.generator_qr_cannot_encode
 import software.mazur.qrezzy.composeapp.resources.generator_qr_generation_failed
@@ -183,10 +184,18 @@ fun SharedGeneratorScreen(dependencies: SharedGeneratorDependencies, modifier: M
                 }
                 SharedQrPreview(imageBitmap = uiState.qrPreview.displayImageBitmap())
                 val previewError = (uiState.qrPreview as? SharedQrPreviewState.Error)?.error
+                val usedDenseSquareFallback = (uiState.qrPreview as? SharedQrPreviewState.Ready)?.image?.usedSquarePatternFallback == true
                 if (previewError != null) {
                     Text(
                         text = stringResource(previewError.toMessageRes()),
                         color = BrutalTheme.accents.pinkDark,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(top = SharedGeneratorScreenDefaults.errorTopPadding)
+                    )
+                } else if (usedDenseSquareFallback) {
+                    Text(
+                        text = stringResource(QrezzyRes.string.customize_qr_dense_pattern_fallback_notice),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(top = SharedGeneratorScreenDefaults.errorTopPadding)
                     )
@@ -232,7 +241,9 @@ private fun SharedGeneratorCustomizeQrDialog(uiState: SharedGeneratorUiState, co
         onErrorCorrectionSelected = controller::onErrorCorrectionSelected,
         onCancelClick = controller::onDismissCustomizeQrDialog,
         onResetClick = controller::onResetQrStyleClick,
-        onApplyClick = controller::onApplyQrStyleClick
+        onApplyClick = controller::onApplyQrStyleClick,
+        isApplyEnabled = uiState.qrStyleEditor.canApply,
+        showDensePatternFallbackNotice = (uiState.editPreview as? SharedQrPreviewState.Ready)?.image?.usedSquarePatternFallback == true
     )
 }
 
