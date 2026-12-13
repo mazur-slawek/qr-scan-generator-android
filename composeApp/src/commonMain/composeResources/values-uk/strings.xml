@@ -128,6 +128,8 @@
     <string name="customize_qr_apply">Застосувати</string>
     <string name="customize_qr_save">Зберегти</string>
     <string name="customize_qr_reset">Скинути до стандартного</string>
+    <string name="customize_qr_low_contrast_error">Виберіть темніший колір QR або світліший фон для надійного сканування.</string>
+    <string name="customize_qr_dense_pattern_fallback_notice">Щільні QR-коди використовують квадратні модулі для надійного зчитування сканерами.</string>
     <string name="accessibility_clear_search">Очистити пошук</string>
     <string name="accessibility_qr_preview">Перегляд QR-коду</string>
     <string name="history_details_share_error">Не вдалося поділитися QR-кодом</string>

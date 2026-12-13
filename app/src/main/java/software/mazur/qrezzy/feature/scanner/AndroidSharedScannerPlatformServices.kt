@@ -1,6 +1,7 @@
 package software.mazur.qrezzy.feature.scanner
 
 import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -171,7 +172,12 @@ private class AndroidSharedScannerHostBindings(private val qrImageDecoder: QrIma
             }
         }
         return remember(launcher) {
-            { launcher.launch("image/*") }
+            {
+                launchImagePicker(
+                    launch = { launcher.launch("image/*") },
+                    onFailure = { error -> currentOnResult(SharedImageScanResult.Failed(error)) }
+                )
+            }
         }
     }
 
@@ -290,5 +296,13 @@ private class AndroidSharedScannerHostBindings(private val qrImageDecoder: QrIma
                 qrCodeAnalyzer = null
             }
         }
+    }
+}
+
+internal fun launchImagePicker(launch: () -> Unit, onFailure: (Throwable) -> Unit) {
+    try {
+        launch()
+    } catch (exception: ActivityNotFoundException) {
+        onFailure(exception)
     }
 }

@@ -128,6 +128,8 @@
     <string name="customize_qr_apply">Apply</string>
     <string name="customize_qr_save">Save</string>
     <string name="customize_qr_reset">Reset to default</string>
+    <string name="customize_qr_low_contrast_error">Choose a darker QR color or lighter background for reliable scanning.</string>
+    <string name="customize_qr_dense_pattern_fallback_notice">Dense QR codes use square modules so scanners can read them reliably.</string>
     <string name="accessibility_clear_search">Clear search</string>
     <string name="accessibility_qr_preview">QR Code preview</string>
     <string name="history_details_share_error">Could not share QR code</string>

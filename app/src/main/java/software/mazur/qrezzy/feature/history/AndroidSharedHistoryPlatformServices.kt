@@ -55,7 +55,8 @@ internal class AndroidSharedQrRenderer(private val qrBitmapGenerator: QrBitmapGe
                 is QrGenerationResult.Success -> SharedQrRenderResult.Success(
                     SharedQrRenderedImage(
                         imageBitmap = result.bitmap.asImageBitmap(),
-                        platformPayload = result.bitmap
+                        platformPayload = result.bitmap,
+                        usedSquarePatternFallback = result.usedSquarePatternFallback
                     )
                 )
                 QrGenerationResult.CannotEncode -> SharedQrRenderResult.CannotEncode

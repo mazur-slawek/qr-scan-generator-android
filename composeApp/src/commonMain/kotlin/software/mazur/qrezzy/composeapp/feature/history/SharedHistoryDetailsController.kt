@@ -255,6 +255,7 @@ class SharedHistoryDetailsController(
     fun onSaveQrStyleClick() {
         if (isPersistingStyle) return
         val currentState = _uiState.value
+        if (!currentState.qrStyleEditor.canApply) return
         val currentQr = currentState.qr ?: return
         val saveEditorSessionId = editorSessionId
         val newStyle = currentState.qrStyleEditor.draftStyle

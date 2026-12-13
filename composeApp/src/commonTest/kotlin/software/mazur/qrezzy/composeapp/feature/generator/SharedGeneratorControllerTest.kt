@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -11,6 +12,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import software.mazur.qrezzy.composeapp.components.qr.QrStyleContrast
 import software.mazur.qrezzy.composeapp.feature.generator.mapper.maxLength
 import software.mazur.qrezzy.composeapp.feature.generator.model.SharedGeneratorDraft
 import software.mazur.qrezzy.composeapp.feature.generator.model.SharedGeneratorUiEvent
@@ -348,6 +350,119 @@ class SharedGeneratorControllerTest {
         assertEquals(SharedGeneratorDraft.Empty, persistedDraft)
     }
 
+    @Test
+    fun `should finish preview and re-enable save after quick undo within debounce window`() = runTest {
+        val alphaImage = SharedQrRenderedImage(platformPayload = "Alpha")
+        val renderer = FakeSharedQrRenderer(
+            resultFor = { content, _ ->
+                if (content == "Alpha") {
+                    SharedQrRenderResult.Success(alphaImage)
+                } else {
+                    SharedQrRenderResult.Success(SharedQrRenderedImage(platformPayload = content))
+                }
+            }
+        )
+        val controller = createController(qrRenderer = renderer)
+
+        controller.onFormEvent(SharedQrInputField.Text, "Alpha")
+        advanceTimeBy(DEBOUNCE_SETTLE_MS)
+        runCurrent()
+        assertEquals(SharedQrPreviewState.Ready(alphaImage), controller.uiState.value.qrPreview)
+        assertTrue(controller.uiState.value.canSave)
+
+        // Alpha -> Alphab -> Alpha within the 300 ms debounce window.
+        controller.onFormEvent(SharedQrInputField.Text, "Alphab")
+        advanceTimeBy(100L)
+        assertTrue(controller.uiState.value.qrPreview is SharedQrPreviewState.Generating)
+        assertFalse(controller.uiState.value.canSave)
+
+        controller.onFormEvent(SharedQrInputField.Text, "Alpha")
+        advanceTimeBy(DEBOUNCE_SETTLE_MS)
+        runCurrent()
+
+        assertEquals(SharedQrPreviewState.Ready(alphaImage), controller.uiState.value.qrPreview)
+        assertTrue(controller.uiState.value.canSave)
+    }
+
+    @Test
+    fun `should cancel outdated preview render and publish only for current content and style`() = runTest {
+        val firstRenderStarted = CompletableDeferred<Unit>()
+        val firstRenderGate = CompletableDeferred<Unit>()
+        var firstRenderCancelled = false
+        val betaImage = SharedQrRenderedImage(platformPayload = "Beta")
+        val styledBetaImage = SharedQrRenderedImage(platformPayload = "Beta-HIGH")
+        val renderer = FakeSharedQrRenderer(
+            resultFor = { content, style ->
+                when {
+                    content == "Alpha" -> {
+                        firstRenderStarted.complete(Unit)
+                        try {
+                            firstRenderGate.await()
+                        } finally {
+                            firstRenderCancelled = true
+                        }
+                        SharedQrRenderResult.Success(SharedQrRenderedImage(platformPayload = "Alpha"))
+                    }
+
+                    style.errorCorrection == QrErrorCorrection.HIGH -> SharedQrRenderResult.Success(styledBetaImage)
+                    else -> SharedQrRenderResult.Success(betaImage)
+                }
+            }
+        )
+        val controller = createController(qrRenderer = renderer)
+
+        controller.onFormEvent(SharedQrInputField.Text, "Alpha")
+        advanceTimeBy(DEBOUNCE_SETTLE_MS)
+        runCurrent()
+        assertTrue(firstRenderStarted.isCompleted)
+
+        controller.onFormEvent(SharedQrInputField.Text, "Beta")
+        runCurrent()
+        assertTrue(firstRenderCancelled)
+
+        advanceTimeBy(DEBOUNCE_SETTLE_MS)
+        runCurrent()
+        assertEquals(SharedQrPreviewState.Ready(betaImage), controller.uiState.value.qrPreview)
+
+        controller.onCustomizeQrClick()
+        controller.onErrorCorrectionSelected(QrErrorCorrection.HIGH)
+        controller.onApplyQrStyleClick()
+        runCurrent()
+        assertEquals(SharedQrPreviewState.Ready(styledBetaImage), controller.uiState.value.qrPreview)
+    }
+
+    @Test
+    fun `should reject low-contrast color pair until passing contrast pair is selected`() = runTest {
+        val controller = createController()
+
+        controller.onFormEvent(SharedQrInputField.Text, "Hello QREZZY")
+        advanceTimeBy(DEBOUNCE_SETTLE_MS)
+        runCurrent()
+
+        controller.onCustomizeQrClick()
+        controller.onQrColorSelected(0xFFFFEB3B)
+        controller.onBackgroundColorSelected(0xFFFFFDE7)
+
+        assertFalse(QrStyleContrast.hasSufficientContrast(0xFFFFEB3B, 0xFFFFFDE7))
+        assertTrue(controller.uiState.value.qrStyleEditor.hasLowContrast)
+        assertFalse(controller.uiState.value.qrStyleEditor.canApply)
+
+        controller.onApplyQrStyleClick()
+        assertTrue(controller.uiState.value.qrStyleEditor.isDialogVisible)
+        assertEquals(QrStyle(), controller.uiState.value.qrStyle)
+
+        controller.onQrColorSelected(0xFF1A237E)
+        assertTrue(QrStyleContrast.hasSufficientContrast(0xFF1A237E, 0xFFFFFDE7))
+        assertFalse(controller.uiState.value.qrStyleEditor.hasLowContrast)
+        assertTrue(controller.uiState.value.qrStyleEditor.canApply)
+
+        controller.onApplyQrStyleClick()
+        runCurrent()
+        assertFalse(controller.uiState.value.qrStyleEditor.isDialogVisible)
+        assertEquals(0xFF1A237E, controller.uiState.value.qrStyle.qrColor)
+        assertEquals(0xFFFFFDE7, controller.uiState.value.qrStyle.backgroundColor)
+    }
+
     private fun TestScope.createController(
         qrRepository: QrRepository = FakeQrRepository(),
         settingsRepository: FakeAppSettingsRepository = FakeAppSettingsRepository(),
@@ -376,7 +491,7 @@ class SharedGeneratorControllerTest {
     }
 
     private class FakeSharedQrRenderer(
-        private val resultFor: (String, QrStyle) -> SharedQrRenderResult = { content, _ ->
+        private val resultFor: suspend (String, QrStyle) -> SharedQrRenderResult = { content, _ ->
             if (content.isBlank()) {
                 SharedQrRenderResult.Blank
             } else {

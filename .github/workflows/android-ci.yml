@@ -140,7 +140,7 @@ jobs:
           profile: pixel_6
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           disable-animations: true
-          script: ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=software.mazur.qrezzy.data.database.QrezzyDatabaseAndroidUpgradeTest,software.mazur.qrezzy.di.AndroidAppGraphSmokeTest
+          script: ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=software.mazur.qrezzy.data.database.QrezzyDatabaseAndroidUpgradeTest,software.mazur.qrezzy.di.AndroidAppGraphSmokeTest,software.mazur.qrezzy.core.qr.renderer.QrBitmapGeneratorDecodeTest
 
       - name: Upload instrumentation test reports
         if: always()

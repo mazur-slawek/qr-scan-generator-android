@@ -330,13 +330,16 @@ class SharedScannerControllerTest {
     }
 
     @Test
-    fun `should emit ImageScanFailed and record exception when image decoding fails`() = runTest {
+    fun `should emit ImageScanFailed and keep scanner open and usable when image decoding or picker fails`() = runTest {
         val errorReporter = RecordingErrorReporter()
         val controller = createController(errorReporter = errorReporter)
         val events = mutableListOf<SharedScannerUiEvent>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             controller.events.collect { events += it }
         }
+
+        controller.onStartScanning()
+        assertTrue(controller.uiState.value.isScanning)
 
         val decodeError = IllegalStateException("Vision QR decode failed (code=-1)")
         controller.onImageScanResult(SharedImageScanResult.Failed(decodeError))
@@ -345,6 +348,12 @@ class SharedScannerControllerTest {
         assertEquals(listOf<SharedScannerUiEvent>(SharedScannerUiEvent.ImageScanFailed), events)
         assertEquals(listOf<Throwable>(decodeError), errorReporter.exceptions)
         assertNull(controller.uiState.value.detectedQr)
+        assertTrue(controller.uiState.value.isScanning)
+
+        // Live scanning continues to work after a picker or decode failure.
+        controller.onQrCodeScanned("https://qrezzy.app")
+        runCurrent()
+        assertEquals("https://qrezzy.app", controller.uiState.value.detectedQr?.content)
     }
 
     @Test

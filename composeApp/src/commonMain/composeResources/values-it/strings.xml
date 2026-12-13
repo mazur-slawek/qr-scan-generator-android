@@ -128,6 +128,8 @@
     <string name="customize_qr_apply">Applica</string>
     <string name="customize_qr_save">Salva</string>
     <string name="customize_qr_reset">Ripristina predefinito</string>
+    <string name="customize_qr_low_contrast_error">Scegli un colore QR più scuro o uno sfondo più chiaro per una scansione affidabile.</string>
+    <string name="customize_qr_dense_pattern_fallback_notice">I codici QR densi usano moduli quadrati per garantire una lettura affidabile.</string>
     <string name="accessibility_clear_search">Cancella ricerca</string>
     <string name="accessibility_qr_preview">Anteprima codice QR</string>
     <string name="history_details_share_error">Impossibile condividere il codice QR</string>
