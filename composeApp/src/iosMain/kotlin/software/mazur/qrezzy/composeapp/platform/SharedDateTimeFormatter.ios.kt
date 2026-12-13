@@ -16,6 +16,9 @@ actual fun formatHistoryItemTime(epochMillis: Long): String = formatEpochMillis(
 actual fun formatHistoryDetailsDateTime(epochMillis: Long): String =
     formatEpochMillis(epochMillis = epochMillis, pattern = "dd.MM.yyyy • HH:mm")
 
+actual fun formatHistorySummaryDateTime(epochMillis: Long): String =
+    formatEpochMillis(epochMillis = epochMillis, pattern = "dd.MM.yyyy HH:mm")
+
 private fun formatEpochMillis(epochMillis: Long, pattern: String): String {
     val formatter = NSDateFormatter().apply {
         dateFormat = pattern

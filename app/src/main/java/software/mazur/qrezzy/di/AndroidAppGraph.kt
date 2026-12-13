@@ -9,18 +9,28 @@ import dev.zacsweers.metrox.viewmodel.MetroViewModelFactory
 import dev.zacsweers.metrox.viewmodel.ViewModelGraph
 import software.mazur.qrezzy.core.common.crash.CrashReporter
 import software.mazur.qrezzy.core.common.sharing.QrSharingService
+import software.mazur.qrezzy.core.common.vibration.VibrationService
+import software.mazur.qrezzy.core.localization.QrezzyLocaleManager
 import software.mazur.qrezzy.core.qr.renderer.QrBitmapGenerator
 import software.mazur.qrezzy.data.database.QrezzyDatabase
 import software.mazur.qrezzy.data.database.buildQrezzyDatabase
 import software.mazur.qrezzy.data.database.createQrezzyDatabaseBuilder
+import software.mazur.qrezzy.domain.qr.usecase.ClearHistoryUseCase
 import software.mazur.qrezzy.domain.qr.usecase.DeleteQrItemsUseCase
+import software.mazur.qrezzy.domain.qr.usecase.GetHistorySummaryUseCase
 import software.mazur.qrezzy.domain.qr.usecase.GetQrByIdUseCase
 import software.mazur.qrezzy.domain.qr.usecase.ObserveQrItemsUseCase
 import software.mazur.qrezzy.domain.qr.usecase.ToggleQrFavoriteUseCase
 import software.mazur.qrezzy.domain.qr.usecase.UpdateQrStyleUseCase
+import software.mazur.qrezzy.domain.settings.usecase.GetHistoryLimitStatusUseCase
 import software.mazur.qrezzy.domain.settings.usecase.InitializeAppSettingsUseCase
 import software.mazur.qrezzy.domain.settings.usecase.ObserveAppSettingsUseCase
+import software.mazur.qrezzy.domain.settings.usecase.SetAppLanguageUseCase
+import software.mazur.qrezzy.domain.settings.usecase.SetAppThemeUseCase
+import software.mazur.qrezzy.domain.settings.usecase.SetAutoSaveScansUseCase
+import software.mazur.qrezzy.domain.settings.usecase.SetHistoryLimitUseCase
 import software.mazur.qrezzy.domain.settings.usecase.SetOnboardingCompletedUseCase
+import software.mazur.qrezzy.domain.settings.usecase.SetVibrationEnabledUseCase
 
 @DependencyGraph(AppScope::class)
 interface AndroidAppGraph : ViewModelGraph {
@@ -28,6 +38,14 @@ interface AndroidAppGraph : ViewModelGraph {
     val initializeAppSettingsUseCase: InitializeAppSettingsUseCase
     val observeAppSettingsUseCase: ObserveAppSettingsUseCase
     val setOnboardingCompletedUseCase: SetOnboardingCompletedUseCase
+    val setAppLanguageUseCase: SetAppLanguageUseCase
+    val setAppThemeUseCase: SetAppThemeUseCase
+    val setAutoSaveScansUseCase: SetAutoSaveScansUseCase
+    val setVibrationEnabledUseCase: SetVibrationEnabledUseCase
+    val setHistoryLimitUseCase: SetHistoryLimitUseCase
+    val getHistoryLimitStatusUseCase: GetHistoryLimitStatusUseCase
+    val getHistorySummaryUseCase: GetHistorySummaryUseCase
+    val clearHistoryUseCase: ClearHistoryUseCase
     val observeQrItemsUseCase: ObserveQrItemsUseCase
     val getQrByIdUseCase: GetQrByIdUseCase
     val deleteQrItemsUseCase: DeleteQrItemsUseCase
@@ -35,6 +53,8 @@ interface AndroidAppGraph : ViewModelGraph {
     val updateQrStyleUseCase: UpdateQrStyleUseCase
     val qrBitmapGenerator: QrBitmapGenerator
     val qrSharingService: QrSharingService
+    val localeManager: QrezzyLocaleManager
+    val vibrationService: VibrationService
     override val metroViewModelFactory: MetroViewModelFactory
 
     @Provides

@@ -8,6 +8,7 @@ import software.mazur.qrezzy.composeapp.feature.history.SharedHistoryNavHost
 import software.mazur.qrezzy.composeapp.feature.history.model.SharedHistoryEmptyAction
 import software.mazur.qrezzy.composeapp.feature.home.SharedHomeScreen
 import software.mazur.qrezzy.composeapp.feature.home.SharedHomeTab
+import software.mazur.qrezzy.composeapp.feature.settings.SharedSettingsNavHost
 import software.mazur.qrezzy.composeapp.navigation.SharedRootNavHost
 import software.mazur.qrezzy.domain.settings.usecase.InitializeAppSettingsUseCase
 import software.mazur.qrezzy.domain.settings.usecase.ObserveAppSettingsUseCase
@@ -15,7 +16,7 @@ import software.mazur.qrezzy.domain.settings.usecase.SetOnboardingCompletedUseCa
 import software.mazur.qrezzy.feature.generator.GeneratorScreen
 import software.mazur.qrezzy.feature.history.createAndroidSharedHistoryDependencies
 import software.mazur.qrezzy.feature.scanner.ScannerScreen
-import software.mazur.qrezzy.feature.settings.navigation.SettingsNavHost
+import software.mazur.qrezzy.feature.settings.createAndroidSharedSettingsDependencies
 
 @Composable
 fun QrezzyNavHost(
@@ -40,6 +41,10 @@ private fun AndroidHomeScreen(isDarkTheme: Boolean) {
         val appGraph = (context.applicationContext as QrezzyApplication).appGraph
         createAndroidSharedHistoryDependencies(appGraph = appGraph, context = context)
     }
+    val settingsDependencies = remember(context) {
+        val appGraph = (context.applicationContext as QrezzyApplication).appGraph
+        createAndroidSharedSettingsDependencies(appGraph = appGraph, context = context)
+    }
 
     SharedHomeScreen(
         initialTab = SharedHomeTab.SCAN,
@@ -59,7 +64,13 @@ private fun AndroidHomeScreen(isDarkTheme: Boolean) {
                     }
                 )
             },
-            SharedHomeTab.SETTINGS to { SettingsNavHost(reselectTick = reselectTick) }
+            SharedHomeTab.SETTINGS to {
+                SharedSettingsNavHost(
+                    dependencies = settingsDependencies,
+                    isDarkTheme = isDarkTheme,
+                    reselectTick = reselectTick
+                )
+            }
         )
     )
 }

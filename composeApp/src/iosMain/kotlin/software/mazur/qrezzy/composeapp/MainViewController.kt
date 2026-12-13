@@ -21,9 +21,12 @@ import software.mazur.qrezzy.composeapp.feature.history.SharedHistoryDependencie
 import software.mazur.qrezzy.composeapp.feature.history.SharedHistoryNavHost
 import software.mazur.qrezzy.composeapp.feature.home.SharedHomeScreen
 import software.mazur.qrezzy.composeapp.feature.home.SharedHomeTab
+import software.mazur.qrezzy.composeapp.feature.settings.SharedSettingsDependencies
+import software.mazur.qrezzy.composeapp.feature.settings.SharedSettingsNavHost
 import software.mazur.qrezzy.composeapp.platform.IosSharedErrorReporter
 import software.mazur.qrezzy.composeapp.platform.IosSharedQrActions
 import software.mazur.qrezzy.composeapp.platform.IosSharedQrRenderer
+import software.mazur.qrezzy.composeapp.platform.IosSharedSettingsPlatformServices
 import software.mazur.qrezzy.di.IosAppGraph
 import software.mazur.qrezzy.di.createIosAppGraph
 import software.mazur.qrezzy.domain.settings.model.AppLanguage
@@ -41,6 +44,21 @@ private object IosAppContainer {
             qrRenderer = IosSharedQrRenderer(),
             qrActions = IosSharedQrActions(),
             errorReporter = errorReporter
+        )
+    }
+    val settingsDependencies: SharedSettingsDependencies by lazy {
+        SharedSettingsDependencies(
+            observeAppSettingsUseCase = graph.observeAppSettingsUseCase,
+            setAppLanguageUseCase = graph.setAppLanguageUseCase,
+            setAppThemeUseCase = graph.setAppThemeUseCase,
+            setAutoSaveScansUseCase = graph.setAutoSaveScansUseCase,
+            setVibrationEnabledUseCase = graph.setVibrationEnabledUseCase,
+            setHistoryLimitUseCase = graph.setHistoryLimitUseCase,
+            getHistoryLimitStatusUseCase = graph.getHistoryLimitStatusUseCase,
+            getHistorySummaryUseCase = graph.getHistorySummaryUseCase,
+            clearHistoryUseCase = graph.clearHistoryUseCase,
+            platformServices = IosSharedSettingsPlatformServices(),
+            errorReporter = IosSharedErrorReporter()
         )
     }
 }
@@ -86,6 +104,7 @@ private fun createMainViewController(
 ): UIViewController = ComposeUIViewController {
     val graph = IosAppContainer.graph
     val historyDependencies = IosAppContainer.historyDependencies
+    val settingsDependencies = IosAppContainer.settingsDependencies
 
     if (seedDebugFixture) {
         LaunchedEffect(Unit) {
@@ -97,6 +116,7 @@ private fun createMainViewController(
         }
     }
 
+    val settingsPlatformServices = settingsDependencies.platformServices
     var resolvedDarkTheme by remember { mutableStateOf(false) }
     var resolvedLanguage by remember { mutableStateOf<AppLanguage?>(null) }
 
@@ -118,6 +138,7 @@ private fun createMainViewController(
             tabBarBridge?.updateTheme(theme)
         },
         onLanguageChanged = { language ->
+            settingsPlatformServices.applyLanguage(language)
             resolvedLanguage = language
         },
         homeContent = { isDarkTheme ->
@@ -143,6 +164,14 @@ private fun createMainViewController(
                             isDarkTheme = isDarkTheme,
                             modifier = Modifier.fillMaxSize(),
                             initialDebugHistoryId = initialDebugHistoryId,
+                            reselectTick = reselectTick
+                        )
+                    },
+                    SharedHomeTab.SETTINGS to {
+                        SharedSettingsNavHost(
+                            dependencies = settingsDependencies,
+                            isDarkTheme = isDarkTheme,
+                            modifier = Modifier.fillMaxSize(),
                             reselectTick = reselectTick
                         )
                     }

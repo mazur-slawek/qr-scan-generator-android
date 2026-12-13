@@ -13,16 +13,24 @@ import software.mazur.qrezzy.data.database.createQrezzyDatabaseBuilder
 import software.mazur.qrezzy.data.database.defaultIosDatabaseDirectoryPath
 import software.mazur.qrezzy.domain.common.TimeProvider
 import software.mazur.qrezzy.domain.qr.repository.QrRepository
+import software.mazur.qrezzy.domain.qr.usecase.ClearHistoryUseCase
 import software.mazur.qrezzy.domain.qr.usecase.DeleteQrItemsUseCase
+import software.mazur.qrezzy.domain.qr.usecase.GetHistorySummaryUseCase
 import software.mazur.qrezzy.domain.qr.usecase.GetQrByIdUseCase
 import software.mazur.qrezzy.domain.qr.usecase.ObserveQrItemsUseCase
 import software.mazur.qrezzy.domain.qr.usecase.SaveQrUseCase
 import software.mazur.qrezzy.domain.qr.usecase.ToggleQrFavoriteUseCase
 import software.mazur.qrezzy.domain.qr.usecase.UpdateQrStyleUseCase
 import software.mazur.qrezzy.domain.settings.repository.AppSettingsRepository
+import software.mazur.qrezzy.domain.settings.usecase.GetHistoryLimitStatusUseCase
 import software.mazur.qrezzy.domain.settings.usecase.InitializeAppSettingsUseCase
 import software.mazur.qrezzy.domain.settings.usecase.ObserveAppSettingsUseCase
+import software.mazur.qrezzy.domain.settings.usecase.SetAppLanguageUseCase
+import software.mazur.qrezzy.domain.settings.usecase.SetAppThemeUseCase
+import software.mazur.qrezzy.domain.settings.usecase.SetAutoSaveScansUseCase
+import software.mazur.qrezzy.domain.settings.usecase.SetHistoryLimitUseCase
 import software.mazur.qrezzy.domain.settings.usecase.SetOnboardingCompletedUseCase
+import software.mazur.qrezzy.domain.settings.usecase.SetVibrationEnabledUseCase
 
 @DependencyGraph(AppScope::class)
 interface IosAppGraph {
@@ -35,9 +43,17 @@ interface IosAppGraph {
     val deleteQrItemsUseCase: DeleteQrItemsUseCase
     val toggleQrFavoriteUseCase: ToggleQrFavoriteUseCase
     val updateQrStyleUseCase: UpdateQrStyleUseCase
+    val getHistorySummaryUseCase: GetHistorySummaryUseCase
+    val clearHistoryUseCase: ClearHistoryUseCase
     val initializeAppSettingsUseCase: InitializeAppSettingsUseCase
     val observeAppSettingsUseCase: ObserveAppSettingsUseCase
     val setOnboardingCompletedUseCase: SetOnboardingCompletedUseCase
+    val setAppLanguageUseCase: SetAppLanguageUseCase
+    val setAppThemeUseCase: SetAppThemeUseCase
+    val setAutoSaveScansUseCase: SetAutoSaveScansUseCase
+    val setVibrationEnabledUseCase: SetVibrationEnabledUseCase
+    val setHistoryLimitUseCase: SetHistoryLimitUseCase
+    val getHistoryLimitStatusUseCase: GetHistoryLimitStatusUseCase
 
     @Provides
     @SingleIn(AppScope::class)

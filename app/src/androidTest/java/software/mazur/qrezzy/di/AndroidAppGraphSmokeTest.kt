@@ -9,7 +9,6 @@ import org.junit.runner.RunWith
 import software.mazur.qrezzy.QrezzyApplication
 import software.mazur.qrezzy.feature.generator.GeneratorViewModel
 import software.mazur.qrezzy.feature.scanner.ScannerViewModel
-import software.mazur.qrezzy.feature.settings.SettingsViewModel
 
 @RunWith(AndroidJUnit4::class)
 class AndroidAppGraphSmokeTest {
@@ -23,6 +22,14 @@ class AndroidAppGraphSmokeTest {
         assertNotNull(appGraph.initializeAppSettingsUseCase)
         assertNotNull(appGraph.observeAppSettingsUseCase)
         assertNotNull(appGraph.setOnboardingCompletedUseCase)
+        assertNotNull(appGraph.setAppLanguageUseCase)
+        assertNotNull(appGraph.setAppThemeUseCase)
+        assertNotNull(appGraph.setAutoSaveScansUseCase)
+        assertNotNull(appGraph.setVibrationEnabledUseCase)
+        assertNotNull(appGraph.setHistoryLimitUseCase)
+        assertNotNull(appGraph.getHistoryLimitStatusUseCase)
+        assertNotNull(appGraph.getHistorySummaryUseCase)
+        assertNotNull(appGraph.clearHistoryUseCase)
         assertNotNull(appGraph.observeQrItemsUseCase)
         assertNotNull(appGraph.getQrByIdUseCase)
         assertNotNull(appGraph.deleteQrItemsUseCase)
@@ -30,12 +37,13 @@ class AndroidAppGraphSmokeTest {
         assertNotNull(appGraph.updateQrStyleUseCase)
         assertNotNull(appGraph.qrBitmapGenerator)
         assertNotNull(appGraph.qrSharingService)
+        assertNotNull(appGraph.localeManager)
+        assertNotNull(appGraph.vibrationService)
 
         val factory = appGraph.metroViewModelFactory
         instrumentation.runOnMainSync {
             assertNotNull(factory.create(ScannerViewModel::class, CreationExtras.Empty))
             assertNotNull(factory.create(GeneratorViewModel::class, CreationExtras.Empty))
-            assertNotNull(factory.create(SettingsViewModel::class, CreationExtras.Empty))
         }
     }
 }

@@ -26,7 +26,7 @@ import platform.UIKit.popoverPresentationController
 class IosSharedQrActions : SharedQrActions {
     override suspend fun shareQr(image: SharedQrRenderedImage, fileName: String): Boolean = withContext(Dispatchers.Main) {
         val payload = image.platformPayload as? IosQrPayload ?: return@withContext false
-        val presenter = findTopViewController() ?: return@withContext false
+        val presenter = findTopIosViewController() ?: return@withContext false
         val fileUrl = writeTempPng(payload = payload, fileName = fileName)
         val activityItems: List<Any> = if (fileUrl != null) listOf(fileUrl) else listOf(payload.uiImage)
         val controller = UIActivityViewController(activityItems = activityItems, applicationActivities = null)
@@ -80,24 +80,24 @@ class IosSharedQrActions : SharedQrActions {
         return if (payload.pngData.writeToURL(url, atomically = true)) url else null
     }
 
-    private fun findTopViewController(): UIViewController? {
-        val keyWindow = UIApplication.sharedApplication.connectedScenes
-            .mapNotNull { scene -> scene as? UIWindowScene }
-            .flatMap { scene -> scene.windows.mapNotNull { it as? UIWindow } }
-            .firstOrNull { window -> window.isKeyWindow() }
-            ?: UIApplication.sharedApplication.keyWindow
-
-        var topController = keyWindow?.rootViewController
-        while (topController?.presentedViewController != null) {
-            topController = topController.presentedViewController
-        }
-        return topController
-    }
-
     private companion object {
         const val DEFAULT_FILE_NAME = "qrezzy_qr_code"
         const val MAX_FILE_NAME_LENGTH = 48
     }
+}
+
+internal fun findTopIosViewController(): UIViewController? {
+    val keyWindow = UIApplication.sharedApplication.connectedScenes
+        .mapNotNull { scene -> scene as? UIWindowScene }
+        .flatMap { scene -> scene.windows.mapNotNull { it as? UIWindow } }
+        .firstOrNull { window -> window.isKeyWindow() }
+        ?: UIApplication.sharedApplication.keyWindow
+
+    var topController = keyWindow?.rootViewController
+    while (topController?.presentedViewController != null) {
+        topController = topController.presentedViewController
+    }
+    return topController
 }
 
 class IosSharedErrorReporter : SharedErrorReporter {

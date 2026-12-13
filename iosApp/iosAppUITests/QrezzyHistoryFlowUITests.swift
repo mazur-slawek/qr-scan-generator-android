@@ -51,7 +51,7 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
         )
         XCTAssertFalse(incompleteRestartApp.staticTexts["Scan"].exists, "Unmigrated Scan tab must stay hidden on iOS")
         XCTAssertFalse(incompleteRestartApp.staticTexts["Generate"].exists, "Unmigrated Generate tab must stay hidden on iOS")
-        XCTAssertFalse(incompleteRestartApp.staticTexts["Settings"].exists, "Unmigrated Settings tab must stay hidden on iOS")
+        XCTAssertTrue(incompleteRestartApp.staticTexts["Settings"].exists, "Migrated Settings tab must be visible on iOS")
 
         swipeBackFromLeftEdge(in: incompleteRestartApp)
         XCTAssertTrue(incompleteRestartApp.staticTexts[historySubtitle].waitForExistence(timeout: 5))
@@ -180,6 +180,95 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
         tapButton(named: "Back to History", in: missingRecordApp)
         XCTAssertTrue(missingRecordApp.staticTexts[historySubtitle].waitForExistence(timeout: 5))
         XCTAssertEqual(missingRecordApp.state, .runningForeground)
+        missingRecordApp.terminate()
+
+        // 9. Settings tab: theme, history limit, clear history cancel/confirm, and explicit unavailable runtime handling.
+        let settingsApp = makeEnglishApp(extraArguments: ["--qrezzy-seed-history-fixture"])
+        settingsApp.launch()
+        tapGetStartedFromSplash(in: settingsApp)
+        XCTAssertTrue(settingsApp.staticTexts[fixtureLabel].waitForExistence(timeout: 10))
+
+        tapHomeTab(named: "Settings", in: settingsApp)
+        XCTAssertTrue(settingsApp.staticTexts["Customize your QREZZY experience."].waitForExistence(timeout: 5))
+
+        // Change Theme -> Dark and return via Back.
+        let themeRow = settingsApp.staticTexts["Theme"]
+        XCTAssertTrue(themeRow.waitForExistence(timeout: 5))
+        themeRow.tap()
+        XCTAssertTrue(settingsApp.staticTexts["Personalize how QREZZY looks"].waitForExistence(timeout: 5))
+        let darkOption = settingsApp.staticTexts["Dark"]
+        XCTAssertTrue(darkOption.waitForExistence(timeout: 5))
+        darkOption.tap()
+        tapButton(named: "Back", in: settingsApp)
+        XCTAssertTrue(settingsApp.staticTexts["Dark"].waitForExistence(timeout: 5))
+
+        // Change History Limit -> 50 items and return via active tab reselection.
+        let historyLimitRow = settingsApp.staticTexts["History Limit"]
+        scrollToElement(historyLimitRow, in: settingsApp)
+        historyLimitRow.tap()
+        XCTAssertTrue(settingsApp.staticTexts["Maximum history items"].waitForExistence(timeout: 5))
+        let fiftyOption = settingsApp.staticTexts["50 items"]
+        XCTAssertTrue(fiftyOption.waitForExistence(timeout: 5))
+        fiftyOption.tap()
+        tapHomeTab(named: "Settings", in: settingsApp)
+        XCTAssertTrue(settingsApp.staticTexts["Customize your QREZZY experience."].waitForExistence(timeout: 5))
+
+        // Verify explicit runtime unavailable handling for Rate QREZZY and Contact email on simulator.
+        let rateAppRow = settingsApp.staticTexts["Rate app"]
+        scrollToElement(rateAppRow, in: settingsApp)
+        rateAppRow.tap()
+        XCTAssertTrue(settingsApp.staticTexts["Enjoying the app? Leave a rating"].waitForExistence(timeout: 5))
+        let rateActionRow = settingsApp.staticTexts["Leave a quick review.\nIt means a lot!"]
+        XCTAssertTrue(rateActionRow.waitForExistence(timeout: 5))
+        rateActionRow.tap()
+        XCTAssertTrue(
+            settingsApp.staticTexts["App rating is not available in this build yet."].waitForExistence(timeout: 5),
+            "Expected explicit unavailable feedback for store rating on iOS"
+        )
+        tapButton(named: "Back", in: settingsApp)
+
+        let contactRow = settingsApp.staticTexts["Contact"]
+        scrollToElement(contactRow, in: settingsApp)
+        contactRow.tap()
+        let emailContactRow = settingsApp.staticTexts["Email contact"]
+        XCTAssertTrue(emailContactRow.waitForExistence(timeout: 5))
+        emailContactRow.tap()
+        XCTAssertTrue(
+            settingsApp.staticTexts["No email app available. Contact slawek.mazur.software@gmail.com."].waitForExistence(timeout: 5),
+            "Expected explicit unavailable feedback when no email client is installed"
+        )
+        tapButton(named: "Back", in: settingsApp)
+
+        // Clear all history: cancel preserves records; confirm removes records and persists across relaunch.
+        let clearHistoryRow = settingsApp.staticTexts["Clear all history"]
+        if !clearHistoryRow.isHittable {
+            settingsApp.swipeDown()
+        }
+        XCTAssertTrue(clearHistoryRow.waitForExistence(timeout: 5))
+        clearHistoryRow.tap()
+        XCTAssertTrue(settingsApp.staticTexts["1"].waitForExistence(timeout: 5))
+        tapButton(named: "Clear all history", in: settingsApp)
+        tapButton(named: "Cancel", in: settingsApp)
+        XCTAssertTrue(settingsApp.staticTexts["1"].waitForExistence(timeout: 5), "Cancel must preserve history count")
+
+        tapButton(named: "Clear all history", in: settingsApp)
+        tapButton(named: "Delete", in: settingsApp)
+        XCTAssertTrue(settingsApp.staticTexts["0"].waitForExistence(timeout: 5), "Confirm must clear history count")
+        settingsApp.terminate()
+
+        // Relaunch and confirm Theme=Dark, History Limit=50, and cleared History survived restart.
+        let settingsRelaunchedApp = makeEnglishApp()
+        settingsRelaunchedApp.launch()
+        tapGetStartedFromSplash(in: settingsRelaunchedApp)
+        XCTAssertTrue(
+            settingsRelaunchedApp.staticTexts["No QR codes saved yet"].waitForExistence(timeout: 10),
+            "Expected cleared history to persist across relaunch"
+        )
+        tapHomeTab(named: "Settings", in: settingsRelaunchedApp)
+        XCTAssertTrue(settingsRelaunchedApp.staticTexts["Dark"].waitForExistence(timeout: 5))
+        let persistedLimit = settingsRelaunchedApp.staticTexts["50"]
+        scrollToElement(persistedLimit, in: settingsRelaunchedApp)
+        XCTAssertTrue(persistedLimit.exists)
     }
 
     private func makeEnglishApp(extraArguments: [String] = []) -> XCUIApplication {
