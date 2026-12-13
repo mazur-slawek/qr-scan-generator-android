@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import software.mazur.brutalkit.BrutalTheme
 import software.mazur.qrezzy.composeapp.navigation.SharedRootNavHost
+import software.mazur.qrezzy.composeapp.platform.NoOpSharedErrorReporter
+import software.mazur.qrezzy.composeapp.platform.SharedErrorReporter
 import software.mazur.qrezzy.domain.settings.model.AppLanguage
 import software.mazur.qrezzy.domain.settings.model.AppSettings
 import software.mazur.qrezzy.domain.settings.model.AppTheme
@@ -33,7 +35,7 @@ fun QrezzyRootApp(
     modifier: Modifier = Modifier,
     onThemeChanged: ((AppTheme, Boolean) -> Unit)? = null,
     onLanguageChanged: ((AppLanguage) -> Unit)? = null,
-    onSettingsReadError: ((Throwable) -> Unit)? = null
+    errorReporter: SharedErrorReporter = NoOpSharedErrorReporter
 ) {
     LaunchedEffect(initializeAppSettingsUseCase) {
         try {
@@ -45,10 +47,10 @@ fun QrezzyRootApp(
         }
     }
 
-    val appSettingsFlow = remember(observeAppSettingsUseCase, onSettingsReadError) {
+    val appSettingsFlow = remember(observeAppSettingsUseCase, errorReporter) {
         observeRecoverableAppSettings(
             observeAppSettingsUseCase = observeAppSettingsUseCase,
-            onError = { error -> onSettingsReadError?.invoke(error) }
+            errorReporter = errorReporter
         )
     }
     val loadedSettings by appSettingsFlow.collectAsState(initial = null)
@@ -89,7 +91,7 @@ fun QrezzyRootApp(
 @Suppress("TooGenericExceptionCaught")
 internal fun observeRecoverableAppSettings(
     observeAppSettingsUseCase: ObserveAppSettingsUseCase,
-    onError: (Throwable) -> Unit = {},
+    errorReporter: SharedErrorReporter = NoOpSharedErrorReporter,
     initialRetryDelayMillis: Long = SETTINGS_INITIAL_RETRY_DELAY_MILLIS,
     maxRetryDelayMillis: Long = SETTINGS_MAX_RETRY_DELAY_MILLIS
 ): Flow<AppSettings> = flow {
@@ -104,7 +106,7 @@ internal fun observeRecoverableAppSettings(
         } catch (cancellationException: CancellationException) {
             throw cancellationException
         } catch (error: Throwable) {
-            onError(error)
+            errorReporter.recordException(error)
             if (retryDelayMillis > 0L) {
                 delay(retryDelayMillis)
                 retryDelayMillis = (retryDelayMillis * 2).coerceAtMost(maxRetryDelayMillis)

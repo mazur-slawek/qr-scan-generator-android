@@ -9,9 +9,15 @@ import dev.zacsweers.metrox.viewmodel.MetroViewModelFactory
 import dev.zacsweers.metrox.viewmodel.ViewModelGraph
 import software.mazur.qrezzy.core.common.crash.CrashReporter
 import software.mazur.qrezzy.core.common.sharing.QrSharingService
+import software.mazur.qrezzy.core.qr.renderer.QrBitmapGenerator
 import software.mazur.qrezzy.data.database.QrezzyDatabase
 import software.mazur.qrezzy.data.database.buildQrezzyDatabase
 import software.mazur.qrezzy.data.database.createQrezzyDatabaseBuilder
+import software.mazur.qrezzy.domain.qr.usecase.DeleteQrItemsUseCase
+import software.mazur.qrezzy.domain.qr.usecase.GetQrByIdUseCase
+import software.mazur.qrezzy.domain.qr.usecase.ObserveQrItemsUseCase
+import software.mazur.qrezzy.domain.qr.usecase.ToggleQrFavoriteUseCase
+import software.mazur.qrezzy.domain.qr.usecase.UpdateQrStyleUseCase
 import software.mazur.qrezzy.domain.settings.usecase.InitializeAppSettingsUseCase
 import software.mazur.qrezzy.domain.settings.usecase.ObserveAppSettingsUseCase
 import software.mazur.qrezzy.domain.settings.usecase.SetOnboardingCompletedUseCase
@@ -22,6 +28,12 @@ interface AndroidAppGraph : ViewModelGraph {
     val initializeAppSettingsUseCase: InitializeAppSettingsUseCase
     val observeAppSettingsUseCase: ObserveAppSettingsUseCase
     val setOnboardingCompletedUseCase: SetOnboardingCompletedUseCase
+    val observeQrItemsUseCase: ObserveQrItemsUseCase
+    val getQrByIdUseCase: GetQrByIdUseCase
+    val deleteQrItemsUseCase: DeleteQrItemsUseCase
+    val toggleQrFavoriteUseCase: ToggleQrFavoriteUseCase
+    val updateQrStyleUseCase: UpdateQrStyleUseCase
+    val qrBitmapGenerator: QrBitmapGenerator
     val qrSharingService: QrSharingService
     override val metroViewModelFactory: MetroViewModelFactory
 

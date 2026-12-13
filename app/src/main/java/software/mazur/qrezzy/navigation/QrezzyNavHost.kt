@@ -1,6 +1,11 @@
 package software.mazur.qrezzy.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import software.mazur.qrezzy.QrezzyApplication
+import software.mazur.qrezzy.composeapp.feature.history.SharedHistoryNavHost
+import software.mazur.qrezzy.composeapp.feature.history.model.SharedHistoryEmptyAction
 import software.mazur.qrezzy.composeapp.feature.home.SharedHomeScreen
 import software.mazur.qrezzy.composeapp.feature.home.SharedHomeTab
 import software.mazur.qrezzy.composeapp.navigation.SharedRootNavHost
@@ -8,8 +13,7 @@ import software.mazur.qrezzy.domain.settings.usecase.InitializeAppSettingsUseCas
 import software.mazur.qrezzy.domain.settings.usecase.ObserveAppSettingsUseCase
 import software.mazur.qrezzy.domain.settings.usecase.SetOnboardingCompletedUseCase
 import software.mazur.qrezzy.feature.generator.GeneratorScreen
-import software.mazur.qrezzy.feature.history.HistoryNavHost
-import software.mazur.qrezzy.feature.history.components.HistoryEmptyAction
+import software.mazur.qrezzy.feature.history.createAndroidSharedHistoryDependencies
 import software.mazur.qrezzy.feature.scanner.ScannerScreen
 import software.mazur.qrezzy.feature.settings.navigation.SettingsNavHost
 
@@ -25,24 +29,32 @@ fun QrezzyNavHost(
         observeAppSettingsUseCase = observeAppSettingsUseCase,
         setOnboardingCompletedUseCase = setOnboardingCompletedUseCase,
         isDarkTheme = isDarkTheme,
-        homeContent = { AndroidHomeScreen() }
+        homeContent = { AndroidHomeScreen(isDarkTheme = isDarkTheme) }
     )
 }
 
 @Composable
-private fun AndroidHomeScreen() {
+private fun AndroidHomeScreen(isDarkTheme: Boolean) {
+    val context = LocalContext.current
+    val historyDependencies = remember(context) {
+        val appGraph = (context.applicationContext as QrezzyApplication).appGraph
+        createAndroidSharedHistoryDependencies(appGraph = appGraph, context = context)
+    }
+
     SharedHomeScreen(
         initialTab = SharedHomeTab.SCAN,
         tabContent = mapOf(
             SharedHomeTab.SCAN to { ScannerScreen() },
             SharedHomeTab.GENERATE to { GeneratorScreen() },
             SharedHomeTab.HISTORY to {
-                HistoryNavHost(
+                SharedHistoryNavHost(
+                    dependencies = historyDependencies,
+                    isDarkTheme = isDarkTheme,
                     reselectTick = reselectTick,
                     onEmptyActionClick = { action ->
                         when (action) {
-                            HistoryEmptyAction.Scan -> selectTab(SharedHomeTab.SCAN)
-                            HistoryEmptyAction.Generate -> selectTab(SharedHomeTab.GENERATE)
+                            SharedHistoryEmptyAction.Scan -> selectTab(SharedHomeTab.SCAN)
+                            SharedHistoryEmptyAction.Generate -> selectTab(SharedHomeTab.GENERATE)
                         }
                     }
                 )

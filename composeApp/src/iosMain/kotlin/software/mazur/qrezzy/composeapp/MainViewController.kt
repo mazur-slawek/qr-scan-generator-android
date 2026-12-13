@@ -17,15 +17,32 @@ import platform.Foundation.NSLog
 import platform.UIKit.UIViewController
 import software.mazur.brutalkit.BrutalAccents
 import software.mazur.qrezzy.composeapp.feature.history.DebugHistoryFixtureSeeder
+import software.mazur.qrezzy.composeapp.feature.history.SharedHistoryDependencies
 import software.mazur.qrezzy.composeapp.feature.history.SharedHistoryNavHost
 import software.mazur.qrezzy.composeapp.feature.home.SharedHomeScreen
 import software.mazur.qrezzy.composeapp.feature.home.SharedHomeTab
+import software.mazur.qrezzy.composeapp.platform.IosSharedErrorReporter
+import software.mazur.qrezzy.composeapp.platform.IosSharedQrActions
+import software.mazur.qrezzy.composeapp.platform.IosSharedQrRenderer
 import software.mazur.qrezzy.di.IosAppGraph
 import software.mazur.qrezzy.di.createIosAppGraph
 import software.mazur.qrezzy.domain.settings.model.AppLanguage
 
 private object IosAppContainer {
     val graph: IosAppGraph by lazy { createIosAppGraph() }
+    val errorReporter: IosSharedErrorReporter by lazy { IosSharedErrorReporter() }
+    val historyDependencies: SharedHistoryDependencies by lazy {
+        SharedHistoryDependencies(
+            observeQrItemsUseCase = graph.observeQrItemsUseCase,
+            getQrByIdUseCase = graph.getQrByIdUseCase,
+            deleteQrItemsUseCase = graph.deleteQrItemsUseCase,
+            toggleQrFavoriteUseCase = graph.toggleQrFavoriteUseCase,
+            updateQrStyleUseCase = graph.updateQrStyleUseCase,
+            qrRenderer = IosSharedQrRenderer(),
+            qrActions = IosSharedQrActions(),
+            errorReporter = errorReporter
+        )
+    }
 }
 
 @Suppress("FunctionNaming", "ktlint:standard:function-naming")
@@ -68,6 +85,7 @@ private fun createMainViewController(
     tabBarBridge: IosTabBarHostBridge?
 ): UIViewController = ComposeUIViewController {
     val graph = IosAppContainer.graph
+    val historyDependencies = IosAppContainer.historyDependencies
 
     if (seedDebugFixture) {
         LaunchedEffect(Unit) {
@@ -94,6 +112,7 @@ private fun createMainViewController(
         initializeAppSettingsUseCase = graph.initializeAppSettingsUseCase,
         observeAppSettingsUseCase = graph.observeAppSettingsUseCase,
         setOnboardingCompletedUseCase = graph.setOnboardingCompletedUseCase,
+        errorReporter = IosAppContainer.errorReporter,
         onThemeChanged = { theme, isDarkTheme ->
             resolvedDarkTheme = isDarkTheme
             tabBarBridge?.updateTheme(theme)
@@ -101,7 +120,7 @@ private fun createMainViewController(
         onLanguageChanged = { language ->
             resolvedLanguage = language
         },
-        homeContent = {
+        homeContent = { isDarkTheme ->
             if (tabBarBridge != null) {
                 DisposableEffect(tabBarBridge) {
                     tabBarBridge.updateHomeVisibility(true)
@@ -110,7 +129,6 @@ private fun createMainViewController(
                     }
                 }
             }
-
             SharedHomeScreen(
                 initialTab = SharedHomeTab.HISTORY,
                 showBottomBar = tabBarBridge == null,
@@ -121,8 +139,8 @@ private fun createMainViewController(
                 tabContent = mapOf(
                     SharedHomeTab.HISTORY to {
                         SharedHistoryNavHost(
-                            observeQrItemsUseCase = graph.observeQrItemsUseCase,
-                            getQrByIdUseCase = graph.getQrByIdUseCase,
+                            dependencies = historyDependencies,
+                            isDarkTheme = isDarkTheme,
                             modifier = Modifier.fillMaxSize(),
                             initialDebugHistoryId = initialDebugHistoryId,
                             reselectTick = reselectTick

@@ -188,7 +188,7 @@ internal val SharedSettings: ImageVector = buildMaterialIcon(name = "SharedSetti
     }
 }
 
-private fun buildMaterialIcon(name: String, autoMirror: Boolean = false, block: ImageVector.Builder.() -> Unit): ImageVector =
+internal fun buildMaterialIcon(name: String, autoMirror: Boolean = false, block: ImageVector.Builder.() -> Unit): ImageVector =
     ImageVector.Builder(
         name = name,
         defaultWidth = 24.dp,

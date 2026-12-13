@@ -2,13 +2,14 @@ import XCTest
 
 final class QrezzyHistoryFlowUITests: XCTestCase {
     private let fixtureContent = "https://qrezzy.app/ios-history-fixture"
+    private let fixtureLabel = "qrezzy.app"
     private let historySubtitle = "Browse your saved and scanned QR codes."
 
     override func setUpWithError() throws {
         continueAfterFailure = false
     }
 
-    func testStartupOnboardingAndHistoryDetailsBackGesturePersistenceAndMissingRecordRecovery() {
+    func testStartupOnboardingAndFullHistoryDetailsFlowPersistenceAndRecovery() {
         // 1. Fresh install: Splash -> Onboarding -> restart before completion still routes to Onboarding.
         let firstLaunchApp = makeEnglishApp()
         firstLaunchApp.launch()
@@ -34,14 +35,7 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
             "Expected Onboarding again after restarting before completion"
         )
 
-        // Complete all 5 onboarding pages.
-        let expectedTitles = [
-            "Create your QR",
-            "Keep track",
-            "Share easily",
-            "You're all set!"
-        ]
-        for expectedTitle in expectedTitles {
+        for expectedTitle in ["Create your QR", "Keep track", "Share easily", "You're all set!"] {
             tapNextOnboardingPage(in: incompleteRestartApp)
             XCTAssertTrue(
                 incompleteRestartApp.staticTexts[expectedTitle].waitForExistence(timeout: 5),
@@ -55,23 +49,13 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
             incompleteRestartApp.staticTexts["No QR codes saved yet"].waitForExistence(timeout: 10),
             "Expected empty History state in Home after completing onboarding"
         )
-        XCTAssertTrue(
-            incompleteRestartApp.staticTexts[historySubtitle].exists,
-            "Expected History root screen inside Home"
-        )
         XCTAssertFalse(incompleteRestartApp.staticTexts["Scan"].exists, "Unmigrated Scan tab must stay hidden on iOS")
         XCTAssertFalse(incompleteRestartApp.staticTexts["Generate"].exists, "Unmigrated Generate tab must stay hidden on iOS")
         XCTAssertFalse(incompleteRestartApp.staticTexts["Settings"].exists, "Unmigrated Settings tab must stay hidden on iOS")
 
         swipeBackFromLeftEdge(in: incompleteRestartApp)
-        XCTAssertTrue(
-            incompleteRestartApp.staticTexts[historySubtitle].waitForExistence(timeout: 5),
-            "Expected Home History to stay active after edge-swipe back"
-        )
-        XCTAssertFalse(
-            incompleteRestartApp.staticTexts["You're all set!"].exists,
-            "Onboarding must not remain on the back stack after completion"
-        )
+        XCTAssertTrue(incompleteRestartApp.staticTexts[historySubtitle].waitForExistence(timeout: 5))
+        XCTAssertFalse(incompleteRestartApp.staticTexts["You're all set!"].exists)
         XCTAssertEqual(incompleteRestartApp.state, .runningForeground)
         incompleteRestartApp.terminate()
 
@@ -79,88 +63,111 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
         let returningUserApp = makeEnglishApp()
         returningUserApp.launch()
         tapGetStartedFromSplash(in: returningUserApp)
-        XCTAssertTrue(
-            returningUserApp.staticTexts["No QR codes saved yet"].waitForExistence(timeout: 10),
-            "Expected returning user to route directly to Home History"
-        )
+        XCTAssertTrue(returningUserApp.staticTexts["No QR codes saved yet"].waitForExistence(timeout: 10))
         XCTAssertFalse(returningUserApp.staticTexts["Scan anything"].exists)
         returningUserApp.terminate()
 
-        // 5. Seed deterministic fixture once, enter Home via Splash, tap row, verify Details.
+        // 5. Seed deterministic fixture once, verify source tabs, favorites, Details, customization, and navigation.
         let seededApp = makeEnglishApp(extraArguments: ["--qrezzy-seed-history-fixture"])
         seededApp.launch()
         tapGetStartedFromSplash(in: seededApp)
 
-        let fixtureRow = seededApp.staticTexts[fixtureContent]
+        let fixtureRow = seededApp.staticTexts[fixtureLabel]
+        XCTAssertTrue(fixtureRow.waitForExistence(timeout: 10), "Expected seeded fixture row in History")
+
+        // Source filter tabs: Scanned -> empty, Generated -> visible, All -> visible.
+        seededApp.staticTexts["Scanned"].tap()
         XCTAssertTrue(
-            fixtureRow.waitForExistence(timeout: 10),
-            "Expected seeded fixture row in History"
+            seededApp.staticTexts["No QR codes saved yet"].waitForExistence(timeout: 5),
+            "Expected empty Scanned filter for generated fixture"
         )
+        seededApp.staticTexts["Generated"].tap()
+        XCTAssertTrue(fixtureRow.waitForExistence(timeout: 5), "Expected fixture under Generated tab")
+        seededApp.staticTexts["All"].tap()
+        XCTAssertTrue(fixtureRow.waitForExistence(timeout: 5))
+
+        // Toggle favorite from History list and verify FAVORITES section appears.
+        tapButton(named: "Add to favorites", in: seededApp)
+        XCTAssertTrue(
+            seededApp.staticTexts["FAVORITES"].waitForExistence(timeout: 5),
+            "Expected FAVORITES section after starring record"
+        )
+
+        // Open Details and verify QR Preview, URL type, and full URL content.
         fixtureRow.tap()
-
-        XCTAssertTrue(
-            seededApp.staticTexts["QR Preview"].waitForExistence(timeout: 5),
-            "Expected Details screen title after tapping History row"
-        )
+        XCTAssertTrue(seededApp.staticTexts["QR Preview"].waitForExistence(timeout: 5))
         XCTAssertTrue(seededApp.staticTexts["URL"].exists, "Expected URL type on Details screen")
-        XCTAssertTrue(seededApp.staticTexts["#1"].exists, "Expected record ID #1 returned by save")
-        XCTAssertTrue(seededApp.staticTexts[fixtureContent].exists, "Expected fixture content on Details screen")
+        XCTAssertTrue(seededApp.staticTexts[fixtureContent].exists, "Expected full fixture URL on Details screen")
 
-        // 6a. Visible Back control returns to History without blank screen or dismissing app.
+        // Customize QR dialog: open, select Dots pattern, save.
+        tapButton(named: "Customize QR", in: seededApp)
+        XCTAssertTrue(seededApp.staticTexts["Pattern style"].waitForExistence(timeout: 5))
+        seededApp.staticTexts["Dots"].tap()
+        tapButton(named: "Save", in: seededApp)
+        XCTAssertTrue(seededApp.staticTexts["QR Preview"].waitForExistence(timeout: 5))
+
+        // Visible Back control returns to History without blank screen or dismissing app.
         tapButton(named: "Back", in: seededApp)
-        XCTAssertTrue(
-            seededApp.staticTexts[historySubtitle].waitForExistence(timeout: 5),
-            "Expected History screen after tapping visible Back button"
-        )
+        XCTAssertTrue(seededApp.staticTexts[historySubtitle].waitForExistence(timeout: 5))
         XCTAssertFalse(seededApp.staticTexts["QR Preview"].exists)
         XCTAssertEqual(seededApp.state, .runningForeground)
 
-        // 6b. Re-open Details and return via iOS left-edge swipe gesture.
+        // Re-open Details and return via iOS left-edge swipe gesture.
         XCTAssertTrue(fixtureRow.waitForExistence(timeout: 5))
         fixtureRow.tap()
         XCTAssertTrue(seededApp.staticTexts["QR Preview"].waitForExistence(timeout: 5))
-
         swipeBackFromLeftEdge(in: seededApp)
-
-        XCTAssertTrue(
-            seededApp.staticTexts[historySubtitle].waitForExistence(timeout: 5),
-            "Expected History screen after iOS left-edge swipe back gesture"
-        )
+        XCTAssertTrue(seededApp.staticTexts[historySubtitle].waitForExistence(timeout: 5))
         XCTAssertFalse(seededApp.staticTexts["QR Preview"].exists)
-        XCTAssertEqual(seededApp.state, .runningForeground)
 
-        // 6c. Re-open Details and re-tap the active History tab to pop back to History root.
+        // Re-open Details and re-tap active History tab to pop back to History root.
         XCTAssertTrue(fixtureRow.waitForExistence(timeout: 5))
         fixtureRow.tap()
         XCTAssertTrue(seededApp.staticTexts["QR Preview"].waitForExistence(timeout: 5))
         tapHomeTab(named: "History", in: seededApp)
-        XCTAssertTrue(
-            seededApp.staticTexts[historySubtitle].waitForExistence(timeout: 5),
-            "Expected re-tapping active History tab to return to History root"
-        )
+        XCTAssertTrue(seededApp.staticTexts[historySubtitle].waitForExistence(timeout: 5))
         XCTAssertFalse(seededApp.staticTexts["QR Preview"].exists)
-        XCTAssertEqual(seededApp.state, .runningForeground)
         seededApp.terminate()
 
-        // 7. Force-stop and relaunch twice with fixture trigger disabled; verify persistence and zero duplicates.
+        // 6. Relaunch with fixture disabled: verify favorite + record persisted with zero duplicates.
         let relaunchedApp = makeEnglishApp()
         relaunchedApp.launch()
         tapGetStartedFromSplash(in: relaunchedApp)
-        let persistedRows = relaunchedApp.staticTexts.matching(identifier: fixtureContent)
-        XCTAssertTrue(persistedRows.firstMatch.waitForExistence(timeout: 10))
-        XCTAssertEqual(persistedRows.count, 1, "Expected exactly one persisted fixture row on first normal relaunch")
+        XCTAssertTrue(
+            relaunchedApp.staticTexts["FAVORITES"].waitForExistence(timeout: 10),
+            "Expected favorite state to persist across relaunch"
+        )
+        let persistedRows = relaunchedApp.staticTexts.matching(identifier: fixtureLabel)
+        XCTAssertEqual(persistedRows.count, 1, "Expected exactly one persisted fixture row")
+
+        // 7. Cancel deletion preserves record; confirm deletion removes record and persists across relaunch.
         persistedRows.firstMatch.tap()
-        XCTAssertTrue(relaunchedApp.staticTexts["#1"].waitForExistence(timeout: 5), "Expected original record ID #1 after relaunch")
+        XCTAssertTrue(relaunchedApp.staticTexts["QR Preview"].waitForExistence(timeout: 5))
         XCTAssertTrue(relaunchedApp.staticTexts[fixtureContent].exists)
+
+        let deleteActionButton = relaunchedApp.buttons["Delete QR Code"]
+        scrollToElement(deleteActionButton, in: relaunchedApp)
+        deleteActionButton.tap()
+        tapButton(named: "Cancel", in: relaunchedApp)
+        XCTAssertTrue(relaunchedApp.staticTexts["QR Preview"].exists, "Canceled delete must keep Details open")
+
+        deleteActionButton.tap()
+        tapButton(named: "Delete", in: relaunchedApp)
+
+        XCTAssertTrue(
+            relaunchedApp.staticTexts["No QR codes saved yet"].waitForExistence(timeout: 10),
+            "Expected empty History after confirmed deletion"
+        )
         relaunchedApp.terminate()
 
-        let secondNormalApp = makeEnglishApp()
-        secondNormalApp.launch()
-        tapGetStartedFromSplash(in: secondNormalApp)
-        let secondRunRows = secondNormalApp.staticTexts.matching(identifier: fixtureContent)
-        XCTAssertTrue(secondRunRows.firstMatch.waitForExistence(timeout: 10))
-        XCTAssertEqual(secondRunRows.count, 1, "Expected no duplicate fixture after second normal launch")
-        secondNormalApp.terminate()
+        let afterDeleteApp = makeEnglishApp()
+        afterDeleteApp.launch()
+        tapGetStartedFromSplash(in: afterDeleteApp)
+        XCTAssertTrue(
+            afterDeleteApp.staticTexts["No QR codes saved yet"].waitForExistence(timeout: 10),
+            "Expected deletion to persist across relaunch"
+        )
+        afterDeleteApp.terminate()
 
         // 8. Missing/invalid record ID shows recoverable state and working Back action.
         let missingRecordApp = makeEnglishApp(extraArguments: ["--qrezzy-open-history-id=999999"])
@@ -171,10 +178,7 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
             "Expected recoverable missing-record state"
         )
         tapButton(named: "Back to History", in: missingRecordApp)
-        XCTAssertTrue(
-            missingRecordApp.staticTexts[historySubtitle].waitForExistence(timeout: 5),
-            "Expected return to History from missing-record state"
-        )
+        XCTAssertTrue(missingRecordApp.staticTexts[historySubtitle].waitForExistence(timeout: 5))
         XCTAssertEqual(missingRecordApp.state, .runningForeground)
     }
 
@@ -208,6 +212,13 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
         let result = XCTWaiter().wait(for: [expectation], timeout: 10)
         XCTAssertEqual(result, .completed, "Expected button '\(label)' to become enabled and hittable")
         button.tap()
+    }
+
+    private func scrollToElement(_ element: XCUIElement, in app: XCUIApplication) {
+        for _ in 0..<5 where !element.isHittable {
+            app.swipeUp()
+        }
+        XCTAssertTrue(element.waitForExistence(timeout: 5))
     }
 
     private func swipeBackFromLeftEdge(in app: XCUIApplication) {

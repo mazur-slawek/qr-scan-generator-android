@@ -13,9 +13,12 @@ import software.mazur.qrezzy.data.database.createQrezzyDatabaseBuilder
 import software.mazur.qrezzy.data.database.defaultIosDatabaseDirectoryPath
 import software.mazur.qrezzy.domain.common.TimeProvider
 import software.mazur.qrezzy.domain.qr.repository.QrRepository
+import software.mazur.qrezzy.domain.qr.usecase.DeleteQrItemsUseCase
 import software.mazur.qrezzy.domain.qr.usecase.GetQrByIdUseCase
 import software.mazur.qrezzy.domain.qr.usecase.ObserveQrItemsUseCase
 import software.mazur.qrezzy.domain.qr.usecase.SaveQrUseCase
+import software.mazur.qrezzy.domain.qr.usecase.ToggleQrFavoriteUseCase
+import software.mazur.qrezzy.domain.qr.usecase.UpdateQrStyleUseCase
 import software.mazur.qrezzy.domain.settings.repository.AppSettingsRepository
 import software.mazur.qrezzy.domain.settings.usecase.InitializeAppSettingsUseCase
 import software.mazur.qrezzy.domain.settings.usecase.ObserveAppSettingsUseCase
@@ -29,6 +32,9 @@ interface IosAppGraph {
     val observeQrItemsUseCase: ObserveQrItemsUseCase
     val getQrByIdUseCase: GetQrByIdUseCase
     val saveQrUseCase: SaveQrUseCase
+    val deleteQrItemsUseCase: DeleteQrItemsUseCase
+    val toggleQrFavoriteUseCase: ToggleQrFavoriteUseCase
+    val updateQrStyleUseCase: UpdateQrStyleUseCase
     val initializeAppSettingsUseCase: InitializeAppSettingsUseCase
     val observeAppSettingsUseCase: ObserveAppSettingsUseCase
     val setOnboardingCompletedUseCase: SetOnboardingCompletedUseCase
