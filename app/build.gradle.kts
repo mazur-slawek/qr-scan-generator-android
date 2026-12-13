@@ -49,6 +49,7 @@ kotlin {
 }
 
 dependencies {
+    implementation(project(":composeApp"))
     implementation(project(":shared"))
     implementation(libs.brutalkit)
     implementation(platform(libs.androidx.compose.bom))

@@ -1,13 +1,36 @@
 package software.mazur.qrezzy.composeapp.feature.history.model
 
+import androidx.compose.runtime.Immutable
+import software.mazur.qrezzy.composeapp.components.qr.SharedQrStyleEditorState
+import software.mazur.qrezzy.composeapp.platform.SharedQrRenderedImage
 import software.mazur.qrezzy.domain.qr.model.Qr
 
-sealed interface SharedHistoryDetailsUiState {
-    data object Loading : SharedHistoryDetailsUiState
+@Immutable
+data class SharedHistoryDetailsUiState(
+    val qr: Qr? = null,
+    val qrImage: SharedQrRenderedImage? = null,
+    val editPreviewImage: SharedQrRenderedImage? = null,
+    val qrStyleEditor: SharedQrStyleEditorState = SharedQrStyleEditorState(),
+    val isLoading: Boolean = true,
+    val isMissing: Boolean = false,
+    val hasReadError: Boolean = false,
+    val isDeleteConfirmationVisible: Boolean = false
+)
 
-    data class Content(val qr: Qr) : SharedHistoryDetailsUiState
+sealed interface SharedHistoryDetailsUiEvent {
+    data object SaveSuccess : SharedHistoryDetailsUiEvent
 
-    data class NotFound(val requestedId: Long) : SharedHistoryDetailsUiState
+    data object SaveError : SharedHistoryDetailsUiEvent
 
-    data class Error(val requestedId: Long) : SharedHistoryDetailsUiState
+    data object ShareError : SharedHistoryDetailsUiEvent
+
+    data object QrStyleSaved : SharedHistoryDetailsUiEvent
+
+    data object QrStyleSaveFailed : SharedHistoryDetailsUiEvent
+
+    data object DeleteFailed : SharedHistoryDetailsUiEvent
+
+    data object FavoriteUpdateFailed : SharedHistoryDetailsUiEvent
+
+    data object OnBack : SharedHistoryDetailsUiEvent
 }

@@ -7,9 +7,12 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 import software.mazur.qrezzy.core.designsystem.theme.QREZZYTheme
 import software.mazur.qrezzy.core.designsystem.theme.resolveIsDarkTheme
@@ -24,6 +27,7 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
+    @Suppress("TooGenericExceptionCaught")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -32,17 +36,32 @@ class MainActivity : AppCompatActivity() {
         val appGraph = (application as QrezzyApplication).appGraph
         val initializeAppSettingsUseCase = appGraph.initializeAppSettingsUseCase
         val observeAppSettingsUseCase = appGraph.observeAppSettingsUseCase
+        val setOnboardingCompletedUseCase = appGraph.setOnboardingCompletedUseCase
 
         lifecycleScope.launch {
-            initializeAppSettingsUseCase()
+            try {
+                initializeAppSettingsUseCase()
+            } catch (cancellationException: CancellationException) {
+                throw cancellationException
+            } catch (_: Throwable) {
+                // Startup initialization errors are surfaced with a retry path on Splash.
+            }
         }
 
         setContent {
-            val appSettings by observeAppSettingsUseCase().collectAsStateWithLifecycle(initialValue = AppSettings())
+            val appSettingsFlow = remember(observeAppSettingsUseCase) {
+                observeAppSettingsUseCase().catch { emit(AppSettings()) }
+            }
+            val appSettings by appSettingsFlow.collectAsStateWithLifecycle(initialValue = AppSettings())
             val isDarkTheme = resolveIsDarkTheme(appSettings.theme)
             CompositionLocalProvider(LocalMetroViewModelFactory provides appGraph.metroViewModelFactory) {
                 QREZZYTheme(isDarkTheme = isDarkTheme) {
-                    QrezzyNavHost()
+                    QrezzyNavHost(
+                        initializeAppSettingsUseCase = initializeAppSettingsUseCase,
+                        observeAppSettingsUseCase = observeAppSettingsUseCase,
+                        setOnboardingCompletedUseCase = setOnboardingCompletedUseCase,
+                        isDarkTheme = isDarkTheme
+                    )
                 }
             }
         }

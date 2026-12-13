@@ -1,76 +1,86 @@
 package software.mazur.qrezzy.navigation
 
 import androidx.compose.runtime.Composable
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
-import dev.zacsweers.metrox.viewmodel.metroViewModel
-import software.mazur.qrezzy.feature.generator.GeneratorScreen
-import software.mazur.qrezzy.feature.history.HistoryNavHost
-import software.mazur.qrezzy.feature.home.HomeScreen
-import software.mazur.qrezzy.feature.onboarding.OnboardingScreen
-import software.mazur.qrezzy.feature.onboarding.OnboardingViewModel
-import software.mazur.qrezzy.feature.scanner.ScannerScreen
-import software.mazur.qrezzy.feature.settings.navigation.SettingsNavHost
-import software.mazur.qrezzy.feature.splash.SplashScreen
-import software.mazur.qrezzy.feature.splash.SplashViewModel
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import software.mazur.qrezzy.QrezzyApplication
+import software.mazur.qrezzy.composeapp.feature.generator.SharedGeneratorScreen
+import software.mazur.qrezzy.composeapp.feature.history.SharedHistoryNavHost
+import software.mazur.qrezzy.composeapp.feature.history.model.SharedHistoryEmptyAction
+import software.mazur.qrezzy.composeapp.feature.home.SharedHomeScreen
+import software.mazur.qrezzy.composeapp.feature.home.SharedHomeTab
+import software.mazur.qrezzy.composeapp.feature.scanner.SharedScannerScreen
+import software.mazur.qrezzy.composeapp.feature.settings.SharedSettingsNavHost
+import software.mazur.qrezzy.composeapp.navigation.SharedRootNavHost
+import software.mazur.qrezzy.domain.settings.usecase.InitializeAppSettingsUseCase
+import software.mazur.qrezzy.domain.settings.usecase.ObserveAppSettingsUseCase
+import software.mazur.qrezzy.domain.settings.usecase.SetOnboardingCompletedUseCase
+import software.mazur.qrezzy.feature.generator.createAndroidSharedGeneratorDependencies
+import software.mazur.qrezzy.feature.history.createAndroidSharedHistoryDependencies
+import software.mazur.qrezzy.feature.scanner.createAndroidSharedScannerDependencies
+import software.mazur.qrezzy.feature.settings.createAndroidSharedSettingsDependencies
 
 @Composable
-fun QrezzyNavHost() {
-    val navController = rememberNavController()
+fun QrezzyNavHost(
+    initializeAppSettingsUseCase: InitializeAppSettingsUseCase,
+    observeAppSettingsUseCase: ObserveAppSettingsUseCase,
+    setOnboardingCompletedUseCase: SetOnboardingCompletedUseCase,
+    isDarkTheme: Boolean
+) {
+    SharedRootNavHost(
+        initializeAppSettingsUseCase = initializeAppSettingsUseCase,
+        observeAppSettingsUseCase = observeAppSettingsUseCase,
+        setOnboardingCompletedUseCase = setOnboardingCompletedUseCase,
+        isDarkTheme = isDarkTheme,
+        homeContent = { AndroidHomeScreen(isDarkTheme = isDarkTheme) }
+    )
+}
 
-    NavHost(navController = navController, startDestination = QrezzyDestination.Splash.route) {
-        composable(QrezzyDestination.Splash.route) {
-            val viewModel: SplashViewModel = metroViewModel()
-            SplashScreen(
-                onGetStartedClick = {
-                    viewModel.checkStartDestination(
-                        onOnboardingRequired = {
-                            navController.navigate(QrezzyDestination.Onboarding.route) {
-                                popUpTo(QrezzyDestination.Splash.route) { inclusive = true }
-                            }
-                        },
-                        onHomeRequired = {
-                            navController.navigate(QrezzyDestination.Home.route) {
-                                popUpTo(QrezzyDestination.Splash.route) { inclusive = true }
-                            }
-                        }
-                    )
-                }
-            )
-        }
+@Composable
+private fun AndroidHomeScreen(isDarkTheme: Boolean) {
+    val context = LocalContext.current
+    val scannerDependencies = remember(context) {
+        val appGraph = (context.applicationContext as QrezzyApplication).appGraph
+        createAndroidSharedScannerDependencies(appGraph = appGraph, context = context)
+    }
+    val generatorDependencies = remember(context) {
+        val appGraph = (context.applicationContext as QrezzyApplication).appGraph
+        createAndroidSharedGeneratorDependencies(appGraph = appGraph, context = context)
+    }
+    val historyDependencies = remember(context) {
+        val appGraph = (context.applicationContext as QrezzyApplication).appGraph
+        createAndroidSharedHistoryDependencies(appGraph = appGraph, context = context)
+    }
+    val settingsDependencies = remember(context) {
+        val appGraph = (context.applicationContext as QrezzyApplication).appGraph
+        createAndroidSharedSettingsDependencies(appGraph = appGraph, context = context)
+    }
 
-        composable(QrezzyDestination.Onboarding.route) {
-            val viewModel: OnboardingViewModel = metroViewModel()
-            OnboardingScreen(
-                onGetStartedClick = {
-                    viewModel.completeOnboarding {
-                        navController.navigate(QrezzyDestination.Home.route) {
-                            popUpTo(QrezzyDestination.Onboarding.route) { inclusive = true }
+    SharedHomeScreen(
+        initialTab = SharedHomeTab.SCAN,
+        tabContent = mapOf(
+            SharedHomeTab.SCAN to { SharedScannerScreen(dependencies = scannerDependencies) },
+            SharedHomeTab.GENERATE to { SharedGeneratorScreen(dependencies = generatorDependencies) },
+            SharedHomeTab.HISTORY to {
+                SharedHistoryNavHost(
+                    dependencies = historyDependencies,
+                    isDarkTheme = isDarkTheme,
+                    reselectTick = reselectTick,
+                    onEmptyActionClick = { action ->
+                        when (action) {
+                            SharedHistoryEmptyAction.Scan -> selectTab(SharedHomeTab.SCAN)
+                            SharedHistoryEmptyAction.Generate -> selectTab(SharedHomeTab.GENERATE)
                         }
                     }
-                }
-            )
-        }
-
-        composable(QrezzyDestination.Home.route) {
-            HomeScreen()
-        }
-
-        composable(QrezzyDestination.Scanner.route) {
-            ScannerScreen()
-        }
-
-        composable(QrezzyDestination.Generator.route) {
-            GeneratorScreen()
-        }
-
-        composable(QrezzyDestination.History.route) {
-            HistoryNavHost(onEmptyActionClick = {})
-        }
-
-        composable(QrezzyDestination.Settings.route) {
-            SettingsNavHost()
-        }
-    }
+                )
+            },
+            SharedHomeTab.SETTINGS to {
+                SharedSettingsNavHost(
+                    dependencies = settingsDependencies,
+                    isDarkTheme = isDarkTheme,
+                    reselectTick = reselectTick
+                )
+            }
+        )
+    )
 }
