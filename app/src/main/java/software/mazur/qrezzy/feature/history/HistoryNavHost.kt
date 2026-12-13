@@ -3,6 +3,7 @@ package software.mazur.qrezzy.feature.history
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -12,8 +13,14 @@ import software.mazur.qrezzy.feature.history.components.HistoryEmptyAction
 import software.mazur.qrezzy.feature.history.details.HistoryDetailsScreen
 
 @Composable
-fun HistoryNavHost(onEmptyActionClick: (HistoryEmptyAction) -> Unit) {
+fun HistoryNavHost(onEmptyActionClick: (HistoryEmptyAction) -> Unit, reselectTick: Int = 0) {
     val navController = rememberNavController()
+
+    LaunchedEffect(reselectTick) {
+        if (reselectTick > 0) {
+            navController.popBackStack(route = HistoryRoute.List.route, inclusive = false)
+        }
+    }
 
     NavHost(
         navController = navController,

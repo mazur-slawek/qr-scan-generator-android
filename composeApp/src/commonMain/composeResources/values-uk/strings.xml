@@ -24,6 +24,10 @@
     <string name="onboarding_save_error_title">Не вдалося зберегти завершення знайомства</string>
     <string name="onboarding_save_error_description">Сталася помилка під час збереження прогресу. Спробуйте ще раз.</string>
 
+    <string name="navigation_tab_scan">Сканувати</string>
+    <string name="navigation_tab_generate">Створити</string>
+    <string name="navigation_tab_history">Історія</string>
+    <string name="navigation_tab_settings">Налаштування</string>
     <string name="navigation_title_history">Історія</string>
     <string name="navigation_subtitle_history">Переглядайте збережені та відскановані QR-коди.</string>
 

@@ -9,6 +9,9 @@
 /* Begin PBXBuildFile section */
 		1A0000010000000000000001 /* QrezzyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000020000000000000001 /* QrezzyApp.swift */; };
 		1A0000010000000000000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000020000000000000002 /* ContentView.swift */; };
+		1A0000010000000000000005 /* QrezzyTabBarController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000020000000000000008 /* QrezzyTabBarController.swift */; };
+		1A0000010000000000000006 /* DebugLaunchConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000020000000000000009 /* DebugLaunchConfiguration.swift */; };
+		1A0000010000000000000007 /* QrezzyGlassChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A000002000000000000000A /* QrezzyGlassChrome.swift */; };
 		1A0000010000000000000003 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1A0000020000000000000003 /* Assets.xcassets */; };
 		1A0000010000000000000004 /* QrezzyHistoryFlowUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000020000000000000006 /* QrezzyHistoryFlowUITests.swift */; };
 /* End PBXBuildFile section */
@@ -26,6 +29,9 @@
 /* Begin PBXFileReference section */
 		1A0000020000000000000001 /* QrezzyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QrezzyApp.swift; sourceTree = "<group>"; };
 		1A0000020000000000000002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		1A0000020000000000000008 /* QrezzyTabBarController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QrezzyTabBarController.swift; sourceTree = "<group>"; };
+		1A0000020000000000000009 /* DebugLaunchConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugLaunchConfiguration.swift; sourceTree = "<group>"; };
+		1A000002000000000000000A /* QrezzyGlassChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QrezzyGlassChrome.swift; sourceTree = "<group>"; };
 		1A0000020000000000000003 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		1A0000020000000000000004 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		1A0000020000000000000005 /* QREZZY.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = QREZZY.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -65,6 +71,9 @@
 			children = (
 				1A0000020000000000000001 /* QrezzyApp.swift */,
 				1A0000020000000000000002 /* ContentView.swift */,
+				1A0000020000000000000008 /* QrezzyTabBarController.swift */,
+				1A0000020000000000000009 /* DebugLaunchConfiguration.swift */,
+				1A000002000000000000000A /* QrezzyGlassChrome.swift */,
 				1A0000020000000000000003 /* Assets.xcassets */,
 				1A0000020000000000000004 /* Info.plist */,
 			);
@@ -208,6 +217,9 @@
 			files = (
 				1A0000010000000000000001 /* QrezzyApp.swift in Sources */,
 				1A0000010000000000000002 /* ContentView.swift in Sources */,
+				1A0000010000000000000005 /* QrezzyTabBarController.swift in Sources */,
+				1A0000010000000000000006 /* DebugLaunchConfiguration.swift in Sources */,
+				1A0000010000000000000007 /* QrezzyGlassChrome.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

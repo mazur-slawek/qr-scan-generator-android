@@ -23,7 +23,6 @@ import software.mazur.qrezzy.feature.generator.GeneratorViewModel
 import software.mazur.qrezzy.feature.history.HistoryRoute
 import software.mazur.qrezzy.feature.history.HistoryViewModel
 import software.mazur.qrezzy.feature.history.details.HistoryDetailsViewModel
-import software.mazur.qrezzy.feature.home.HomeViewModel
 import software.mazur.qrezzy.feature.scanner.ScannerViewModel
 import software.mazur.qrezzy.feature.settings.SettingsViewModel
 
@@ -43,7 +42,6 @@ class AndroidAppGraphSmokeTest {
 
         val factory = appGraph.metroViewModelFactory
         instrumentation.runOnMainSync {
-            assertNotNull(factory.create(HomeViewModel::class, CreationExtras.Empty))
             assertNotNull(factory.create(ScannerViewModel::class, CreationExtras.Empty))
             assertNotNull(factory.create(GeneratorViewModel::class, CreationExtras.Empty))
             assertNotNull(factory.create(HistoryViewModel::class, CreationExtras.Empty))

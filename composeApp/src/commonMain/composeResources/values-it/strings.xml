@@ -24,6 +24,10 @@
     <string name="onboarding_save_error_title">Impossibile salvare il completamento</string>
     <string name="onboarding_save_error_description">Si è verificato un errore durante il salvataggio dei progressi. Riprova.</string>
 
+    <string name="navigation_tab_scan">Scansiona</string>
+    <string name="navigation_tab_generate">Genera</string>
+    <string name="navigation_tab_history">Cronologia</string>
+    <string name="navigation_tab_settings">Impostazioni</string>
     <string name="navigation_title_history">Cronologia</string>
     <string name="navigation_subtitle_history">Sfoglia i codici QR salvati e scansionati.</string>
 

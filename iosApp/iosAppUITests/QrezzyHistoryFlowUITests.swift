@@ -2,6 +2,7 @@ import XCTest
 
 final class QrezzyHistoryFlowUITests: XCTestCase {
     private let fixtureContent = "https://qrezzy.app/ios-history-fixture"
+    private let historySubtitle = "Browse your saved and scanned QR codes."
 
     override func setUpWithError() throws {
         continueAfterFailure = false
@@ -49,14 +50,22 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
         }
         tapButton(named: "Get started", in: incompleteRestartApp)
 
-        // 3. Home opens to empty History; edge-swipe back does not return to Onboarding or Splash.
+        // 3. Home opens with shared TabBar showing enabled History tab only; edge-swipe back stays on Home.
         XCTAssertTrue(
             incompleteRestartApp.staticTexts["No QR codes saved yet"].waitForExistence(timeout: 10),
             "Expected empty History state in Home after completing onboarding"
         )
+        XCTAssertTrue(
+            incompleteRestartApp.staticTexts[historySubtitle].exists,
+            "Expected History root screen inside Home"
+        )
+        XCTAssertFalse(incompleteRestartApp.staticTexts["Scan"].exists, "Unmigrated Scan tab must stay hidden on iOS")
+        XCTAssertFalse(incompleteRestartApp.staticTexts["Generate"].exists, "Unmigrated Generate tab must stay hidden on iOS")
+        XCTAssertFalse(incompleteRestartApp.staticTexts["Settings"].exists, "Unmigrated Settings tab must stay hidden on iOS")
+
         swipeBackFromLeftEdge(in: incompleteRestartApp)
         XCTAssertTrue(
-            incompleteRestartApp.staticTexts["History"].waitForExistence(timeout: 5),
+            incompleteRestartApp.staticTexts[historySubtitle].waitForExistence(timeout: 5),
             "Expected Home History to stay active after edge-swipe back"
         )
         XCTAssertFalse(
@@ -100,9 +109,10 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
         // 6a. Visible Back control returns to History without blank screen or dismissing app.
         tapButton(named: "Back", in: seededApp)
         XCTAssertTrue(
-            seededApp.staticTexts["History"].waitForExistence(timeout: 5),
+            seededApp.staticTexts[historySubtitle].waitForExistence(timeout: 5),
             "Expected History screen after tapping visible Back button"
         )
+        XCTAssertFalse(seededApp.staticTexts["QR Preview"].exists)
         XCTAssertEqual(seededApp.state, .runningForeground)
 
         // 6b. Re-open Details and return via iOS left-edge swipe gesture.
@@ -113,9 +123,22 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
         swipeBackFromLeftEdge(in: seededApp)
 
         XCTAssertTrue(
-            seededApp.staticTexts["History"].waitForExistence(timeout: 5),
+            seededApp.staticTexts[historySubtitle].waitForExistence(timeout: 5),
             "Expected History screen after iOS left-edge swipe back gesture"
         )
+        XCTAssertFalse(seededApp.staticTexts["QR Preview"].exists)
+        XCTAssertEqual(seededApp.state, .runningForeground)
+
+        // 6c. Re-open Details and re-tap the active History tab to pop back to History root.
+        XCTAssertTrue(fixtureRow.waitForExistence(timeout: 5))
+        fixtureRow.tap()
+        XCTAssertTrue(seededApp.staticTexts["QR Preview"].waitForExistence(timeout: 5))
+        tapHomeTab(named: "History", in: seededApp)
+        XCTAssertTrue(
+            seededApp.staticTexts[historySubtitle].waitForExistence(timeout: 5),
+            "Expected re-tapping active History tab to return to History root"
+        )
+        XCTAssertFalse(seededApp.staticTexts["QR Preview"].exists)
         XCTAssertEqual(seededApp.state, .runningForeground)
         seededApp.terminate()
 
@@ -149,7 +172,7 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
         )
         tapButton(named: "Back to History", in: missingRecordApp)
         XCTAssertTrue(
-            missingRecordApp.staticTexts["History"].waitForExistence(timeout: 5),
+            missingRecordApp.staticTexts[historySubtitle].waitForExistence(timeout: 5),
             "Expected return to History from missing-record state"
         )
         XCTAssertEqual(missingRecordApp.state, .runningForeground)
@@ -167,6 +190,14 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
 
     private func tapNextOnboardingPage(in app: XCUIApplication) {
         tapButton(named: "Next", in: app)
+    }
+
+    private func tapHomeTab(named label: String, in app: XCUIApplication) {
+        let tab = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == %@", label))
+            .firstMatch
+        XCTAssertTrue(tab.waitForExistence(timeout: 5), "Expected Home tab '\(label)' to exist")
+        tab.tap()
     }
 
     private func tapButton(named label: String, in app: XCUIApplication) {

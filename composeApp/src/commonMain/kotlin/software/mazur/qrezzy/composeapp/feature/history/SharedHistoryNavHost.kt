@@ -25,12 +25,19 @@ fun SharedHistoryNavHost(
     observeQrItemsUseCase: ObserveQrItemsUseCase,
     getQrByIdUseCase: GetQrByIdUseCase,
     modifier: Modifier = Modifier,
-    initialDebugHistoryId: Long? = null
+    initialDebugHistoryId: Long? = null,
+    reselectTick: Int = 0
 ) {
     val navController = rememberNavController()
     var historyRetryAttempt by remember { mutableIntStateOf(0) }
     val historyListStateFlow = remember(observeQrItemsUseCase, historyRetryAttempt) {
         observeSharedHistoryListState(observeQrItemsUseCase)
+    }
+
+    LaunchedEffect(reselectTick) {
+        if (reselectTick > 0) {
+            navController.popBackStack(route = SharedHistoryRoute.List.route, inclusive = false)
+        }
     }
 
     if (initialDebugHistoryId != null) {

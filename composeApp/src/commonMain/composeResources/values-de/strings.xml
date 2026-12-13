@@ -24,6 +24,10 @@
     <string name="onboarding_save_error_title">Einführung konnte nicht gespeichert werden</string>
     <string name="onboarding_save_error_description">Beim Speichern deines Fortschritts ist ein Fehler aufgetreten. Bitte versuche es erneut.</string>
 
+    <string name="navigation_tab_scan">Scannen</string>
+    <string name="navigation_tab_generate">Erstellen</string>
+    <string name="navigation_tab_history">Historie</string>
+    <string name="navigation_tab_settings">Einstellungen</string>
     <string name="navigation_title_history">Historie</string>
     <string name="navigation_subtitle_history">Durchsuche deine gespeicherten und gescannten QR-Codes.</string>
 

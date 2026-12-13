@@ -33,11 +33,17 @@ import software.mazur.qrezzy.feature.settings.screens.RateAppScreen
 import software.mazur.qrezzy.feature.settings.screens.ThemeScreen
 
 @Composable
-fun SettingsNavHost() {
+fun SettingsNavHost(reselectTick: Int = 0) {
     val navController = rememberNavController()
     val settingsViewModel: SettingsViewModel = metroViewModel()
     val settingsUiState by settingsViewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+
+    LaunchedEffect(reselectTick) {
+        if (reselectTick > 0) {
+            navController.popBackStack(route = SettingsRoute.Settings.route, inclusive = false)
+        }
+    }
 
     LaunchedEffect(Unit) {
         settingsViewModel.events.collect { event ->
