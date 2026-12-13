@@ -5,6 +5,7 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.flow.first
@@ -28,7 +29,7 @@ import software.mazur.qrezzy.domain.settings.model.HistoryLimit
 @OptIn(ExperimentalForeignApi::class)
 class IosQrezzyDatabaseUpgradeTest {
     @Test
-    fun `should migrate v1 sqlite database to Room KMP v4 preserving history and default settings`() = runTest {
+    fun `should migrate v1 sqlite database to Room KMP v5 preserving history and default settings`() = runTest {
         val dbPath = newTempDbPath()
         try {
             BundledSQLiteDriver().open(dbPath).use { connection ->
@@ -69,7 +70,7 @@ class IosQrezzyDatabaseUpgradeTest {
     }
 
     @Test
-    fun `should migrate v2 and v3 sqlite databases to Room KMP v4 preserving favorites and custom styles`() = runTest {
+    fun `should migrate v2 and v3 sqlite databases to Room KMP v5 preserving favorites and custom styles`() = runTest {
         val dbPathV2 = newTempDbPath()
         val dbPathV3 = newTempDbPath()
         try {
@@ -150,7 +151,7 @@ class IosQrezzyDatabaseUpgradeTest {
     }
 
     @Test
-    fun `should open existing v4 WAL database read existing data including legacy SYSTEM language and persist new writes`() = runTest {
+    fun `should migrate v4 WAL database to v5 preserving data marking returning user intro shown and persisting writes`() = runTest {
         val dbPath = newTempDbPath()
         try {
             BundledSQLiteDriver().open(dbPath).use { connection ->
@@ -223,6 +224,7 @@ class IosQrezzyDatabaseUpgradeTest {
                 assertEquals(
                     AppSettings(
                         onboardingCompleted = true,
+                        introShown = true,
                         language = AppLanguage.ENGLISH,
                         theme = AppTheme.DARK,
                         autoSaveScans = true,
@@ -245,6 +247,73 @@ class IosQrezzyDatabaseUpgradeTest {
                 assertEquals(2, qrRepository.getCount())
                 assertEquals("Persisted after upgrade", qrRepository.getById(insertedId)?.content)
                 assertEquals(AppLanguage.POLISH, settingsRepository.observeSettings().first().language)
+            } finally {
+                database.close()
+            }
+        } finally {
+            deleteDbFiles(dbPath)
+        }
+    }
+
+    @Test
+    fun `should migrate v4 database without completed onboarding keeping intro unshown until persisted`() = runTest {
+        val dbPath = newTempDbPath()
+        try {
+            BundledSQLiteDriver().open(dbPath).use { connection ->
+                connection.execSQL("PRAGMA user_version = 4")
+                connection.execSQL(
+                    """CREATE TABLE IF NOT EXISTS `qr` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `source` TEXT NOT NULL,
+                        `type` TEXT NOT NULL,
+                        `content` TEXT NOT NULL,
+                        `createdAt` INTEGER NOT NULL,
+                        `isFavorite` INTEGER NOT NULL,
+                        `qrColor` INTEGER NOT NULL,
+                        `backgroundColor` INTEGER NOT NULL,
+                        `patternStyle` TEXT NOT NULL,
+                        `errorCorrection` TEXT NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                connection.execSQL(
+                    """CREATE TABLE IF NOT EXISTS `app_settings` (
+                        `id` INTEGER NOT NULL,
+                        `onboardingCompleted` INTEGER NOT NULL,
+                        `language` TEXT NOT NULL,
+                        `theme` TEXT NOT NULL,
+                        `autoSaveScans` INTEGER NOT NULL,
+                        `vibrationEnabled` INTEGER NOT NULL,
+                        `historyLimit` TEXT NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+                connection.execSQL("CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)")
+                connection.execSQL(
+                    "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '224ec4c7ad8b8efba4ea961c13e0db70')"
+                )
+                connection.execSQL(
+                    """INSERT INTO app_settings (
+                        id, onboardingCompleted, language, theme,
+                        autoSaveScans, vibrationEnabled, historyLimit
+                    ) VALUES (1, 0, 'ENGLISH', 'SYSTEM', 0, 1, 'ITEMS_200')
+                    """.trimIndent()
+                )
+            }
+
+            val database = buildQrezzyDatabase(Room.databaseBuilder<QrezzyDatabase>(name = dbPath))
+            try {
+                val settingsRepository = AppSettingsRepositoryImpl(database.appSettingsDao())
+                val migrated = settingsRepository.observeSettings().first()
+                assertFalse(migrated.onboardingCompleted)
+                assertFalse(migrated.introShown)
+
+                settingsRepository.setIntroShown(true)
+
+                val updated = settingsRepository.observeSettings().first()
+                assertTrue(updated.introShown)
+                assertFalse(updated.onboardingCompleted)
             } finally {
                 database.close()
             }

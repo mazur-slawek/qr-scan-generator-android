@@ -14,6 +14,7 @@ import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
+import software.mazur.qrezzy.composeapp.platform.SharedErrorReporter
 import software.mazur.qrezzy.core.designsystem.theme.QREZZYTheme
 import software.mazur.qrezzy.core.designsystem.theme.resolveIsDarkTheme
 import software.mazur.qrezzy.domain.settings.model.AppSettings
@@ -36,7 +37,13 @@ class MainActivity : AppCompatActivity() {
         val appGraph = (application as QrezzyApplication).appGraph
         val initializeAppSettingsUseCase = appGraph.initializeAppSettingsUseCase
         val observeAppSettingsUseCase = appGraph.observeAppSettingsUseCase
+        val setIntroShownUseCase = appGraph.setIntroShownUseCase
         val setOnboardingCompletedUseCase = appGraph.setOnboardingCompletedUseCase
+        val startupErrorReporter = object : SharedErrorReporter {
+            override fun log(message: String) = appGraph.crashReporter.log(message)
+
+            override fun recordException(throwable: Throwable) = appGraph.crashReporter.recordException(throwable)
+        }
 
         lifecycleScope.launch {
             try {
@@ -59,8 +66,10 @@ class MainActivity : AppCompatActivity() {
                     QrezzyNavHost(
                         initializeAppSettingsUseCase = initializeAppSettingsUseCase,
                         observeAppSettingsUseCase = observeAppSettingsUseCase,
+                        setIntroShownUseCase = setIntroShownUseCase,
                         setOnboardingCompletedUseCase = setOnboardingCompletedUseCase,
-                        isDarkTheme = isDarkTheme
+                        isDarkTheme = isDarkTheme,
+                        errorReporter = startupErrorReporter
                     )
                 }
             }

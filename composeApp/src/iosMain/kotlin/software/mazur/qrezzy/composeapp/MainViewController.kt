@@ -164,6 +164,7 @@ private fun createMainViewController(
     QrezzyRootApp(
         initializeAppSettingsUseCase = graph.initializeAppSettingsUseCase,
         observeAppSettingsUseCase = graph.observeAppSettingsUseCase,
+        setIntroShownUseCase = graph.setIntroShownUseCase,
         setOnboardingCompletedUseCase = graph.setOnboardingCompletedUseCase,
         errorReporter = IosAppContainer.errorReporter,
         onThemeChanged = { theme, isDarkTheme ->

@@ -21,6 +21,10 @@ open class FakeAppSettingsRepository(initialSettings: AppSettings? = AppSettings
         }
     }
 
+    override suspend fun setIntroShown(value: Boolean) {
+        settings.value = settings.value.copy(introShown = value)
+    }
+
     override suspend fun setOnboardingCompleted(value: Boolean) {
         settings.value = settings.value.copy(onboardingCompleted = value)
     }

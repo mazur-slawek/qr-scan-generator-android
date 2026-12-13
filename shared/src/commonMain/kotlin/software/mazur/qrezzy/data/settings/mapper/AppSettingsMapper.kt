@@ -5,6 +5,7 @@ import software.mazur.qrezzy.domain.settings.model.AppSettings
 
 fun AppSettingsEntity.toDomain(): AppSettings = AppSettings(
     onboardingCompleted = onboardingCompleted,
+    introShown = introShown,
     language = language,
     theme = theme,
     autoSaveScans = autoSaveScans,

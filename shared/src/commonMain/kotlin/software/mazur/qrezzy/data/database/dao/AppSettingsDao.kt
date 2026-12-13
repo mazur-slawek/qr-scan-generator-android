@@ -18,6 +18,9 @@ interface AppSettingsDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertIfMissing(entity: AppSettingsEntity)
 
+    @Query("UPDATE app_settings SET introShown = :value WHERE id = 1")
+    suspend fun setIntroShown(value: Boolean)
+
     @Query("UPDATE app_settings SET onboardingCompleted = :value WHERE id = 1")
     suspend fun setOnboardingCompleted(value: Boolean)
 

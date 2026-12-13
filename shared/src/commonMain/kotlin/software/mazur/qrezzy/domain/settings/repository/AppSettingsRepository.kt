@@ -10,6 +10,7 @@ interface AppSettingsRepository {
     fun observeSettings(): Flow<AppSettings>
     suspend fun initializeSettingsIfNeeded(language: AppLanguage)
     suspend fun setOnboardingCompleted(value: Boolean)
+    suspend fun setIntroShown(value: Boolean)
     suspend fun setLanguage(value: AppLanguage)
     suspend fun setTheme(value: AppTheme)
     suspend fun setAutoSaveScans(value: Boolean)

@@ -14,6 +14,7 @@ class AppSettingsMapperTest {
         val entity = AppSettingsEntity(
             id = 1,
             onboardingCompleted = true,
+            introShown = true,
             language = AppLanguage.UKRAINIAN,
             theme = AppTheme.DARK,
             autoSaveScans = true,
@@ -24,6 +25,7 @@ class AppSettingsMapperTest {
         assertEquals(
             AppSettings(
                 onboardingCompleted = true,
+                introShown = true,
                 language = AppLanguage.UKRAINIAN,
                 theme = AppTheme.DARK,
                 autoSaveScans = true,
