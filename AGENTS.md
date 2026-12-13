@@ -14,7 +14,6 @@ the task brief can point directly to the shared `SKILL.md`.
 
 | Task | Skill |
 | --- | --- |
-| Prepare a task brief or review returned work | [qrezzy-task-handoff](.agents/skills/qrezzy-task-handoff/SKILL.md) |
 | Review changes or propose commits for approval | [qrezzy-git-review](.agents/skills/qrezzy-git-review/SKILL.md) |
 | Diagnose a build or run Android verification | [qrezzy-android-verification](.agents/skills/qrezzy-android-verification/SKILL.md) |
 | Review Compose UI or extract components into BrutalKit | [qrezzy-compose-ui-review](.agents/skills/qrezzy-compose-ui-review/SKILL.md) |
