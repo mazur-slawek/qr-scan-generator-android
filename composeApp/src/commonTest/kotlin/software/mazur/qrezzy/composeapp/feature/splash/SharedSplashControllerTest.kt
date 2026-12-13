@@ -162,12 +162,11 @@ class SharedSplashControllerTest {
     }
 
     @Test
-    fun `should show intro on fresh install and persist intro shown without completing onboarding`() = runTest {
+    fun `should resolve splash on fresh install without persisting intro shown before intro is displayed`() = runTest {
         val repository = FakeAppSettingsRepository(initialSettings = null)
         val controller = SharedStartupController(
             initializeAppSettingsUseCase = InitializeAppSettingsUseCase(repository),
-            observeAppSettingsUseCase = ObserveAppSettingsUseCase(repository),
-            setIntroShownUseCase = SetIntroShownUseCase(repository)
+            observeAppSettingsUseCase = ObserveAppSettingsUseCase(repository)
         )
 
         assertEquals(SharedStartupUiState.Loading, controller.uiState.value)
@@ -179,17 +178,27 @@ class SharedSplashControllerTest {
             controller.uiState.value
         )
         val persisted = repository.observeSettings().first()
-        assertTrue(persisted.introShown)
+        assertFalse(persisted.introShown)
         assertFalse(persisted.onboardingCompleted)
+
+        // If startup is interrupted before the intro is displayed, the next launch still shows the intro.
+        val nextLaunchController = SharedStartupController(
+            initializeAppSettingsUseCase = InitializeAppSettingsUseCase(repository),
+            observeAppSettingsUseCase = ObserveAppSettingsUseCase(repository)
+        )
+        nextLaunchController.resolveInitialDestination()
+        assertEquals(
+            SharedStartupUiState.Ready(SharedInitialRootDestination.SPLASH),
+            nextLaunchController.uiState.value
+        )
     }
 
     @Test
-    fun `should route directly to home after interrupted first launch while keeping onboarding false`() = runTest {
+    fun `should route directly to home after interrupted first launch once intro was shown`() = runTest {
         val repository = FakeAppSettingsRepository(initialSettings = null)
         val firstLaunchController = SharedStartupController(
             initializeAppSettingsUseCase = InitializeAppSettingsUseCase(repository),
-            observeAppSettingsUseCase = ObserveAppSettingsUseCase(repository),
-            setIntroShownUseCase = SetIntroShownUseCase(repository)
+            observeAppSettingsUseCase = ObserveAppSettingsUseCase(repository)
         )
 
         firstLaunchController.resolveInitialDestination()
@@ -198,12 +207,17 @@ class SharedSplashControllerTest {
             firstLaunchController.uiState.value
         )
 
-        val relaunchController = SharedStartupController(
+        val splashController = SharedSplashController(
             initializeAppSettingsUseCase = InitializeAppSettingsUseCase(repository),
             observeAppSettingsUseCase = ObserveAppSettingsUseCase(repository),
             setIntroShownUseCase = SetIntroShownUseCase(repository)
         )
+        splashController.markIntroShown()
 
+        val relaunchController = SharedStartupController(
+            initializeAppSettingsUseCase = InitializeAppSettingsUseCase(repository),
+            observeAppSettingsUseCase = ObserveAppSettingsUseCase(repository)
+        )
         relaunchController.resolveInitialDestination()
 
         assertEquals(
@@ -222,8 +236,7 @@ class SharedSplashControllerTest {
         )
         val controller = SharedStartupController(
             initializeAppSettingsUseCase = InitializeAppSettingsUseCase(repository),
-            observeAppSettingsUseCase = ObserveAppSettingsUseCase(repository),
-            setIntroShownUseCase = SetIntroShownUseCase(repository)
+            observeAppSettingsUseCase = ObserveAppSettingsUseCase(repository)
         )
 
         controller.resolveInitialDestination()
@@ -253,30 +266,54 @@ class SharedSplashControllerTest {
                 super.setIntroShown(value)
             }
         }
-        val controller = SharedStartupController(
+        val controller = SharedSplashController(
             initializeAppSettingsUseCase = InitializeAppSettingsUseCase(repository),
             observeAppSettingsUseCase = ObserveAppSettingsUseCase(repository),
             setIntroShownUseCase = SetIntroShownUseCase(repository),
             errorReporter = errorReporter
         )
+        val destinations = mutableListOf<SharedStartDestination>()
 
-        controller.resolveInitialDestination()
-        assertEquals(SharedStartupUiState.Error, controller.uiState.value)
+        controller.markIntroShown()
+        assertEquals(SharedSplashUiState.Error, controller.uiState.value)
         assertEquals(1, recordedErrors.size)
         assertFalse(repository.observeSettings().first().introShown)
 
         shouldFail = false
-        controller.resolveInitialDestination()
-        assertEquals(
-            SharedStartupUiState.Ready(SharedInitialRootDestination.SPLASH),
-            controller.uiState.value
-        )
+        controller.checkStartDestination { destinations += it }
+        assertEquals(listOf(SharedStartDestination.ONBOARDING), destinations)
         assertTrue(repository.observeSettings().first().introShown)
+        assertFalse(repository.observeSettings().first().onboardingCompleted)
+    }
+
+    @Test
+    fun `should preserve coroutine cancellation when marking intro shown`() = runTest {
+        val repository = object : FakeAppSettingsRepository(initialSettings = AppSettings()) {
+            override suspend fun setIntroShown(value: Boolean): Unit = throw CancellationException("Intro persist cancelled")
+        }
+        val controller = SharedSplashController(
+            initializeAppSettingsUseCase = InitializeAppSettingsUseCase(repository),
+            observeAppSettingsUseCase = ObserveAppSettingsUseCase(repository),
+            setIntroShownUseCase = SetIntroShownUseCase(repository)
+        )
+
+        assertFailsWith<CancellationException> {
+            controller.markIntroShown()
+        }
+        assertFalse(repository.observeSettings().first().introShown)
     }
 
     @Test
     fun `should surface error and recover on retry when reading settings fails during startup`() = runTest {
         var shouldFail = true
+        val recordedErrors = mutableListOf<Throwable>()
+        val errorReporter = object : SharedErrorReporter {
+            override fun log(message: String) = Unit
+
+            override fun recordException(throwable: Throwable) {
+                recordedErrors += throwable
+            }
+        }
         val repository = object : FakeAppSettingsRepository(initialSettings = AppSettings(onboardingCompleted = true)) {
             override fun observeSettings(): Flow<AppSettings> = if (shouldFail) {
                 flow { error("Database read failed") }
@@ -287,11 +324,12 @@ class SharedSplashControllerTest {
         val controller = SharedStartupController(
             initializeAppSettingsUseCase = InitializeAppSettingsUseCase(repository),
             observeAppSettingsUseCase = ObserveAppSettingsUseCase(repository),
-            setIntroShownUseCase = SetIntroShownUseCase(repository)
+            errorReporter = errorReporter
         )
 
         controller.resolveInitialDestination()
         assertEquals(SharedStartupUiState.Error, controller.uiState.value)
+        assertEquals(1, recordedErrors.size)
 
         shouldFail = false
         controller.resolveInitialDestination()
@@ -314,8 +352,7 @@ class SharedSplashControllerTest {
         }
         val controller = SharedStartupController(
             initializeAppSettingsUseCase = InitializeAppSettingsUseCase(repository),
-            observeAppSettingsUseCase = ObserveAppSettingsUseCase(repository),
-            setIntroShownUseCase = SetIntroShownUseCase(repository)
+            observeAppSettingsUseCase = ObserveAppSettingsUseCase(repository)
         )
 
         val firstJob = launch { controller.resolveInitialDestination() }
@@ -345,37 +382,11 @@ class SharedSplashControllerTest {
         }
         val controller = SharedStartupController(
             initializeAppSettingsUseCase = InitializeAppSettingsUseCase(repository),
-            observeAppSettingsUseCase = ObserveAppSettingsUseCase(repository),
-            setIntroShownUseCase = SetIntroShownUseCase(repository)
+            observeAppSettingsUseCase = ObserveAppSettingsUseCase(repository)
         )
 
         assertFailsWith<CancellationException> {
             controller.resolveInitialDestination()
         }
-    }
-
-    @Test
-    fun `should keep saved initial destination without re-reading settings`() = runTest {
-        var initializeCalls = 0
-        val repository = object : FakeAppSettingsRepository(initialSettings = AppSettings(introShown = true)) {
-            override suspend fun initializeSettingsIfNeeded(language: AppLanguage) {
-                initializeCalls++
-                super.initializeSettingsIfNeeded(language)
-            }
-        }
-        val controller = SharedStartupController(
-            initializeAppSettingsUseCase = InitializeAppSettingsUseCase(repository),
-            observeAppSettingsUseCase = ObserveAppSettingsUseCase(repository),
-            setIntroShownUseCase = SetIntroShownUseCase(repository),
-            initialDestination = SharedInitialRootDestination.SPLASH
-        )
-
-        controller.resolveInitialDestination()
-
-        assertEquals(
-            SharedStartupUiState.Ready(SharedInitialRootDestination.SPLASH),
-            controller.uiState.value
-        )
-        assertEquals(0, initializeCalls)
     }
 }

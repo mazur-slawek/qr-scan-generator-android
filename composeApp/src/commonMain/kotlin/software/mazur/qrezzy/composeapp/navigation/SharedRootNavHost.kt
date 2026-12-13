@@ -13,11 +13,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
@@ -60,24 +57,11 @@ fun SharedRootNavHost(
     modifier: Modifier = Modifier,
     errorReporter: SharedErrorReporter = NoOpSharedErrorReporter
 ) {
-    var savedDestinationName by rememberSaveable { mutableStateOf<String?>(null) }
-    val savedDestination = remember(savedDestinationName) {
-        savedDestinationName?.let { name ->
-            SharedInitialRootDestination.entries.firstOrNull { it.name == name }
-        }
-    }
-    val startupController = remember(
-        initializeAppSettingsUseCase,
-        observeAppSettingsUseCase,
-        setIntroShownUseCase,
-        errorReporter
-    ) {
+    val startupController = remember {
         SharedStartupController(
             initializeAppSettingsUseCase = initializeAppSettingsUseCase,
             observeAppSettingsUseCase = observeAppSettingsUseCase,
-            setIntroShownUseCase = setIntroShownUseCase,
-            errorReporter = errorReporter,
-            initialDestination = savedDestination
+            errorReporter = errorReporter
         )
     }
     val startupUiState by startupController.uiState.collectAsState()
@@ -85,11 +69,6 @@ fun SharedRootNavHost(
 
     LaunchedEffect(startupController) {
         startupController.resolveInitialDestination()
-    }
-
-    LaunchedEffect(startupUiState) {
-        val readyState = startupUiState as? SharedStartupUiState.Ready ?: return@LaunchedEffect
-        savedDestinationName = readyState.destination.name
     }
 
     when (val state = startupUiState) {
@@ -120,7 +99,9 @@ fun SharedRootNavHost(
                 },
                 initializeAppSettingsUseCase = initializeAppSettingsUseCase,
                 observeAppSettingsUseCase = observeAppSettingsUseCase,
+                setIntroShownUseCase = setIntroShownUseCase,
                 setOnboardingCompletedUseCase = setOnboardingCompletedUseCase,
+                errorReporter = errorReporter,
                 isDarkTheme = isDarkTheme,
                 homeContent = homeContent,
                 modifier = modifier
@@ -163,7 +144,9 @@ private fun SharedRootDestinationNavHost(
     startDestination: String,
     initializeAppSettingsUseCase: InitializeAppSettingsUseCase,
     observeAppSettingsUseCase: ObserveAppSettingsUseCase,
+    setIntroShownUseCase: SetIntroShownUseCase,
     setOnboardingCompletedUseCase: SetOnboardingCompletedUseCase,
+    errorReporter: SharedErrorReporter,
     isDarkTheme: Boolean,
     homeContent: @Composable () -> Unit,
     modifier: Modifier = Modifier
@@ -176,14 +159,25 @@ private fun SharedRootDestinationNavHost(
         modifier = modifier
     ) {
         composable(SharedRootRoute.Splash.route) {
-            val controller = remember(initializeAppSettingsUseCase, observeAppSettingsUseCase) {
+            val controller = remember(
+                initializeAppSettingsUseCase,
+                observeAppSettingsUseCase,
+                setIntroShownUseCase,
+                errorReporter
+            ) {
                 SharedSplashController(
                     initializeAppSettingsUseCase = initializeAppSettingsUseCase,
-                    observeAppSettingsUseCase = observeAppSettingsUseCase
+                    observeAppSettingsUseCase = observeAppSettingsUseCase,
+                    setIntroShownUseCase = setIntroShownUseCase,
+                    errorReporter = errorReporter
                 )
             }
             val uiState by controller.uiState.collectAsState()
             val scope = rememberCoroutineScope()
+
+            LaunchedEffect(controller) {
+                controller.markIntroShown()
+            }
 
             SharedSplashScreen(
                 uiState = uiState,

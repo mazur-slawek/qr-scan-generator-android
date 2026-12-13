@@ -37,9 +37,17 @@ import software.mazur.qrezzy.composeapp.platform.IosSharedSettingsPlatformServic
 import software.mazur.qrezzy.di.IosAppGraph
 import software.mazur.qrezzy.di.createIosAppGraph
 import software.mazur.qrezzy.domain.settings.model.AppLanguage
+import software.mazur.qrezzy.domain.settings.usecase.InitializeAppSettingsUseCase
+import software.mazur.qrezzy.domain.settings.usecase.ObserveAppSettingsUseCase
+import software.mazur.qrezzy.domain.settings.usecase.SetIntroShownUseCase
+import software.mazur.qrezzy.domain.settings.usecase.SetOnboardingCompletedUseCase
 
 private object IosAppContainer {
     val graph: IosAppGraph by lazy { createIosAppGraph() }
+    val initializeAppSettingsUseCase: InitializeAppSettingsUseCase by lazy { graph.initializeAppSettingsUseCase }
+    val observeAppSettingsUseCase: ObserveAppSettingsUseCase by lazy { graph.observeAppSettingsUseCase }
+    val setIntroShownUseCase: SetIntroShownUseCase by lazy { graph.setIntroShownUseCase }
+    val setOnboardingCompletedUseCase: SetOnboardingCompletedUseCase by lazy { graph.setOnboardingCompletedUseCase }
     val qrRenderer: IosSharedQrRenderer by lazy { IosSharedQrRenderer() }
     val errorReporter: IosSharedErrorReporter by lazy { IosSharedErrorReporter() }
     val scannerDependencies: SharedScannerDependencies by lazy {
@@ -162,10 +170,10 @@ private fun createMainViewController(
     }
 
     QrezzyRootApp(
-        initializeAppSettingsUseCase = graph.initializeAppSettingsUseCase,
-        observeAppSettingsUseCase = graph.observeAppSettingsUseCase,
-        setIntroShownUseCase = graph.setIntroShownUseCase,
-        setOnboardingCompletedUseCase = graph.setOnboardingCompletedUseCase,
+        initializeAppSettingsUseCase = IosAppContainer.initializeAppSettingsUseCase,
+        observeAppSettingsUseCase = IosAppContainer.observeAppSettingsUseCase,
+        setIntroShownUseCase = IosAppContainer.setIntroShownUseCase,
+        setOnboardingCompletedUseCase = IosAppContainer.setOnboardingCompletedUseCase,
         errorReporter = IosAppContainer.errorReporter,
         onThemeChanged = { theme, isDarkTheme ->
             resolvedDarkTheme = isDarkTheme
