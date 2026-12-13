@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.UIKitView
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.IntVar
 import kotlinx.cinterop.ObjCObjectVar
 import kotlinx.cinterop.alloc
 import kotlinx.cinterop.memScoped
@@ -51,11 +52,15 @@ import platform.AVFoundation.isTorchModeSupported
 import platform.AVFoundation.requestAccessForMediaType
 import platform.AVFoundation.torchMode
 import platform.CoreFoundation.CFDictionaryCreateMutable
+import platform.CoreFoundation.CFDictionaryGetValue
 import platform.CoreFoundation.CFDictionaryRef
 import platform.CoreFoundation.CFDictionarySetValue
+import platform.CoreFoundation.CFNumberGetValue
 import platform.CoreFoundation.CFRelease
+import platform.CoreFoundation.CFStringRef
 import platform.CoreFoundation.kCFBooleanFalse
 import platform.CoreFoundation.kCFBooleanTrue
+import platform.CoreFoundation.kCFNumberSInt32Type
 import platform.CoreFoundation.kCFTypeDictionaryKeyCallBacks
 import platform.CoreFoundation.kCFTypeDictionaryValueCallBacks
 import platform.CoreGraphics.CGImageRef
@@ -72,11 +77,14 @@ import platform.Foundation.NSURL
 import platform.Foundation.NSUUID
 import platform.Foundation.numberWithInt
 import platform.ImageIO.CGImagePropertyOrientation
+import platform.ImageIO.CGImageSourceCopyPropertiesAtIndex
 import platform.ImageIO.CGImageSourceCreateThumbnailAtIndex
 import platform.ImageIO.CGImageSourceCreateWithData
 import platform.ImageIO.CGImageSourceCreateWithURL
 import platform.ImageIO.CGImageSourceRef
 import platform.ImageIO.kCGImagePropertyOrientationUp
+import platform.ImageIO.kCGImagePropertyPixelHeight
+import platform.ImageIO.kCGImagePropertyPixelWidth
 import platform.ImageIO.kCGImageSourceCreateThumbnailFromImageAlways
 import platform.ImageIO.kCGImageSourceCreateThumbnailWithTransform
 import platform.ImageIO.kCGImageSourceShouldCache
@@ -295,8 +303,13 @@ class IosSharedScannerHostBindings(private val errorReporter: SharedErrorReporte
 @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
 internal object IosQrVisionDecoder {
     const val MAX_IMPORT_IMAGE_PIXEL_SIZE = 2048
+    const val FALLBACK_IMPORT_IMAGE_PIXEL_SIZE = 4096
 
-    fun decodeFromFileUrl(url: NSURL, maxPixelSize: Int = MAX_IMPORT_IMAGE_PIXEL_SIZE): SharedImageScanResult {
+    fun decodeFromFileUrl(
+        url: NSURL,
+        maxPixelSize: Int = MAX_IMPORT_IMAGE_PIXEL_SIZE,
+        fallbackMaxPixelSize: Int = FALLBACK_IMPORT_IMAGE_PIXEL_SIZE
+    ): SharedImageScanResult {
         val cfUrl = CFBridgingRetain(url)
             ?: return SharedImageScanResult.Failed(IllegalStateException("Failed to bridge selected image URL"))
         val sourceOptions = createImageSourceOptions()
@@ -304,7 +317,11 @@ internal object IosQrVisionDecoder {
             val source = CGImageSourceCreateWithURL(cfUrl.reinterpret(), sourceOptions)
                 ?: return SharedImageScanResult.Failed(IllegalStateException("Failed to open selected image file"))
             try {
-                decodeFromImageSource(source = source, maxPixelSize = maxPixelSize)
+                decodeFromImageSource(
+                    source = source,
+                    maxPixelSize = maxPixelSize,
+                    fallbackMaxPixelSize = fallbackMaxPixelSize
+                )
             } finally {
                 CFRelease(source)
             }
@@ -316,7 +333,11 @@ internal object IosQrVisionDecoder {
         }
     }
 
-    fun decodeFromImageData(data: NSData, maxPixelSize: Int = MAX_IMPORT_IMAGE_PIXEL_SIZE): SharedImageScanResult {
+    fun decodeFromImageData(
+        data: NSData,
+        maxPixelSize: Int = MAX_IMPORT_IMAGE_PIXEL_SIZE,
+        fallbackMaxPixelSize: Int = FALLBACK_IMPORT_IMAGE_PIXEL_SIZE
+    ): SharedImageScanResult {
         if (data.length.toInt() <= 0) {
             return SharedImageScanResult.Failed(IllegalStateException("Selected image data is empty"))
         }
@@ -327,7 +348,11 @@ internal object IosQrVisionDecoder {
             val source = CGImageSourceCreateWithData(cfData.reinterpret(), sourceOptions)
                 ?: return SharedImageScanResult.Failed(IllegalStateException("Failed to read selected image data"))
             try {
-                decodeFromImageSource(source = source, maxPixelSize = maxPixelSize)
+                decodeFromImageSource(
+                    source = source,
+                    maxPixelSize = maxPixelSize,
+                    fallbackMaxPixelSize = fallbackMaxPixelSize
+                )
             } finally {
                 CFRelease(source)
             }
@@ -357,7 +382,19 @@ internal object IosQrVisionDecoder {
         }
     }
 
-    private fun decodeFromImageSource(source: CGImageSourceRef, maxPixelSize: Int): SharedImageScanResult {
+    private fun decodeFromImageSource(source: CGImageSourceRef, maxPixelSize: Int, fallbackMaxPixelSize: Int): SharedImageScanResult {
+        val firstResult = decodeDownsampledPass(source = source, maxPixelSize = maxPixelSize)
+        if (firstResult != SharedImageScanResult.NoQrFound) {
+            return firstResult
+        }
+        if (fallbackMaxPixelSize <= maxPixelSize || !hasLargerSourceDimension(source = source, thresholdPx = maxPixelSize)) {
+            return firstResult
+        }
+        // First pass CGImage has already been released inside decodeDownsampledPass before allocating the bounded retry.
+        return decodeDownsampledPass(source = source, maxPixelSize = fallbackMaxPixelSize)
+    }
+
+    private fun decodeDownsampledPass(source: CGImageSourceRef, maxPixelSize: Int): SharedImageScanResult {
         val cgImage = createDownsampledCgImage(source = source, maxPixelSize = maxPixelSize)
             ?: return SharedImageScanResult.Failed(IllegalStateException("Failed to downsample selected image with ImageIO"))
         return try {
@@ -365,6 +402,34 @@ internal object IosQrVisionDecoder {
             decodeFromCgImage(cgImage = cgImage, orientation = kCGImagePropertyOrientationUp)
         } finally {
             CGImageRelease(cgImage)
+        }
+    }
+
+    private fun hasLargerSourceDimension(source: CGImageSourceRef, thresholdPx: Int): Boolean {
+        val props = CGImageSourceCopyPropertiesAtIndex(source, 0u, null) ?: return true
+        return try {
+            val width = cfDictionaryIntValue(props, kCGImagePropertyPixelWidth)
+            val height = cfDictionaryIntValue(props, kCGImagePropertyPixelHeight)
+            if (width == null || height == null) {
+                true
+            } else {
+                maxOf(width, height) > thresholdPx
+            }
+        } finally {
+            CFRelease(props)
+        }
+    }
+
+    private fun cfDictionaryIntValue(dict: CFDictionaryRef, key: CFStringRef?): Int? {
+        if (key == null) return null
+        val raw = CFDictionaryGetValue(dict, key) ?: return null
+        return memScoped {
+            val value = alloc<IntVar>()
+            if (CFNumberGetValue(raw.reinterpret(), kCFNumberSInt32Type, value.ptr)) {
+                value.value
+            } else {
+                null
+            }
         }
     }
 
@@ -428,10 +493,10 @@ internal object IosQrVisionDecoder {
             orientation = orientation,
             revisionOverride = VNDetectBarcodesRequestRevision1
         )
-        return if (revision1Fallback is SharedImageScanResult.Decoded) {
-            revision1Fallback
-        } else {
-            primary
+        return when {
+            revision1Fallback is SharedImageScanResult.Decoded -> revision1Fallback
+            primary is SharedImageScanResult.Failed && revision1Fallback == SharedImageScanResult.NoQrFound -> revision1Fallback
+            else -> primary
         }
     }
 

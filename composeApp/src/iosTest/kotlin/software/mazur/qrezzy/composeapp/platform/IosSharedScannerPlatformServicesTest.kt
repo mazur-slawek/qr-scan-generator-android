@@ -335,6 +335,83 @@ class IosSharedScannerPlatformServicesTest {
         }
     }
 
+    @Test
+    fun `should retry dense and compact QR in large photo with bounded higher-resolution pass`() = runTest {
+        val backendAvailable = IosQrRoundTripVerifier.probeDecoderBackend()
+
+        // Dense long-URL QR in a 420x420 region inside a 4096x3072 photo: 2048 px first pass misses it,
+        // bounded 4096 px retry decodes the exact payload.
+        val denseLongUrl = "https://example.com/" + "a".repeat(1100)
+        val denseQr = renderQrPayload(denseLongUrl)
+        val denseInLargePhotoUrl = createTempFileUrl("dense-in-large-photo", "jpg")
+        try {
+            writeComposedJpeg(
+                destinationUrl = denseInLargePhotoUrl,
+                canvasWidth = 4096,
+                canvasHeight = 3072,
+                qrCgImage = requireNotNull(denseQr.uiImage.CGImage),
+                qrX = 1838,
+                qrY = 1326,
+                qrSize = 420,
+                exifOrientation = EXIF_ORIENTATION_UP
+            )
+            val fallbackDownsampled = IosQrVisionDecoder.createDownsampledCgImageFromFileUrl(
+                url = denseInLargePhotoUrl,
+                maxPixelSize = IosQrVisionDecoder.FALLBACK_IMPORT_IMAGE_PIXEL_SIZE
+            )
+            assertNotNull(fallbackDownsampled)
+            try {
+                val width = CGImageGetWidth(fallbackDownsampled).toInt()
+                val height = CGImageGetHeight(fallbackDownsampled).toInt()
+                assertTrue(maxOf(width, height) <= IosQrVisionDecoder.FALLBACK_IMPORT_IMAGE_PIXEL_SIZE)
+            } finally {
+                CGImageRelease(fallbackDownsampled)
+            }
+            if (backendAvailable) {
+                // Single-pass 2048 px misses the dense QR in a 420x420 patch; two-pass production decode recovers it.
+                assertEquals(
+                    SharedImageScanResult.NoQrFound,
+                    IosQrVisionDecoder.decodeFromFileUrl(
+                        url = denseInLargePhotoUrl,
+                        maxPixelSize = IosQrVisionDecoder.MAX_IMPORT_IMAGE_PIXEL_SIZE,
+                        fallbackMaxPixelSize = IosQrVisionDecoder.MAX_IMPORT_IMAGE_PIXEL_SIZE
+                    )
+                )
+                assertEquals(
+                    SharedImageScanResult.Decoded(denseLongUrl),
+                    IosQrVisionDecoder.decodeFromFileUrl(denseInLargePhotoUrl)
+                )
+            }
+        } finally {
+            deleteTemporaryImportFile(denseInLargePhotoUrl)
+        }
+
+        // Denser small QR (224x224) inside a 4096x3072 photo recovered by the bounded 4096 px retry.
+        val compactUrl = "https://qrezzy.app/dense-small-qr?ref=ios-import-check&v=2"
+        val compactQr = renderQrPayload(compactUrl)
+        val tinyQrPhotoUrl = createTempFileUrl("tiny-qr-photo", "jpg")
+        try {
+            writeComposedJpeg(
+                destinationUrl = tinyQrPhotoUrl,
+                canvasWidth = 4096,
+                canvasHeight = 3072,
+                qrCgImage = requireNotNull(compactQr.uiImage.CGImage),
+                qrX = 1936,
+                qrY = 1424,
+                qrSize = 224,
+                exifOrientation = EXIF_ORIENTATION_UP
+            )
+            if (backendAvailable) {
+                assertEquals(
+                    SharedImageScanResult.Decoded(compactUrl),
+                    IosQrVisionDecoder.decodeFromFileUrl(tinyQrPhotoUrl)
+                )
+            }
+        } finally {
+            deleteTemporaryImportFile(tinyQrPhotoUrl)
+        }
+    }
+
     private suspend fun renderQrPayload(payload: String): IosQrPayload {
         val result = IosSharedQrRenderer().renderResult(content = payload, style = QrStyle(), sizePx = 512)
         assertTrue(result is SharedQrRenderResult.Success)
