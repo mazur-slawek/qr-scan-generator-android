@@ -14,12 +14,14 @@ import software.mazur.qrezzy.data.database.buildQrezzyDatabase
 import software.mazur.qrezzy.data.database.createQrezzyDatabaseBuilder
 import software.mazur.qrezzy.domain.settings.usecase.InitializeAppSettingsUseCase
 import software.mazur.qrezzy.domain.settings.usecase.ObserveAppSettingsUseCase
+import software.mazur.qrezzy.domain.settings.usecase.SetOnboardingCompletedUseCase
 
 @DependencyGraph(AppScope::class)
 interface AndroidAppGraph : ViewModelGraph {
     val crashReporter: CrashReporter
     val initializeAppSettingsUseCase: InitializeAppSettingsUseCase
     val observeAppSettingsUseCase: ObserveAppSettingsUseCase
+    val setOnboardingCompletedUseCase: SetOnboardingCompletedUseCase
     val qrSharingService: QrSharingService
     override val metroViewModelFactory: MetroViewModelFactory
 

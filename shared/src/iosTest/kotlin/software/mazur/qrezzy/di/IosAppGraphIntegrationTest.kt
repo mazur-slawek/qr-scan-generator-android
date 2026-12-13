@@ -2,6 +2,7 @@ package software.mazur.qrezzy.di
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -52,6 +53,35 @@ class IosAppGraphIntegrationTest {
                     assertNotNull(loadedById)
                     assertEquals(expectedQr.copy(id = savedId), loadedById)
                     assertEquals(listOf(expectedQr.copy(id = savedId)), secondGraph.qrRepository.observeAll().first())
+                } finally {
+                    secondGraph.database.close()
+                }
+            }
+        } finally {
+            removeDirectory(tempDirectory)
+        }
+    }
+
+    @Test
+    fun `should persist onboarding completion across recreated IosAppGraph instances`() = runTest {
+        val tempDirectory = createTempDirectory()
+
+        try {
+            createIosAppGraph(tempDirectory).let { firstGraph ->
+                try {
+                    firstGraph.initializeAppSettingsUseCase()
+                    assertFalse(firstGraph.observeAppSettingsUseCase().first().onboardingCompleted)
+                    firstGraph.setOnboardingCompletedUseCase(true)
+                    assertTrue(firstGraph.observeAppSettingsUseCase().first().onboardingCompleted)
+                } finally {
+                    firstGraph.database.close()
+                }
+            }
+
+            createIosAppGraph(tempDirectory).let { secondGraph ->
+                try {
+                    secondGraph.initializeAppSettingsUseCase()
+                    assertTrue(secondGraph.observeAppSettingsUseCase().first().onboardingCompleted)
                 } finally {
                     secondGraph.database.close()
                 }

@@ -1,21 +1,19 @@
 package software.mazur.qrezzy.composeapp
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.ComposeUIViewController
 import platform.Foundation.NSLog
 import platform.UIKit.UIViewController
 import software.mazur.qrezzy.composeapp.feature.history.DebugHistoryFixtureSeeder
+import software.mazur.qrezzy.composeapp.feature.history.SharedHistoryNavHost
 import software.mazur.qrezzy.di.IosAppGraph
 import software.mazur.qrezzy.di.createIosAppGraph
-import software.mazur.qrezzy.domain.qr.usecase.GetQrByIdUseCase
-import software.mazur.qrezzy.domain.qr.usecase.ObserveQrItemsUseCase
-import software.mazur.qrezzy.domain.qr.usecase.SaveQrUseCase
 
 private object IosAppContainer {
     val graph: IosAppGraph by lazy { createIosAppGraph() }
-    val observeQrItemsUseCase: ObserveQrItemsUseCase by lazy { ObserveQrItemsUseCase(graph.qrRepository) }
-    val getQrByIdUseCase: GetQrByIdUseCase by lazy { GetQrByIdUseCase(graph.qrRepository) }
-    val saveQrUseCase: SaveQrUseCase by lazy { SaveQrUseCase(graph.qrRepository) }
 }
 
 @Suppress("FunctionNaming", "ktlint:standard:function-naming")
@@ -32,19 +30,31 @@ fun DebugMainViewController(seedFixture: Boolean, hasInitialHistoryId: Boolean, 
     )
 
 private fun createMainViewController(seedDebugFixture: Boolean, initialDebugHistoryId: Long?): UIViewController = ComposeUIViewController {
+    val graph = IosAppContainer.graph
+
     if (seedDebugFixture) {
         LaunchedEffect(Unit) {
             val fixtureId = DebugHistoryFixtureSeeder.seedOnceIfMissing(
-                observeQrItemsUseCase = IosAppContainer.observeQrItemsUseCase,
-                saveQrUseCase = IosAppContainer.saveQrUseCase
+                observeQrItemsUseCase = graph.observeQrItemsUseCase,
+                saveQrUseCase = graph.saveQrUseCase
             )
             NSLog("QREZZY_DEBUG_FIXTURE_ID=$fixtureId")
         }
     }
 
-    QrezzyHistoryApp(
-        observeQrItemsUseCase = IosAppContainer.observeQrItemsUseCase,
-        getQrByIdUseCase = IosAppContainer.getQrByIdUseCase,
-        initialDebugHistoryId = initialDebugHistoryId
+    QrezzyRootApp(
+        initializeAppSettingsUseCase = graph.initializeAppSettingsUseCase,
+        observeAppSettingsUseCase = graph.observeAppSettingsUseCase,
+        setOnboardingCompletedUseCase = graph.setOnboardingCompletedUseCase,
+        homeContent = {
+            SharedHistoryNavHost(
+                observeQrItemsUseCase = graph.observeQrItemsUseCase,
+                getQrByIdUseCase = graph.getQrByIdUseCase,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .safeDrawingPadding(),
+                initialDebugHistoryId = initialDebugHistoryId
+            )
+        }
     )
 }

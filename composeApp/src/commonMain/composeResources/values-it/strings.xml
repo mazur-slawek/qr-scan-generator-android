@@ -1,8 +1,28 @@
 <resources>
     <string name="common_retry">Riprova</string>
+    <string name="button_get_started">Inizia</string>
     <string name="accessibility_back">Indietro</string>
+    <string name="accessibility_next">Avanti</string>
+    <string name="accessibility_qrezzy_logo">Logo QREZZY</string>
+    <string name="accessibility_qrezzy_slogan">Scansiona. Crea. Condividi.</string>
     <string name="accessibility_loading_history">Caricamento cronologia</string>
     <string name="accessibility_loading_qr_details">Caricamento dettagli codice QR</string>
+
+    <string name="splash_error_title">Impossibile caricare le impostazioni</string>
+    <string name="splash_error_description">Si è verificato un errore durante la lettura delle impostazioni. Riprova.</string>
+
+    <string name="onboarding_scan_title">Scansiona qualsiasi cosa</string>
+    <string name="onboarding_scan_description">Scansiona rapidamente i codici QR e ottieni le informazioni in pochi secondi.</string>
+    <string name="onboarding_generate_title">Crea il tuo QR</string>
+    <string name="onboarding_generate_description">Genera codici QR per URL, reti Wi‑Fi, contatti e molto altro con pochi tocchi.</string>
+    <string name="onboarding_history_title">Tieni traccia</string>
+    <string name="onboarding_history_description">Tutti i codici QR scansionati e generati vengono salvati nella cronologia.</string>
+    <string name="onboarding_share_title">Condividi facilmente</string>
+    <string name="onboarding_share_description">Condividi i tuoi codici QR con chi vuoi, quando vuoi, ovunque.</string>
+    <string name="onboarding_summary_title">Tutto pronto!</string>
+    <string name="onboarding_summary_description">Scansiona, crea e condividi codici QR con una semplice app.</string>
+    <string name="onboarding_save_error_title">Impossibile salvare il completamento</string>
+    <string name="onboarding_save_error_description">Si è verificato un errore durante il salvataggio dei progressi. Riprova.</string>
 
     <string name="navigation_title_history">Cronologia</string>
     <string name="navigation_subtitle_history">Sfoglia i codici QR salvati e scansionati.</string>

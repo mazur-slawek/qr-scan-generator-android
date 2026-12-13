@@ -1,8 +1,28 @@
 <resources>
     <string name="common_retry">Erneut versuchen</string>
+    <string name="button_get_started">Loslegen</string>
     <string name="accessibility_back">Zurück</string>
+    <string name="accessibility_next">Weiter</string>
+    <string name="accessibility_qrezzy_logo">QREZZY-Logo</string>
+    <string name="accessibility_qrezzy_slogan">Scannen. Erstellen. Teilen.</string>
     <string name="accessibility_loading_history">Historie wird geladen</string>
     <string name="accessibility_loading_qr_details">QR-Code-Details werden geladen</string>
+
+    <string name="splash_error_title">Einstellungen konnten nicht geladen werden</string>
+    <string name="splash_error_description">Beim Lesen deiner App-Einstellungen ist ein Fehler aufgetreten. Bitte versuche es erneut.</string>
+
+    <string name="onboarding_scan_title">Alles scannen</string>
+    <string name="onboarding_scan_description">Scanne QR-Codes schnell und erhalte die Informationen in Sekunden.</string>
+    <string name="onboarding_generate_title">Erstelle deinen QR-Code</string>
+    <string name="onboarding_generate_description">Erstelle QR-Codes für URLs, WLAN-Netzwerke, Kontakte und mehr mit nur wenigen Fingertipps.</string>
+    <string name="onboarding_history_title">Behalte den Überblick</string>
+    <string name="onboarding_history_description">Alle gescannten und erstellten QR-Codes werden in deiner Historie gespeichert.</string>
+    <string name="onboarding_share_title">Einfach teilen</string>
+    <string name="onboarding_share_description">Teile deine QR-Codes jederzeit, überall und mit jeder Person.</string>
+    <string name="onboarding_summary_title">Alles bereit!</string>
+    <string name="onboarding_summary_description">Scanne, erstelle und teile QR-Codes mit einer einfachen App.</string>
+    <string name="onboarding_save_error_title">Einführung konnte nicht gespeichert werden</string>
+    <string name="onboarding_save_error_description">Beim Speichern deines Fortschritts ist ein Fehler aufgetreten. Bitte versuche es erneut.</string>
 
     <string name="navigation_title_history">Historie</string>
     <string name="navigation_subtitle_history">Durchsuche deine gespeicherten und gescannten QR-Codes.</string>

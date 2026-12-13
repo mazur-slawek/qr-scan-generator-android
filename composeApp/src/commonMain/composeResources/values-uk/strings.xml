@@ -1,8 +1,28 @@
 <resources>
     <string name="common_retry">Спробувати ще раз</string>
+    <string name="button_get_started">Почати</string>
     <string name="accessibility_back">Назад</string>
+    <string name="accessibility_next">Далі</string>
+    <string name="accessibility_qrezzy_logo">Логотип QREZZY</string>
+    <string name="accessibility_qrezzy_slogan">Скануй. Створюй. Ділися.</string>
     <string name="accessibility_loading_history">Завантаження історії</string>
     <string name="accessibility_loading_qr_details">Завантаження деталей QR-коду</string>
+
+    <string name="splash_error_title">Не вдалося завантажити налаштування</string>
+    <string name="splash_error_description">Сталася помилка під час читання налаштувань застосунку. Спробуйте ще раз.</string>
+
+    <string name="onboarding_scan_title">Скануйте будь-що</string>
+    <string name="onboarding_scan_description">Швидко скануйте QR-коди й отримуйте інформацію за лічені секунди.</string>
+    <string name="onboarding_generate_title">Створіть свій QR</string>
+    <string name="onboarding_generate_description">Створюйте QR-коди для URL-адрес, Wi‑Fi мереж, контактів та іншого всього за кілька дотиків.</string>
+    <string name="onboarding_history_title">Зберігайте все під рукою</string>
+    <string name="onboarding_history_description">Усі відскановані та створені QR-коди зберігаються в історії.</string>
+    <string name="onboarding_share_title">Легко діліться</string>
+    <string name="onboarding_share_description">Діліться своїми QR-кодами з ким завгодно, коли завгодно й де завгодно.</string>
+    <string name="onboarding_summary_title">Усе готово!</string>
+    <string name="onboarding_summary_description">Скануйте, створюйте й діліться QR-кодами в одному простому застосунку.</string>
+    <string name="onboarding_save_error_title">Не вдалося зберегти завершення знайомства</string>
+    <string name="onboarding_save_error_description">Сталася помилка під час збереження прогресу. Спробуйте ще раз.</string>
 
     <string name="navigation_title_history">Історія</string>
     <string name="navigation_subtitle_history">Переглядайте збережені та відскановані QR-коди.</string>

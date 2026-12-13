@@ -7,20 +7,81 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    func testHistoryDetailsBackGesturePersistenceAndMissingRecordRecovery() {
-        let app = makeEnglishApp()
+    func testStartupOnboardingAndHistoryDetailsBackGesturePersistenceAndMissingRecordRecovery() {
+        // 1. Fresh install: Splash -> Onboarding -> restart before completion still routes to Onboarding.
+        let firstLaunchApp = makeEnglishApp()
+        firstLaunchApp.launch()
+        tapGetStartedFromSplash(in: firstLaunchApp)
 
-        // 1. Fresh launch with no fixture shows empty History state.
-        app.launch()
         XCTAssertTrue(
-            app.staticTexts["No QR codes saved yet"].waitForExistence(timeout: 10),
-            "Expected empty History state on fresh launch"
+            firstLaunchApp.staticTexts["Scan anything"].waitForExistence(timeout: 10),
+            "Expected Onboarding page 1 on fresh install"
         )
-        app.terminate()
+        tapNextOnboardingPage(in: firstLaunchApp)
+        XCTAssertTrue(
+            firstLaunchApp.staticTexts["Create your QR"].waitForExistence(timeout: 5),
+            "Expected Onboarding page 2 after tapping Next"
+        )
+        firstLaunchApp.terminate()
 
-        // 2. Seed deterministic fixture once, tap its row, and verify Details matches content, type, and ID.
+        // 2. Relaunch before onboarding completion: Splash must still route to Onboarding.
+        let incompleteRestartApp = makeEnglishApp()
+        incompleteRestartApp.launch()
+        tapGetStartedFromSplash(in: incompleteRestartApp)
+        XCTAssertTrue(
+            incompleteRestartApp.staticTexts["Scan anything"].waitForExistence(timeout: 10),
+            "Expected Onboarding again after restarting before completion"
+        )
+
+        // Complete all 5 onboarding pages.
+        let expectedTitles = [
+            "Create your QR",
+            "Keep track",
+            "Share easily",
+            "You're all set!"
+        ]
+        for expectedTitle in expectedTitles {
+            tapNextOnboardingPage(in: incompleteRestartApp)
+            XCTAssertTrue(
+                incompleteRestartApp.staticTexts[expectedTitle].waitForExistence(timeout: 5),
+                "Expected Onboarding page '\(expectedTitle)'"
+            )
+        }
+        tapButton(named: "Get started", in: incompleteRestartApp)
+
+        // 3. Home opens to empty History; edge-swipe back does not return to Onboarding or Splash.
+        XCTAssertTrue(
+            incompleteRestartApp.staticTexts["No QR codes saved yet"].waitForExistence(timeout: 10),
+            "Expected empty History state in Home after completing onboarding"
+        )
+        swipeBackFromLeftEdge(in: incompleteRestartApp)
+        XCTAssertTrue(
+            incompleteRestartApp.staticTexts["History"].waitForExistence(timeout: 5),
+            "Expected Home History to stay active after edge-swipe back"
+        )
+        XCTAssertFalse(
+            incompleteRestartApp.staticTexts["You're all set!"].exists,
+            "Onboarding must not remain on the back stack after completion"
+        )
+        XCTAssertEqual(incompleteRestartApp.state, .runningForeground)
+        incompleteRestartApp.terminate()
+
+        // 4. Relaunch after onboarding completion: Splash routes directly to Home (skipping Onboarding).
+        let returningUserApp = makeEnglishApp()
+        returningUserApp.launch()
+        tapGetStartedFromSplash(in: returningUserApp)
+        XCTAssertTrue(
+            returningUserApp.staticTexts["No QR codes saved yet"].waitForExistence(timeout: 10),
+            "Expected returning user to route directly to Home History"
+        )
+        XCTAssertFalse(returningUserApp.staticTexts["Scan anything"].exists)
+        returningUserApp.terminate()
+
+        // 5. Seed deterministic fixture once, enter Home via Splash, tap row, verify Details.
         let seededApp = makeEnglishApp(extraArguments: ["--qrezzy-seed-history-fixture"])
         seededApp.launch()
+        tapGetStartedFromSplash(in: seededApp)
+
         let fixtureRow = seededApp.staticTexts[fixtureContent]
         XCTAssertTrue(
             fixtureRow.waitForExistence(timeout: 10),
@@ -36,24 +97,20 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
         XCTAssertTrue(seededApp.staticTexts["#1"].exists, "Expected record ID #1 returned by save")
         XCTAssertTrue(seededApp.staticTexts[fixtureContent].exists, "Expected fixture content on Details screen")
 
-        // 3a. Visible Back control returns to History without blank screen or dismissing app.
-        let backButton = seededApp.buttons["Back"]
-        XCTAssertTrue(backButton.waitForExistence(timeout: 5), "Expected visible Back button")
-        backButton.tap()
+        // 6a. Visible Back control returns to History without blank screen or dismissing app.
+        tapButton(named: "Back", in: seededApp)
         XCTAssertTrue(
             seededApp.staticTexts["History"].waitForExistence(timeout: 5),
             "Expected History screen after tapping visible Back button"
         )
         XCTAssertEqual(seededApp.state, .runningForeground)
 
-        // 3b. Re-open Details and return via iOS left-edge swipe gesture.
+        // 6b. Re-open Details and return via iOS left-edge swipe gesture.
         XCTAssertTrue(fixtureRow.waitForExistence(timeout: 5))
         fixtureRow.tap()
         XCTAssertTrue(seededApp.staticTexts["QR Preview"].waitForExistence(timeout: 5))
 
-        let leftEdge = seededApp.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5))
-        let rightTarget = seededApp.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5))
-        leftEdge.press(forDuration: 0.05, thenDragTo: rightTarget)
+        swipeBackFromLeftEdge(in: seededApp)
 
         XCTAssertTrue(
             seededApp.staticTexts["History"].waitForExistence(timeout: 5),
@@ -62,9 +119,10 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
         XCTAssertEqual(seededApp.state, .runningForeground)
         seededApp.terminate()
 
-        // 4. Force-stop and relaunch twice with fixture trigger disabled; verify persistence and zero duplicates.
+        // 7. Force-stop and relaunch twice with fixture trigger disabled; verify persistence and zero duplicates.
         let relaunchedApp = makeEnglishApp()
         relaunchedApp.launch()
+        tapGetStartedFromSplash(in: relaunchedApp)
         let persistedRows = relaunchedApp.staticTexts.matching(identifier: fixtureContent)
         XCTAssertTrue(persistedRows.firstMatch.waitForExistence(timeout: 10))
         XCTAssertEqual(persistedRows.count, 1, "Expected exactly one persisted fixture row on first normal relaunch")
@@ -75,21 +133,21 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
 
         let secondNormalApp = makeEnglishApp()
         secondNormalApp.launch()
+        tapGetStartedFromSplash(in: secondNormalApp)
         let secondRunRows = secondNormalApp.staticTexts.matching(identifier: fixtureContent)
         XCTAssertTrue(secondRunRows.firstMatch.waitForExistence(timeout: 10))
         XCTAssertEqual(secondRunRows.count, 1, "Expected no duplicate fixture after second normal launch")
         secondNormalApp.terminate()
 
-        // 5. Missing/invalid record ID shows recoverable state and working Back action.
+        // 8. Missing/invalid record ID shows recoverable state and working Back action.
         let missingRecordApp = makeEnglishApp(extraArguments: ["--qrezzy-open-history-id=999999"])
         missingRecordApp.launch()
+        tapGetStartedFromSplash(in: missingRecordApp)
         XCTAssertTrue(
             missingRecordApp.staticTexts["QR code not found"].waitForExistence(timeout: 10),
             "Expected recoverable missing-record state"
         )
-        let backToHistoryButton = missingRecordApp.buttons["Back to History"]
-        XCTAssertTrue(backToHistoryButton.waitForExistence(timeout: 5))
-        backToHistoryButton.tap()
+        tapButton(named: "Back to History", in: missingRecordApp)
         XCTAssertTrue(
             missingRecordApp.staticTexts["History"].waitForExistence(timeout: 5),
             "Expected return to History from missing-record state"
@@ -101,5 +159,29 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"] + extraArguments
         return app
+    }
+
+    private func tapGetStartedFromSplash(in app: XCUIApplication) {
+        tapButton(named: "Get started", in: app)
+    }
+
+    private func tapNextOnboardingPage(in app: XCUIApplication) {
+        tapButton(named: "Next", in: app)
+    }
+
+    private func tapButton(named label: String, in app: XCUIApplication) {
+        let button = app.buttons[label]
+        XCTAssertTrue(button.waitForExistence(timeout: 10), "Expected button '\(label)' to exist")
+        let enabledAndHittable = NSPredicate(format: "enabled == true && hittable == true")
+        let expectation = XCTNSPredicateExpectation(predicate: enabledAndHittable, object: button)
+        let result = XCTWaiter().wait(for: [expectation], timeout: 10)
+        XCTAssertEqual(result, .completed, "Expected button '\(label)' to become enabled and hittable")
+        button.tap()
+    }
+
+    private func swipeBackFromLeftEdge(in app: XCUIApplication) {
+        let leftEdge = app.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5))
+        let rightTarget = app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5))
+        leftEdge.press(forDuration: 0.05, thenDragTo: rightTarget)
     }
 }

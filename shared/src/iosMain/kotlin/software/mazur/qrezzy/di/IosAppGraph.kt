@@ -13,13 +13,25 @@ import software.mazur.qrezzy.data.database.createQrezzyDatabaseBuilder
 import software.mazur.qrezzy.data.database.defaultIosDatabaseDirectoryPath
 import software.mazur.qrezzy.domain.common.TimeProvider
 import software.mazur.qrezzy.domain.qr.repository.QrRepository
+import software.mazur.qrezzy.domain.qr.usecase.GetQrByIdUseCase
+import software.mazur.qrezzy.domain.qr.usecase.ObserveQrItemsUseCase
+import software.mazur.qrezzy.domain.qr.usecase.SaveQrUseCase
 import software.mazur.qrezzy.domain.settings.repository.AppSettingsRepository
+import software.mazur.qrezzy.domain.settings.usecase.InitializeAppSettingsUseCase
+import software.mazur.qrezzy.domain.settings.usecase.ObserveAppSettingsUseCase
+import software.mazur.qrezzy.domain.settings.usecase.SetOnboardingCompletedUseCase
 
 @DependencyGraph(AppScope::class)
 interface IosAppGraph {
     val qrRepository: QrRepository
     val appSettingsRepository: AppSettingsRepository
     val database: QrezzyDatabase
+    val observeQrItemsUseCase: ObserveQrItemsUseCase
+    val getQrByIdUseCase: GetQrByIdUseCase
+    val saveQrUseCase: SaveQrUseCase
+    val initializeAppSettingsUseCase: InitializeAppSettingsUseCase
+    val observeAppSettingsUseCase: ObserveAppSettingsUseCase
+    val setOnboardingCompletedUseCase: SetOnboardingCompletedUseCase
 
     @Provides
     @SingleIn(AppScope::class)

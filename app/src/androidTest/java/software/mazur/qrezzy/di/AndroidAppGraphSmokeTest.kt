@@ -24,10 +24,8 @@ import software.mazur.qrezzy.feature.history.HistoryRoute
 import software.mazur.qrezzy.feature.history.HistoryViewModel
 import software.mazur.qrezzy.feature.history.details.HistoryDetailsViewModel
 import software.mazur.qrezzy.feature.home.HomeViewModel
-import software.mazur.qrezzy.feature.onboarding.OnboardingViewModel
 import software.mazur.qrezzy.feature.scanner.ScannerViewModel
 import software.mazur.qrezzy.feature.settings.SettingsViewModel
-import software.mazur.qrezzy.feature.splash.SplashViewModel
 
 @RunWith(AndroidJUnit4::class)
 class AndroidAppGraphSmokeTest {
@@ -40,12 +38,11 @@ class AndroidAppGraphSmokeTest {
         assertNotNull(appGraph.crashReporter)
         assertNotNull(appGraph.initializeAppSettingsUseCase)
         assertNotNull(appGraph.observeAppSettingsUseCase)
+        assertNotNull(appGraph.setOnboardingCompletedUseCase)
         assertNotNull(appGraph.qrSharingService)
 
         val factory = appGraph.metroViewModelFactory
         instrumentation.runOnMainSync {
-            assertNotNull(factory.create(SplashViewModel::class, CreationExtras.Empty))
-            assertNotNull(factory.create(OnboardingViewModel::class, CreationExtras.Empty))
             assertNotNull(factory.create(HomeViewModel::class, CreationExtras.Empty))
             assertNotNull(factory.create(ScannerViewModel::class, CreationExtras.Empty))
             assertNotNull(factory.create(GeneratorViewModel::class, CreationExtras.Empty))
