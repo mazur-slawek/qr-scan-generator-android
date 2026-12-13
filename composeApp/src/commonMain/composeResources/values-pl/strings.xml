@@ -278,4 +278,25 @@
     <string name="qr_input_field_placeholder_geo_longitude">Długość geograficzna</string>
     <string name="qr_input_field_placeholder_sms_phone">Numer telefonu</string>
     <string name="qr_input_field_placeholder_sms_message">Wiadomość</string>
+
+    <!-- Scanner -->
+    <string name="accessibility_torch_on">Włącz latarkę</string>
+    <string name="accessibility_torch_off">Wyłącz latarkę</string>
+    <string name="navigation_subtitle_scan">Skanuj i podglądaj kody QR natychmiast.</string>
+    <string name="scanner_action_scan">Rozpocznij skanowanie</string>
+    <string name="scanner_action_stop">Zatrzymaj skanowanie</string>
+    <string name="scanner_action_open_settings">Otwórz ustawienia</string>
+    <string name="scanner_action_select_image">Skanuj z obrazu</string>
+    <string name="scanner_popup_idle_title">Skieruj aparat na kod QR</string>
+    <string name="scanner_popup_idle_desc">Kod zostanie zeskanowany automatycznie</string>
+    <string name="scanner_popup_permission_denied_title">Wymagany dostęp do aparatu</string>
+    <string name="scanner_popup_permission_denied_desc">Zezwól na dostęp do aparatu w ustawieniach, aby skanować kody QR.</string>
+    <string name="scanner_qr_saved">Kod QR zapisano w historii</string>
+    <string name="scanner_no_qr_found_in_image">Nie znaleziono kodu QR na tym obrazie</string>
+    <string name="scanner_image_scan_failed">Nie udało się zeskanować tego obrazu</string>
+    <string name="scanner_qr_save_failed_message">Nie udało się zapisać kodu QR</string>
+    <string name="scanner_dialog_title">Wykryto kod QR!</string>
+    <string name="scanner_dialog_subtitle">Oto podgląd jego zawartości.</string>
+    <string name="scanner_camera_unavailable">Aparat nie jest dostępny na tym urządzeniu. Nadal możesz zeskanować kod QR z obrazu.</string>
+    <string name="scanner_torch_unavailable">Latarka nie jest dostępna na tym urządzeniu.</string>
 </resources>

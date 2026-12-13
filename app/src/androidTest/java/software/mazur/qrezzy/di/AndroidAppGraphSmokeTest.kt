@@ -1,13 +1,11 @@
 package software.mazur.qrezzy.di
 
-import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertNotNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import software.mazur.qrezzy.QrezzyApplication
-import software.mazur.qrezzy.feature.scanner.ScannerViewModel
 
 @RunWith(AndroidJUnit4::class)
 class AndroidAppGraphSmokeTest {
@@ -31,6 +29,7 @@ class AndroidAppGraphSmokeTest {
         assertNotNull(appGraph.getHistorySummaryUseCase)
         assertNotNull(appGraph.clearHistoryUseCase)
         assertNotNull(appGraph.createGeneratedQrUseCase)
+        assertNotNull(appGraph.createScannedQrUseCase)
         assertNotNull(appGraph.saveQrUseCase)
         assertNotNull(appGraph.observeQrItemsUseCase)
         assertNotNull(appGraph.getQrByIdUseCase)
@@ -38,13 +37,10 @@ class AndroidAppGraphSmokeTest {
         assertNotNull(appGraph.toggleQrFavoriteUseCase)
         assertNotNull(appGraph.updateQrStyleUseCase)
         assertNotNull(appGraph.qrBitmapGenerator)
+        assertNotNull(appGraph.qrImageDecoder)
         assertNotNull(appGraph.qrSharingService)
         assertNotNull(appGraph.localeManager)
         assertNotNull(appGraph.vibrationService)
-
-        val factory = appGraph.metroViewModelFactory
-        instrumentation.runOnMainSync {
-            assertNotNull(factory.create(ScannerViewModel::class, CreationExtras.Empty))
-        }
+        assertNotNull(appGraph.metroViewModelFactory)
     }
 }

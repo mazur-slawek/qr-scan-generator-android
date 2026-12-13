@@ -36,6 +36,8 @@
 	</array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>QREZZY uses the camera to scan QR codes.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>QREZZY saves generated and history QR code images to your photo library when you tap Download.</string>
 	<key>UIApplicationSceneManifest</key>

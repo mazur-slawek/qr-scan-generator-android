@@ -44,14 +44,31 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
         }
         tapButton(named: "Get started", in: incompleteRestartApp)
 
-        // 3. Home opens with shared TabBar showing migrated Generate, History, and Settings tabs; edge-swipe back stays on Home.
+        // 3. Home opens on default Scan tab with native iOS tab bar showing all four tabs; edge-swipe back stays on Home.
+        XCTAssertTrue(
+            incompleteRestartApp.staticTexts["Scan QR Code"].waitForExistence(timeout: 10),
+            "Expected Scan screen as default Home tab after completing onboarding"
+        )
+        let nativeTabBar = incompleteRestartApp.tabBars.firstMatch
+        XCTAssertTrue(nativeTabBar.waitForExistence(timeout: 5), "Expected native iOS UITabBar on Home")
+        XCTAssertTrue(nativeTabBar.buttons["Scan"].exists, "Native Scan tab must be visible on iOS")
+        XCTAssertTrue(nativeTabBar.buttons["Generate"].exists, "Native Generate tab must be visible on iOS")
+        XCTAssertTrue(nativeTabBar.buttons["History"].exists, "Native History tab must be visible on iOS")
+        XCTAssertTrue(nativeTabBar.buttons["Settings"].exists, "Native Settings tab must be visible on iOS")
+
+        // Verify simulator Scan tab handles unavailable camera cleanly and empty History links back to Scan.
+        tapButton(named: "Start Scanning", in: incompleteRestartApp)
+        XCTAssertTrue(
+            incompleteRestartApp.staticTexts["Camera is not available on this device. You can still scan a QR code from an image."]
+                .waitForExistence(timeout: 5),
+            "Expected camera unavailable feedback on iOS simulator"
+        )
+
+        tapHomeTab(named: "History", in: incompleteRestartApp)
         XCTAssertTrue(
             incompleteRestartApp.staticTexts["No QR codes saved yet"].waitForExistence(timeout: 10),
             "Expected empty History state in Home after completing onboarding"
         )
-        XCTAssertFalse(incompleteRestartApp.staticTexts["Scan"].exists, "Unmigrated Scan tab must stay hidden on iOS")
-        XCTAssertTrue(incompleteRestartApp.staticTexts["Generate"].exists, "Migrated Generate tab must be visible on iOS")
-        XCTAssertTrue(incompleteRestartApp.staticTexts["Settings"].exists, "Migrated Settings tab must be visible on iOS")
 
         swipeBackFromLeftEdge(in: incompleteRestartApp)
         XCTAssertTrue(incompleteRestartApp.staticTexts[historySubtitle].waitForExistence(timeout: 5))
@@ -63,7 +80,7 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
         let returningUserApp = makeEnglishApp()
         returningUserApp.launch()
         tapGetStartedFromSplash(in: returningUserApp)
-        XCTAssertTrue(returningUserApp.staticTexts["No QR codes saved yet"].waitForExistence(timeout: 10))
+        XCTAssertTrue(returningUserApp.staticTexts["Scan QR Code"].waitForExistence(timeout: 10))
         XCTAssertFalse(returningUserApp.staticTexts["Scan anything"].exists)
         returningUserApp.terminate()
 
@@ -71,19 +88,20 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
         let seededApp = makeEnglishApp(extraArguments: ["--qrezzy-seed-history-fixture"])
         seededApp.launch()
         tapGetStartedFromSplash(in: seededApp)
+        tapHomeTab(named: "History", in: seededApp)
 
         let fixtureRow = seededApp.staticTexts[fixtureLabel]
         XCTAssertTrue(fixtureRow.waitForExistence(timeout: 10), "Expected seeded fixture row in History")
 
-        // Source filter tabs: Scanned -> empty, Generated -> visible, All -> visible.
-        seededApp.staticTexts["Scanned"].tap()
+        // Source filter tabs (native iOS UISegmentedControl): Scanned -> empty, Generated -> visible, All -> visible.
+        tapHistoryFilterTab(named: "Scanned", in: seededApp)
         XCTAssertTrue(
             seededApp.staticTexts["No QR codes saved yet"].waitForExistence(timeout: 5),
             "Expected empty Scanned filter for generated fixture"
         )
-        seededApp.staticTexts["Generated"].tap()
+        tapHistoryFilterTab(named: "Generated", in: seededApp)
         XCTAssertTrue(fixtureRow.waitForExistence(timeout: 5), "Expected fixture under Generated tab")
-        seededApp.staticTexts["All"].tap()
+        tapHistoryFilterTab(named: "All", in: seededApp)
         XCTAssertTrue(fixtureRow.waitForExistence(timeout: 5))
 
         // Toggle favorite from History list and verify FAVORITES section appears.
@@ -133,6 +151,7 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
         let relaunchedApp = makeEnglishApp()
         relaunchedApp.launch()
         tapGetStartedFromSplash(in: relaunchedApp)
+        tapHomeTab(named: "History", in: relaunchedApp)
         XCTAssertTrue(
             relaunchedApp.staticTexts["FAVORITES"].waitForExistence(timeout: 10),
             "Expected favorite state to persist across relaunch"
@@ -163,6 +182,7 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
         let afterDeleteApp = makeEnglishApp()
         afterDeleteApp.launch()
         tapGetStartedFromSplash(in: afterDeleteApp)
+        tapHomeTab(named: "History", in: afterDeleteApp)
         XCTAssertTrue(
             afterDeleteApp.staticTexts["No QR codes saved yet"].waitForExistence(timeout: 10),
             "Expected deletion to persist across relaunch"
@@ -182,10 +202,45 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
         XCTAssertEqual(missingRecordApp.state, .runningForeground)
         missingRecordApp.terminate()
 
-        // 9. Settings tab: theme, history limit, clear history cancel/confirm, and explicit unavailable runtime handling.
+        // 9a. Live language switch (real launch without -AppleLanguages argument shadowing NSUserDefaults):
+        // Change Language -> Polish and verify native iOS tab titles update live without relaunch, then restore English.
+        let liveLanguageApp = XCUIApplication()
+        liveLanguageApp.launch()
+        tapGetStartedFromSplash(in: liveLanguageApp)
+        tapHomeTab(named: "Settings", in: liveLanguageApp)
+        XCTAssertTrue(liveLanguageApp.staticTexts["Customize your QREZZY experience."].waitForExistence(timeout: 5))
+        let languageRow = liveLanguageApp.staticTexts["Language"]
+        XCTAssertTrue(languageRow.waitForExistence(timeout: 5))
+        languageRow.tap()
+        let polishOption = liveLanguageApp.staticTexts["Polish"]
+        XCTAssertTrue(polishOption.waitForExistence(timeout: 5))
+        polishOption.tap()
+        let liveTabBar = liveLanguageApp.tabBars.firstMatch
+        XCTAssertTrue(
+            liveTabBar.buttons["Skanuj"].waitForExistence(timeout: 5),
+            "Native Scan tab title must update live to Polish without restarting the app"
+        )
+        XCTAssertTrue(liveTabBar.buttons["Generuj"].exists)
+        XCTAssertTrue(liveTabBar.buttons["Historia"].exists)
+        XCTAssertTrue(liveTabBar.buttons["Ustawienia"].exists)
+        let englishOptionInPolish = liveLanguageApp.staticTexts["Angielski"]
+        let englishOption = englishOptionInPolish.waitForExistence(timeout: 5)
+            ? englishOptionInPolish
+            : liveLanguageApp.staticTexts["English"]
+        XCTAssertTrue(englishOption.waitForExistence(timeout: 5))
+        englishOption.tap()
+        XCTAssertTrue(
+            liveTabBar.buttons["Scan"].waitForExistence(timeout: 5),
+            "Native Scan tab title must update live back to English without restarting the app"
+        )
+        XCTAssertTrue(liveTabBar.buttons["Settings"].exists)
+        liveLanguageApp.terminate()
+
+        // 9b. Settings tab: theme, history limit, clear history cancel/confirm, and explicit unavailable runtime handling.
         let settingsApp = makeEnglishApp(extraArguments: ["--qrezzy-seed-history-fixture"])
         settingsApp.launch()
         tapGetStartedFromSplash(in: settingsApp)
+        tapHomeTab(named: "History", in: settingsApp)
         XCTAssertTrue(settingsApp.staticTexts[fixtureLabel].waitForExistence(timeout: 10))
 
         tapHomeTab(named: "Settings", in: settingsApp)
@@ -260,6 +315,7 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
         let settingsRelaunchedApp = makeEnglishApp()
         settingsRelaunchedApp.launch()
         tapGetStartedFromSplash(in: settingsRelaunchedApp)
+        tapHomeTab(named: "History", in: settingsRelaunchedApp)
         XCTAssertTrue(
             settingsRelaunchedApp.staticTexts["No QR codes saved yet"].waitForExistence(timeout: 10),
             "Expected cleared history to persist across relaunch"
@@ -289,6 +345,17 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
         textInput.typeText(generatedContent)
         // Dismiss software keyboard by tapping the top header above the preview.
         settingsRelaunchedApp.staticTexts["Create QR Code"].tap()
+
+        // Verify the typed Generator draft survives switching to History and back to Generate.
+        tapHomeTab(named: "History", in: settingsRelaunchedApp)
+        XCTAssertTrue(settingsRelaunchedApp.staticTexts["No QR codes saved yet"].waitForExistence(timeout: 5))
+        tapHomeTab(named: "Generate", in: settingsRelaunchedApp)
+        XCTAssertTrue(settingsRelaunchedApp.staticTexts["Create QR Code"].waitForExistence(timeout: 5))
+        let restoredInput = settingsRelaunchedApp.textViews.firstMatch.exists
+            ? settingsRelaunchedApp.textViews.firstMatch
+            : settingsRelaunchedApp.textFields.firstMatch
+        XCTAssertTrue(restoredInput.waitForExistence(timeout: 5))
+        XCTAssertEqual(restoredInput.value as? String, generatedContent, "Generator draft must persist across tab switches")
 
         // Wait for debounced QR preview to enable Customize QR and Save QR Code.
         tapButton(named: "Customize QR", in: settingsRelaunchedApp)
@@ -335,6 +402,7 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
         let generatedRelaunchApp = makeEnglishApp()
         generatedRelaunchApp.launch()
         tapGetStartedFromSplash(in: generatedRelaunchApp)
+        tapHomeTab(named: "History", in: generatedRelaunchApp)
         XCTAssertTrue(
             generatedRelaunchApp.staticTexts[generatedContent].waitForExistence(timeout: 10),
             "Expected generated QR record to persist across relaunch"
@@ -356,10 +424,22 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
     }
 
     private func tapHomeTab(named label: String, in app: XCUIApplication) {
-        let tab = app.descendants(matching: .any)
-            .matching(NSPredicate(format: "label == %@", label))
-            .firstMatch
+        let nativeTabBar = app.tabBars.firstMatch
+        let tab = nativeTabBar.waitForExistence(timeout: 5)
+            ? nativeTabBar.buttons[label]
+            : app.descendants(matching: .any)
+                .matching(NSPredicate(format: "label == %@", label))
+                .firstMatch
         XCTAssertTrue(tab.waitForExistence(timeout: 5), "Expected Home tab '\(label)' to exist")
+        tab.tap()
+    }
+
+    private func tapHistoryFilterTab(named label: String, in app: XCUIApplication) {
+        let segmentedControl = app.segmentedControls.firstMatch
+        let tab = segmentedControl.waitForExistence(timeout: 5)
+            ? segmentedControl.buttons[label]
+            : app.staticTexts[label]
+        XCTAssertTrue(tab.waitForExistence(timeout: 5), "Expected History filter tab '\(label)' to exist")
         tab.tap()
     }
 

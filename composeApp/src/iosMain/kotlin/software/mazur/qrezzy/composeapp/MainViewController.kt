@@ -21,13 +21,18 @@ import software.mazur.qrezzy.composeapp.feature.generator.SharedGeneratorScreen
 import software.mazur.qrezzy.composeapp.feature.history.DebugHistoryFixtureSeeder
 import software.mazur.qrezzy.composeapp.feature.history.SharedHistoryDependencies
 import software.mazur.qrezzy.composeapp.feature.history.SharedHistoryNavHost
+import software.mazur.qrezzy.composeapp.feature.history.model.SharedHistoryEmptyAction
 import software.mazur.qrezzy.composeapp.feature.home.SharedHomeScreen
 import software.mazur.qrezzy.composeapp.feature.home.SharedHomeTab
+import software.mazur.qrezzy.composeapp.feature.scanner.SharedScannerDependencies
+import software.mazur.qrezzy.composeapp.feature.scanner.SharedScannerScreen
 import software.mazur.qrezzy.composeapp.feature.settings.SharedSettingsDependencies
 import software.mazur.qrezzy.composeapp.feature.settings.SharedSettingsNavHost
 import software.mazur.qrezzy.composeapp.platform.IosSharedErrorReporter
 import software.mazur.qrezzy.composeapp.platform.IosSharedQrActions
 import software.mazur.qrezzy.composeapp.platform.IosSharedQrRenderer
+import software.mazur.qrezzy.composeapp.platform.IosSharedScannerHostBindings
+import software.mazur.qrezzy.composeapp.platform.IosSharedScannerPlatformServices
 import software.mazur.qrezzy.composeapp.platform.IosSharedSettingsPlatformServices
 import software.mazur.qrezzy.di.IosAppGraph
 import software.mazur.qrezzy.di.createIosAppGraph
@@ -37,6 +42,18 @@ private object IosAppContainer {
     val graph: IosAppGraph by lazy { createIosAppGraph() }
     val qrRenderer: IosSharedQrRenderer by lazy { IosSharedQrRenderer() }
     val errorReporter: IosSharedErrorReporter by lazy { IosSharedErrorReporter() }
+    val scannerDependencies: SharedScannerDependencies by lazy {
+        SharedScannerDependencies(
+            createScannedQrUseCase = graph.createScannedQrUseCase,
+            saveQrUseCase = graph.saveQrUseCase,
+            observeAppSettingsUseCase = graph.observeAppSettingsUseCase,
+            canSaveQrUseCase = graph.canSaveQrUseCase,
+            getHistoryLimitStatusUseCase = graph.getHistoryLimitStatusUseCase,
+            platformServices = IosSharedScannerPlatformServices(),
+            hostBindings = IosSharedScannerHostBindings(errorReporter = errorReporter),
+            errorReporter = errorReporter
+        )
+    }
     val generatorDependencies: SharedGeneratorDependencies by lazy {
         SharedGeneratorDependencies(
             createGeneratedQrUseCase = graph.createGeneratedQrUseCase,
@@ -117,6 +134,7 @@ private fun createMainViewController(
     tabBarBridge: IosTabBarHostBridge?
 ): UIViewController = ComposeUIViewController {
     val graph = IosAppContainer.graph
+    val scannerDependencies = IosAppContainer.scannerDependencies
     val generatorDependencies = IosAppContainer.generatorDependencies
     val historyDependencies = IosAppContainer.historyDependencies
     val settingsDependencies = IosAppContainer.settingsDependencies
@@ -165,14 +183,21 @@ private fun createMainViewController(
                     }
                 }
             }
+
             SharedHomeScreen(
-                initialTab = SharedHomeTab.HISTORY,
+                initialTab = if (initialDebugHistoryId != null) SharedHomeTab.HISTORY else SharedHomeTab.SCAN,
                 showBottomBar = tabBarBridge == null,
                 externalTabRequests = tabBarBridge?.tabSelectionRequests,
                 onSelectedTabChanged = tabBarBridge?.let { bridge ->
                     { tab -> bridge.updateSelectedTab(tab) }
                 },
                 tabContent = mapOf(
+                    SharedHomeTab.SCAN to {
+                        SharedScannerScreen(
+                            dependencies = scannerDependencies,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    },
                     SharedHomeTab.GENERATE to {
                         SharedGeneratorScreen(
                             dependencies = generatorDependencies,
@@ -184,6 +209,12 @@ private fun createMainViewController(
                             dependencies = historyDependencies,
                             isDarkTheme = isDarkTheme,
                             modifier = Modifier.fillMaxSize(),
+                            onEmptyActionClick = { action ->
+                                when (action) {
+                                    SharedHistoryEmptyAction.Scan -> selectTab(SharedHomeTab.SCAN)
+                                    SharedHistoryEmptyAction.Generate -> selectTab(SharedHomeTab.GENERATE)
+                                }
+                            },
                             initialDebugHistoryId = initialDebugHistoryId,
                             reselectTick = reselectTick
                         )

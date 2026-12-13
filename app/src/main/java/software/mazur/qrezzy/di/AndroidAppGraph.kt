@@ -11,12 +11,14 @@ import software.mazur.qrezzy.core.common.crash.CrashReporter
 import software.mazur.qrezzy.core.common.sharing.QrSharingService
 import software.mazur.qrezzy.core.common.vibration.VibrationService
 import software.mazur.qrezzy.core.localization.QrezzyLocaleManager
+import software.mazur.qrezzy.core.qr.decoder.QrImageDecoder
 import software.mazur.qrezzy.core.qr.renderer.QrBitmapGenerator
 import software.mazur.qrezzy.data.database.QrezzyDatabase
 import software.mazur.qrezzy.data.database.buildQrezzyDatabase
 import software.mazur.qrezzy.data.database.createQrezzyDatabaseBuilder
 import software.mazur.qrezzy.domain.qr.usecase.ClearHistoryUseCase
 import software.mazur.qrezzy.domain.qr.usecase.CreateGeneratedQrUseCase
+import software.mazur.qrezzy.domain.qr.usecase.CreateScannedQrUseCase
 import software.mazur.qrezzy.domain.qr.usecase.DeleteQrItemsUseCase
 import software.mazur.qrezzy.domain.qr.usecase.GetHistorySummaryUseCase
 import software.mazur.qrezzy.domain.qr.usecase.GetQrByIdUseCase
@@ -51,6 +53,7 @@ interface AndroidAppGraph : ViewModelGraph {
     val getHistorySummaryUseCase: GetHistorySummaryUseCase
     val clearHistoryUseCase: ClearHistoryUseCase
     val createGeneratedQrUseCase: CreateGeneratedQrUseCase
+    val createScannedQrUseCase: CreateScannedQrUseCase
     val saveQrUseCase: SaveQrUseCase
     val observeQrItemsUseCase: ObserveQrItemsUseCase
     val getQrByIdUseCase: GetQrByIdUseCase
@@ -58,6 +61,7 @@ interface AndroidAppGraph : ViewModelGraph {
     val toggleQrFavoriteUseCase: ToggleQrFavoriteUseCase
     val updateQrStyleUseCase: UpdateQrStyleUseCase
     val qrBitmapGenerator: QrBitmapGenerator
+    val qrImageDecoder: QrImageDecoder
     val qrSharingService: QrSharingService
     val localeManager: QrezzyLocaleManager
     val vibrationService: VibrationService

@@ -274,4 +274,25 @@
     <string name="qr_input_field_placeholder_geo_longitude">Längengrad</string>
     <string name="qr_input_field_placeholder_sms_phone">Telefonnummer</string>
     <string name="qr_input_field_placeholder_sms_message">Nachricht</string>
+
+    <!-- Scanner -->
+    <string name="accessibility_torch_on">Taschenlampe einschalten</string>
+    <string name="accessibility_torch_off">Taschenlampe ausschalten</string>
+    <string name="navigation_subtitle_scan">Scanne und prüfe QR-Codes sofort.</string>
+    <string name="scanner_action_scan">Scannen starten</string>
+    <string name="scanner_action_stop">Scannen stoppen</string>
+    <string name="scanner_action_open_settings">Einstellungen öffnen</string>
+    <string name="scanner_action_select_image">Aus Bild scannen</string>
+    <string name="scanner_popup_idle_title">Richte die Kamera auf einen QR-Code</string>
+    <string name="scanner_popup_idle_desc">Der Code wird automatisch gescannt</string>
+    <string name="scanner_popup_permission_denied_title">Kamerazugriff erforderlich</string>
+    <string name="scanner_popup_permission_denied_desc">Erlaube den Kamerazugriff in den Einstellungen, um QR-Codes zu scannen.</string>
+    <string name="scanner_qr_saved">QR-Code in der Historie gespeichert</string>
+    <string name="scanner_no_qr_found_in_image">In diesem Bild wurde kein QR-Code gefunden</string>
+    <string name="scanner_image_scan_failed">Dieses Bild konnte nicht gescannt werden</string>
+    <string name="scanner_qr_save_failed_message">QR-Code konnte nicht gespeichert werden</string>
+    <string name="scanner_dialog_title">QR-Code erkannt!</string>
+    <string name="scanner_dialog_subtitle">Hier ist eine Vorschau des Inhalts.</string>
+    <string name="scanner_camera_unavailable">Die Kamera ist auf diesem Gerät nicht verfügbar. Du kannst weiterhin einen QR-Code aus einem Bild scannen.</string>
+    <string name="scanner_torch_unavailable">Die Taschenlampe ist auf diesem Gerät nicht verfügbar.</string>
 </resources>

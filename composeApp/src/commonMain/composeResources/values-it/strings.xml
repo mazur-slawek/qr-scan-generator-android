@@ -276,4 +276,25 @@
     <string name="qr_input_field_placeholder_geo_longitude">Longitudine</string>
     <string name="qr_input_field_placeholder_sms_phone">Numero di telefono</string>
     <string name="qr_input_field_placeholder_sms_message">Messaggio</string>
+
+    <!-- Scanner -->
+    <string name="accessibility_torch_on">Accendi la torcia</string>
+    <string name="accessibility_torch_off">Spegni la torcia</string>
+    <string name="navigation_subtitle_scan">Scansiona e visualizza i codici QR all’istante.</string>
+    <string name="scanner_action_scan">Avvia scansione</string>
+    <string name="scanner_action_stop">Interrompi scansione</string>
+    <string name="scanner_action_open_settings">Apri impostazioni</string>
+    <string name="scanner_action_select_image">Scansiona da immagine</string>
+    <string name="scanner_popup_idle_title">Punta la fotocamera verso un codice QR</string>
+    <string name="scanner_popup_idle_desc">Il codice verrà scansionato automaticamente</string>
+    <string name="scanner_popup_permission_denied_title">Accesso alla fotocamera richiesto</string>
+    <string name="scanner_popup_permission_denied_desc">Consenti l’accesso alla fotocamera nelle Impostazioni per scansionare i codici QR.</string>
+    <string name="scanner_qr_saved">Codice QR salvato nella cronologia</string>
+    <string name="scanner_no_qr_found_in_image">Nessun codice QR trovato in questa immagine</string>
+    <string name="scanner_image_scan_failed">Impossibile scansionare questa immagine</string>
+    <string name="scanner_qr_save_failed_message">Impossibile salvare il codice QR</string>
+    <string name="scanner_dialog_title">Codice QR rilevato!</string>
+    <string name="scanner_dialog_subtitle">Ecco un’anteprima del contenuto.</string>
+    <string name="scanner_camera_unavailable">La fotocamera non è disponibile su questo dispositivo. Puoi comunque scansionare un codice QR da un'immagine.</string>
+    <string name="scanner_torch_unavailable">La torcia non è disponibile su questo dispositivo.</string>
 </resources>

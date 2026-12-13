@@ -15,6 +15,7 @@ import software.mazur.qrezzy.domain.common.TimeProvider
 import software.mazur.qrezzy.domain.qr.repository.QrRepository
 import software.mazur.qrezzy.domain.qr.usecase.ClearHistoryUseCase
 import software.mazur.qrezzy.domain.qr.usecase.CreateGeneratedQrUseCase
+import software.mazur.qrezzy.domain.qr.usecase.CreateScannedQrUseCase
 import software.mazur.qrezzy.domain.qr.usecase.DeleteQrItemsUseCase
 import software.mazur.qrezzy.domain.qr.usecase.GetHistorySummaryUseCase
 import software.mazur.qrezzy.domain.qr.usecase.GetQrByIdUseCase
@@ -42,6 +43,7 @@ interface IosAppGraph {
     val observeQrItemsUseCase: ObserveQrItemsUseCase
     val getQrByIdUseCase: GetQrByIdUseCase
     val createGeneratedQrUseCase: CreateGeneratedQrUseCase
+    val createScannedQrUseCase: CreateScannedQrUseCase
     val saveQrUseCase: SaveQrUseCase
     val deleteQrItemsUseCase: DeleteQrItemsUseCase
     val toggleQrFavoriteUseCase: ToggleQrFavoriteUseCase

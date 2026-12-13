@@ -278,4 +278,25 @@
     <string name="qr_input_field_placeholder_geo_longitude">Довгота</string>
     <string name="qr_input_field_placeholder_sms_phone">Номер телефону</string>
     <string name="qr_input_field_placeholder_sms_message">Повідомлення</string>
+
+    <!-- Scanner -->
+    <string name="accessibility_torch_on">Увімкнути ліхтарик</string>
+    <string name="accessibility_torch_off">Вимкнути ліхтарик</string>
+    <string name="navigation_subtitle_scan">Скануйте й переглядайте QR-коди миттєво.</string>
+    <string name="scanner_action_scan">Почати сканування</string>
+    <string name="scanner_action_stop">Зупинити сканування</string>
+    <string name="scanner_action_open_settings">Відкрити налаштування</string>
+    <string name="scanner_action_select_image">Сканувати з зображення</string>
+    <string name="scanner_popup_idle_title">Наведіть камеру на QR-код</string>
+    <string name="scanner_popup_idle_desc">Код буде відскановано автоматично</string>
+    <string name="scanner_popup_permission_denied_title">Потрібен доступ до камери</string>
+    <string name="scanner_popup_permission_denied_desc">Дозвольте доступ до камери в налаштуваннях, щоб сканувати QR-коди.</string>
+    <string name="scanner_qr_saved">QR-код збережено в історії</string>
+    <string name="scanner_no_qr_found_in_image">На цьому зображенні не знайдено QR-коду</string>
+    <string name="scanner_image_scan_failed">Не вдалося відсканувати це зображення</string>
+    <string name="scanner_qr_save_failed_message">Не вдалося зберегти QR-код</string>
+    <string name="scanner_dialog_title">QR-код виявлено!</string>
+    <string name="scanner_dialog_subtitle">Ось попередній перегляд вмісту.</string>
+    <string name="scanner_camera_unavailable">Камера недоступна на цьому пристрої. Ви все одно можете відсканувати QR-код із зображення.</string>
+    <string name="scanner_torch_unavailable">Ліхтарик недоступний на цьому пристрої.</string>
 </resources>
