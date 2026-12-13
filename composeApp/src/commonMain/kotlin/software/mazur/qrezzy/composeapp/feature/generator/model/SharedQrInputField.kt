@@ -1,6 +1,6 @@
-package software.mazur.qrezzy.feature.generator.model
+package software.mazur.qrezzy.composeapp.feature.generator.model
 
-enum class QrInputField {
+enum class SharedQrInputField {
     Text,
     Url,
     Phone,

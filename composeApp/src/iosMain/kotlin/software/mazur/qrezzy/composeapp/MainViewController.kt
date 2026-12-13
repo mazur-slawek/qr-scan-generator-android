@@ -16,6 +16,8 @@ import org.jetbrains.compose.resources.stringResource
 import platform.Foundation.NSLog
 import platform.UIKit.UIViewController
 import software.mazur.brutalkit.BrutalAccents
+import software.mazur.qrezzy.composeapp.feature.generator.SharedGeneratorDependencies
+import software.mazur.qrezzy.composeapp.feature.generator.SharedGeneratorScreen
 import software.mazur.qrezzy.composeapp.feature.history.DebugHistoryFixtureSeeder
 import software.mazur.qrezzy.composeapp.feature.history.SharedHistoryDependencies
 import software.mazur.qrezzy.composeapp.feature.history.SharedHistoryNavHost
@@ -33,7 +35,19 @@ import software.mazur.qrezzy.domain.settings.model.AppLanguage
 
 private object IosAppContainer {
     val graph: IosAppGraph by lazy { createIosAppGraph() }
+    val qrRenderer: IosSharedQrRenderer by lazy { IosSharedQrRenderer() }
     val errorReporter: IosSharedErrorReporter by lazy { IosSharedErrorReporter() }
+    val generatorDependencies: SharedGeneratorDependencies by lazy {
+        SharedGeneratorDependencies(
+            createGeneratedQrUseCase = graph.createGeneratedQrUseCase,
+            saveQrUseCase = graph.saveQrUseCase,
+            observeAppSettingsUseCase = graph.observeAppSettingsUseCase,
+            canSaveQrUseCase = graph.canSaveQrUseCase,
+            getHistoryLimitStatusUseCase = graph.getHistoryLimitStatusUseCase,
+            qrRenderer = qrRenderer,
+            errorReporter = errorReporter
+        )
+    }
     val historyDependencies: SharedHistoryDependencies by lazy {
         SharedHistoryDependencies(
             observeQrItemsUseCase = graph.observeQrItemsUseCase,
@@ -41,7 +55,7 @@ private object IosAppContainer {
             deleteQrItemsUseCase = graph.deleteQrItemsUseCase,
             toggleQrFavoriteUseCase = graph.toggleQrFavoriteUseCase,
             updateQrStyleUseCase = graph.updateQrStyleUseCase,
-            qrRenderer = IosSharedQrRenderer(),
+            qrRenderer = qrRenderer,
             qrActions = IosSharedQrActions(),
             errorReporter = errorReporter
         )
@@ -58,7 +72,7 @@ private object IosAppContainer {
             getHistorySummaryUseCase = graph.getHistorySummaryUseCase,
             clearHistoryUseCase = graph.clearHistoryUseCase,
             platformServices = IosSharedSettingsPlatformServices(),
-            errorReporter = IosSharedErrorReporter()
+            errorReporter = errorReporter
         )
     }
 }
@@ -103,6 +117,7 @@ private fun createMainViewController(
     tabBarBridge: IosTabBarHostBridge?
 ): UIViewController = ComposeUIViewController {
     val graph = IosAppContainer.graph
+    val generatorDependencies = IosAppContainer.generatorDependencies
     val historyDependencies = IosAppContainer.historyDependencies
     val settingsDependencies = IosAppContainer.settingsDependencies
 
@@ -158,6 +173,12 @@ private fun createMainViewController(
                     { tab -> bridge.updateSelectedTab(tab) }
                 },
                 tabContent = mapOf(
+                    SharedHomeTab.GENERATE to {
+                        SharedGeneratorScreen(
+                            dependencies = generatorDependencies,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    },
                     SharedHomeTab.HISTORY to {
                         SharedHistoryNavHost(
                             dependencies = historyDependencies,

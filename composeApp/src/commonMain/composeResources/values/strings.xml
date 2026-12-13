@@ -251,4 +251,32 @@
     <string name="settings_external_link_unavailable">Could not open link on this device.</string>
     <string name="settings_clear_history_error">Could not clear history.</string>
     <string name="settings_read_error">Could not load settings.</string>
+
+    <!-- Generator -->
+    <string name="navigation_subtitle_generate">Generate custom QR codes in seconds.</string>
+    <string name="generator_select_qr_type">Select QR code type</string>
+    <string name="generator_enter_data">Enter data to generate a QR code</string>
+    <string name="generator_save_qr_code">Save QR Code</string>
+    <string name="generator_qr_saved_message">QR code saved</string>
+    <string name="generator_qr_save_failed_message">Could not save QR code</string>
+    <string name="generator_qr_cannot_encode">Couldn't generate a QR code for this content. Try shortening it or lowering the error correction level.</string>
+    <string name="generator_qr_generation_failed">Something went wrong while generating this QR code.</string>
+    <string name="qr_input_field_error_max_length">Maximum length is %1$d characters</string>
+    <string name="qr_input_field_placeholder_text">Text</string>
+    <string name="qr_input_field_placeholder_url">URL</string>
+    <string name="qr_input_field_placeholder_phone">Phone number</string>
+    <string name="qr_input_field_placeholder_email_address">Email</string>
+    <string name="qr_input_field_placeholder_email_subject">Subject</string>
+    <string name="qr_input_field_placeholder_email_body">Message</string>
+    <string name="qr_input_field_placeholder_wifi_ssid">Network name (SSID)</string>
+    <string name="qr_input_field_placeholder_wifi_password">Password</string>
+    <string name="qr_input_field_placeholder_contact_first_name">First name</string>
+    <string name="qr_input_field_placeholder_contact_last_name">Last name</string>
+    <string name="qr_input_field_placeholder_contact_phone">Phone</string>
+    <string name="qr_input_field_placeholder_contact_email">Email</string>
+    <string name="qr_input_field_placeholder_contact_company">Company</string>
+    <string name="qr_input_field_placeholder_geo_latitude">Latitude</string>
+    <string name="qr_input_field_placeholder_geo_longitude">Longitude</string>
+    <string name="qr_input_field_placeholder_sms_phone">Phone number</string>
+    <string name="qr_input_field_placeholder_sms_message">Message</string>
 </resources>

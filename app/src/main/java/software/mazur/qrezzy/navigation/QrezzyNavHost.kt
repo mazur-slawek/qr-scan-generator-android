@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import software.mazur.qrezzy.QrezzyApplication
+import software.mazur.qrezzy.composeapp.feature.generator.SharedGeneratorScreen
 import software.mazur.qrezzy.composeapp.feature.history.SharedHistoryNavHost
 import software.mazur.qrezzy.composeapp.feature.history.model.SharedHistoryEmptyAction
 import software.mazur.qrezzy.composeapp.feature.home.SharedHomeScreen
@@ -13,7 +14,7 @@ import software.mazur.qrezzy.composeapp.navigation.SharedRootNavHost
 import software.mazur.qrezzy.domain.settings.usecase.InitializeAppSettingsUseCase
 import software.mazur.qrezzy.domain.settings.usecase.ObserveAppSettingsUseCase
 import software.mazur.qrezzy.domain.settings.usecase.SetOnboardingCompletedUseCase
-import software.mazur.qrezzy.feature.generator.GeneratorScreen
+import software.mazur.qrezzy.feature.generator.createAndroidSharedGeneratorDependencies
 import software.mazur.qrezzy.feature.history.createAndroidSharedHistoryDependencies
 import software.mazur.qrezzy.feature.scanner.ScannerScreen
 import software.mazur.qrezzy.feature.settings.createAndroidSharedSettingsDependencies
@@ -37,6 +38,10 @@ fun QrezzyNavHost(
 @Composable
 private fun AndroidHomeScreen(isDarkTheme: Boolean) {
     val context = LocalContext.current
+    val generatorDependencies = remember(context) {
+        val appGraph = (context.applicationContext as QrezzyApplication).appGraph
+        createAndroidSharedGeneratorDependencies(appGraph = appGraph, context = context)
+    }
     val historyDependencies = remember(context) {
         val appGraph = (context.applicationContext as QrezzyApplication).appGraph
         createAndroidSharedHistoryDependencies(appGraph = appGraph, context = context)
@@ -50,7 +55,7 @@ private fun AndroidHomeScreen(isDarkTheme: Boolean) {
         initialTab = SharedHomeTab.SCAN,
         tabContent = mapOf(
             SharedHomeTab.SCAN to { ScannerScreen() },
-            SharedHomeTab.GENERATE to { GeneratorScreen() },
+            SharedHomeTab.GENERATE to { SharedGeneratorScreen(dependencies = generatorDependencies) },
             SharedHomeTab.HISTORY to {
                 SharedHistoryNavHost(
                     dependencies = historyDependencies,

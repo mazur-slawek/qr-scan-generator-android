@@ -11,6 +11,8 @@ import com.google.zxing.qrcode.encoder.ByteMatrix
 import com.google.zxing.qrcode.encoder.Encoder
 import dev.zacsweers.metro.Inject
 import java.util.EnumMap
+import kotlin.math.ceil
+import kotlin.math.floor
 import kotlinx.coroutines.CancellationException
 import software.mazur.qrezzy.domain.qr.model.style.QrPatternStyle
 import software.mazur.qrezzy.domain.qr.model.style.QrStyle
@@ -58,11 +60,16 @@ class QrBitmapGenerator {
         for (x in 0 until matrixWidth) {
             for (y in 0 until matrixHeight) {
                 if (matrix.get(x, y).toInt() == 1) {
+                    val effectiveStyle = if (isFinderPatternModule(x = x, y = y, width = matrixWidth, height = matrixHeight)) {
+                        QrPatternStyle.SQUARE
+                    } else {
+                        style.patternStyle
+                    }
                     canvas.drawQrModule(
                         left = startX + x * moduleSize,
                         top = startY + y * moduleSize,
                         size = moduleSize,
-                        patternStyle = style.patternStyle,
+                        patternStyle = effectiveStyle,
                         paint = paint
                     )
                 }
@@ -71,10 +78,17 @@ class QrBitmapGenerator {
         return bitmap
     }
 
+    private fun isFinderPatternModule(x: Int, y: Int, width: Int, height: Int): Boolean {
+        val inTopLeft = x < FINDER_PATTERN_SIZE && y < FINDER_PATTERN_SIZE
+        val inTopRight = x >= width - FINDER_PATTERN_SIZE && y < FINDER_PATTERN_SIZE
+        val inBottomLeft = x < FINDER_PATTERN_SIZE && y >= height - FINDER_PATTERN_SIZE
+        return inTopLeft || inTopRight || inBottomLeft
+    }
+
     private fun Canvas.drawQrModule(left: Float, top: Float, size: Float, patternStyle: QrPatternStyle, paint: Paint) {
         when (patternStyle) {
             QrPatternStyle.SQUARE -> {
-                drawRect(left, top, left + size, top + size, paint)
+                drawRect(floor(left), floor(top), ceil(left + size), ceil(top + size), paint)
             }
 
             QrPatternStyle.DOTS -> {
@@ -99,7 +113,8 @@ class QrBitmapGenerator {
 
     private companion object {
         const val DEFAULT_SIZE = 512
-        const val DEFAULT_MARGIN = 2
+        const val DEFAULT_MARGIN = 4
+        const val FINDER_PATTERN_SIZE = 7
         const val DEFAULT_CHARACTER_SET = "UTF-8"
         const val DOT_RADIUS_FACTOR = 0.38f
         const val ROUNDED_INSET_FACTOR = 0.08f

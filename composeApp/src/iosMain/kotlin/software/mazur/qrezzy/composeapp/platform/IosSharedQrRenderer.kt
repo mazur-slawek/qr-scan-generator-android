@@ -6,6 +6,7 @@ import kotlin.math.floor
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.skia.Image
@@ -35,21 +36,38 @@ import software.mazur.qrezzy.domain.qr.model.style.QrStyle
 
 @OptIn(ExperimentalForeignApi::class)
 class IosSharedQrRenderer : SharedQrRenderer {
-    override suspend fun render(content: String, style: QrStyle, sizePx: Int): SharedQrRenderedImage? = withContext(Dispatchers.Default) {
-        val trimmed = content.trim()
-        if (trimmed.isBlank()) return@withContext null
+    override suspend fun render(content: String, style: QrStyle, sizePx: Int): SharedQrRenderedImage? =
+        (renderResult(content = content, style = style, sizePx = sizePx) as? SharedQrRenderResult.Success)?.image
 
-        val matrix = IosQrMatrixEncoder.encode(content = trimmed, errorCorrection = style.errorCorrection) ?: return@withContext null
-        val uiImage = drawStyledQrImage(matrix = matrix, sizePx = sizePx, style = style) ?: return@withContext null
-        val pngData = UIImagePNGRepresentation(uiImage) ?: return@withContext null
-        val pngBytes = pngData.toByteArray()
-        if (pngBytes.isEmpty()) return@withContext null
+    override suspend fun renderResult(content: String, style: QrStyle, sizePx: Int): SharedQrRenderResult =
+        withContext(Dispatchers.Default) {
+            val trimmed = content.trim()
+            if (trimmed.isBlank()) return@withContext SharedQrRenderResult.Blank
 
-        SharedQrRenderedImage(
-            imageBitmap = Image.makeFromEncoded(pngBytes).toComposeImageBitmap(),
-            platformPayload = IosQrPayload(uiImage = uiImage, pngData = pngData)
-        )
-    }
+            try {
+                val matrix = IosQrMatrixEncoder.encode(content = trimmed, errorCorrection = style.errorCorrection)
+                    ?: return@withContext SharedQrRenderResult.CannotEncode
+                val uiImage = drawStyledQrImage(matrix = matrix, sizePx = sizePx, style = style)
+                    ?: return@withContext SharedQrRenderResult.Failed(IllegalStateException("Failed to draw QR image"))
+                val pngData = UIImagePNGRepresentation(uiImage)
+                    ?: return@withContext SharedQrRenderResult.Failed(IllegalStateException("Failed to encode QR PNG"))
+                val pngBytes = pngData.toByteArray()
+                if (pngBytes.isEmpty()) {
+                    return@withContext SharedQrRenderResult.Failed(IllegalStateException("Encoded QR PNG is empty"))
+                }
+
+                SharedQrRenderResult.Success(
+                    SharedQrRenderedImage(
+                        imageBitmap = Image.makeFromEncoded(pngBytes).toComposeImageBitmap(),
+                        platformPayload = IosQrPayload(uiImage = uiImage, pngData = pngData)
+                    )
+                )
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (error: Throwable) {
+                SharedQrRenderResult.Failed(error)
+            }
+        }
 
     private fun drawStyledQrImage(matrix: QrBitMatrix, sizePx: Int, style: QrStyle): UIImage? {
         val colorSpace = CGColorSpaceCreateDeviceRGB() ?: return null
@@ -97,9 +115,21 @@ class IosSharedQrRenderer : SharedQrRenderer {
                 if (!matrix.isDark(x = x, y = y)) continue
                 val left = startX + x * moduleSize
                 val bottom = sizePx.toDouble() - (startY + (y + 1) * moduleSize)
-                drawQrModule(left = left, bottom = bottom, size = moduleSize, patternStyle = style.patternStyle)
+                val effectiveStyle = if (isFinderPatternModule(x = x, y = y, width = matrix.width, height = matrix.height)) {
+                    QrPatternStyle.SQUARE
+                } else {
+                    style.patternStyle
+                }
+                drawQrModule(left = left, bottom = bottom, size = moduleSize, patternStyle = effectiveStyle)
             }
         }
+    }
+
+    private fun isFinderPatternModule(x: Int, y: Int, width: Int, height: Int): Boolean {
+        val inTopLeft = x < FINDER_PATTERN_SIZE && y < FINDER_PATTERN_SIZE
+        val inTopRight = x >= width - FINDER_PATTERN_SIZE && y < FINDER_PATTERN_SIZE
+        val inBottomLeft = x < FINDER_PATTERN_SIZE && y >= height - FINDER_PATTERN_SIZE
+        return inTopLeft || inTopRight || inBottomLeft
     }
 
     private fun CGContextRef.setArgbFillColor(argb: Long) {
@@ -154,6 +184,7 @@ class IosSharedQrRenderer : SharedQrRenderer {
 
     private companion object {
         const val DEFAULT_MARGIN = 4
+        const val FINDER_PATTERN_SIZE = 7
         const val BITS_PER_COMPONENT = 8
         const val BYTES_PER_PIXEL = 4
         const val BYTE_MASK = 0xFF

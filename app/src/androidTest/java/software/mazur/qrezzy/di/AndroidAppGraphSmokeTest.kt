@@ -7,7 +7,6 @@ import org.junit.Assert.assertNotNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import software.mazur.qrezzy.QrezzyApplication
-import software.mazur.qrezzy.feature.generator.GeneratorViewModel
 import software.mazur.qrezzy.feature.scanner.ScannerViewModel
 
 @RunWith(AndroidJUnit4::class)
@@ -27,9 +26,12 @@ class AndroidAppGraphSmokeTest {
         assertNotNull(appGraph.setAutoSaveScansUseCase)
         assertNotNull(appGraph.setVibrationEnabledUseCase)
         assertNotNull(appGraph.setHistoryLimitUseCase)
+        assertNotNull(appGraph.canSaveQrUseCase)
         assertNotNull(appGraph.getHistoryLimitStatusUseCase)
         assertNotNull(appGraph.getHistorySummaryUseCase)
         assertNotNull(appGraph.clearHistoryUseCase)
+        assertNotNull(appGraph.createGeneratedQrUseCase)
+        assertNotNull(appGraph.saveQrUseCase)
         assertNotNull(appGraph.observeQrItemsUseCase)
         assertNotNull(appGraph.getQrByIdUseCase)
         assertNotNull(appGraph.deleteQrItemsUseCase)
@@ -43,7 +45,6 @@ class AndroidAppGraphSmokeTest {
         val factory = appGraph.metroViewModelFactory
         instrumentation.runOnMainSync {
             assertNotNull(factory.create(ScannerViewModel::class, CreationExtras.Empty))
-            assertNotNull(factory.create(GeneratorViewModel::class, CreationExtras.Empty))
         }
     }
 }

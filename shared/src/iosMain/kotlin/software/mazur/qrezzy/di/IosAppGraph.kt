@@ -14,6 +14,7 @@ import software.mazur.qrezzy.data.database.defaultIosDatabaseDirectoryPath
 import software.mazur.qrezzy.domain.common.TimeProvider
 import software.mazur.qrezzy.domain.qr.repository.QrRepository
 import software.mazur.qrezzy.domain.qr.usecase.ClearHistoryUseCase
+import software.mazur.qrezzy.domain.qr.usecase.CreateGeneratedQrUseCase
 import software.mazur.qrezzy.domain.qr.usecase.DeleteQrItemsUseCase
 import software.mazur.qrezzy.domain.qr.usecase.GetHistorySummaryUseCase
 import software.mazur.qrezzy.domain.qr.usecase.GetQrByIdUseCase
@@ -22,6 +23,7 @@ import software.mazur.qrezzy.domain.qr.usecase.SaveQrUseCase
 import software.mazur.qrezzy.domain.qr.usecase.ToggleQrFavoriteUseCase
 import software.mazur.qrezzy.domain.qr.usecase.UpdateQrStyleUseCase
 import software.mazur.qrezzy.domain.settings.repository.AppSettingsRepository
+import software.mazur.qrezzy.domain.settings.usecase.CanSaveQrUseCase
 import software.mazur.qrezzy.domain.settings.usecase.GetHistoryLimitStatusUseCase
 import software.mazur.qrezzy.domain.settings.usecase.InitializeAppSettingsUseCase
 import software.mazur.qrezzy.domain.settings.usecase.ObserveAppSettingsUseCase
@@ -39,6 +41,7 @@ interface IosAppGraph {
     val database: QrezzyDatabase
     val observeQrItemsUseCase: ObserveQrItemsUseCase
     val getQrByIdUseCase: GetQrByIdUseCase
+    val createGeneratedQrUseCase: CreateGeneratedQrUseCase
     val saveQrUseCase: SaveQrUseCase
     val deleteQrItemsUseCase: DeleteQrItemsUseCase
     val toggleQrFavoriteUseCase: ToggleQrFavoriteUseCase
@@ -53,6 +56,7 @@ interface IosAppGraph {
     val setAutoSaveScansUseCase: SetAutoSaveScansUseCase
     val setVibrationEnabledUseCase: SetVibrationEnabledUseCase
     val setHistoryLimitUseCase: SetHistoryLimitUseCase
+    val canSaveQrUseCase: CanSaveQrUseCase
     val getHistoryLimitStatusUseCase: GetHistoryLimitStatusUseCase
 
     @Provides

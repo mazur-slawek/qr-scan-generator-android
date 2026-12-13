@@ -16,12 +16,15 @@ import software.mazur.qrezzy.data.database.QrezzyDatabase
 import software.mazur.qrezzy.data.database.buildQrezzyDatabase
 import software.mazur.qrezzy.data.database.createQrezzyDatabaseBuilder
 import software.mazur.qrezzy.domain.qr.usecase.ClearHistoryUseCase
+import software.mazur.qrezzy.domain.qr.usecase.CreateGeneratedQrUseCase
 import software.mazur.qrezzy.domain.qr.usecase.DeleteQrItemsUseCase
 import software.mazur.qrezzy.domain.qr.usecase.GetHistorySummaryUseCase
 import software.mazur.qrezzy.domain.qr.usecase.GetQrByIdUseCase
 import software.mazur.qrezzy.domain.qr.usecase.ObserveQrItemsUseCase
+import software.mazur.qrezzy.domain.qr.usecase.SaveQrUseCase
 import software.mazur.qrezzy.domain.qr.usecase.ToggleQrFavoriteUseCase
 import software.mazur.qrezzy.domain.qr.usecase.UpdateQrStyleUseCase
+import software.mazur.qrezzy.domain.settings.usecase.CanSaveQrUseCase
 import software.mazur.qrezzy.domain.settings.usecase.GetHistoryLimitStatusUseCase
 import software.mazur.qrezzy.domain.settings.usecase.InitializeAppSettingsUseCase
 import software.mazur.qrezzy.domain.settings.usecase.ObserveAppSettingsUseCase
@@ -43,9 +46,12 @@ interface AndroidAppGraph : ViewModelGraph {
     val setAutoSaveScansUseCase: SetAutoSaveScansUseCase
     val setVibrationEnabledUseCase: SetVibrationEnabledUseCase
     val setHistoryLimitUseCase: SetHistoryLimitUseCase
+    val canSaveQrUseCase: CanSaveQrUseCase
     val getHistoryLimitStatusUseCase: GetHistoryLimitStatusUseCase
     val getHistorySummaryUseCase: GetHistorySummaryUseCase
     val clearHistoryUseCase: ClearHistoryUseCase
+    val createGeneratedQrUseCase: CreateGeneratedQrUseCase
+    val saveQrUseCase: SaveQrUseCase
     val observeQrItemsUseCase: ObserveQrItemsUseCase
     val getQrByIdUseCase: GetQrByIdUseCase
     val deleteQrItemsUseCase: DeleteQrItemsUseCase

@@ -250,4 +250,32 @@
     <string name="settings_external_link_unavailable">Не вдалося відкрити посилання на цьому пристрої.</string>
     <string name="settings_clear_history_error">Не вдалося очистити історію.</string>
     <string name="settings_read_error">Не вдалося завантажити налаштування.</string>
+
+    <!-- Generator -->
+    <string name="navigation_subtitle_generate">Створюйте власні QR-коди за секунди.</string>
+    <string name="generator_select_qr_type">Виберіть тип QR-коду</string>
+    <string name="generator_enter_data">Введіть дані, щоб створити QR-код</string>
+    <string name="generator_save_qr_code">Зберегти QR-код</string>
+    <string name="generator_qr_saved_message">QR-код збережено</string>
+    <string name="generator_qr_save_failed_message">Не вдалося зберегти QR-код</string>
+    <string name="generator_qr_cannot_encode">Не вдалося створити QR-код для цього вмісту. Спробуйте скоротити текст або знизити рівень корекції помилок.</string>
+    <string name="generator_qr_generation_failed">Під час створення цього QR-коду сталася помилка.</string>
+    <string name="qr_input_field_error_max_length">Максимальна довжина — %1$d символів</string>
+    <string name="qr_input_field_placeholder_text">Текст</string>
+    <string name="qr_input_field_placeholder_url">URL</string>
+    <string name="qr_input_field_placeholder_phone">Номер телефону</string>
+    <string name="qr_input_field_placeholder_email_address">Email</string>
+    <string name="qr_input_field_placeholder_email_subject">Тема</string>
+    <string name="qr_input_field_placeholder_email_body">Повідомлення</string>
+    <string name="qr_input_field_placeholder_wifi_ssid">Назва мережі (SSID)</string>
+    <string name="qr_input_field_placeholder_wifi_password">Пароль</string>
+    <string name="qr_input_field_placeholder_contact_first_name">Імʼя</string>
+    <string name="qr_input_field_placeholder_contact_last_name">Прізвище</string>
+    <string name="qr_input_field_placeholder_contact_phone">Телефон</string>
+    <string name="qr_input_field_placeholder_contact_email">Email</string>
+    <string name="qr_input_field_placeholder_contact_company">Компанія</string>
+    <string name="qr_input_field_placeholder_geo_latitude">Широта</string>
+    <string name="qr_input_field_placeholder_geo_longitude">Довгота</string>
+    <string name="qr_input_field_placeholder_sms_phone">Номер телефону</string>
+    <string name="qr_input_field_placeholder_sms_message">Повідомлення</string>
 </resources>

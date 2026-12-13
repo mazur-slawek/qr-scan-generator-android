@@ -44,13 +44,13 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
         }
         tapButton(named: "Get started", in: incompleteRestartApp)
 
-        // 3. Home opens with shared TabBar showing enabled History tab only; edge-swipe back stays on Home.
+        // 3. Home opens with shared TabBar showing migrated Generate, History, and Settings tabs; edge-swipe back stays on Home.
         XCTAssertTrue(
             incompleteRestartApp.staticTexts["No QR codes saved yet"].waitForExistence(timeout: 10),
             "Expected empty History state in Home after completing onboarding"
         )
         XCTAssertFalse(incompleteRestartApp.staticTexts["Scan"].exists, "Unmigrated Scan tab must stay hidden on iOS")
-        XCTAssertFalse(incompleteRestartApp.staticTexts["Generate"].exists, "Unmigrated Generate tab must stay hidden on iOS")
+        XCTAssertTrue(incompleteRestartApp.staticTexts["Generate"].exists, "Migrated Generate tab must be visible on iOS")
         XCTAssertTrue(incompleteRestartApp.staticTexts["Settings"].exists, "Migrated Settings tab must be visible on iOS")
 
         swipeBackFromLeftEdge(in: incompleteRestartApp)
@@ -269,6 +269,76 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
         let persistedLimit = settingsRelaunchedApp.staticTexts["50"]
         scrollToElement(persistedLimit, in: settingsRelaunchedApp)
         XCTAssertTrue(persistedLimit.exists)
+
+        // 10. Generate tab: enter non-ASCII text, customize style, save QR, open in History Details, share, and verify persistence.
+        let generatedContent = "QREZZY Gen Zażółć"
+        tapHomeTab(named: "Generate", in: settingsRelaunchedApp)
+        XCTAssertTrue(
+            settingsRelaunchedApp.staticTexts["Create QR Code"].waitForExistence(timeout: 5),
+            "Expected Create QR Code screen on Generate tab"
+        )
+        let saveQrButton = settingsRelaunchedApp.buttons["Save QR Code"]
+        XCTAssertTrue(saveQrButton.waitForExistence(timeout: 5))
+        XCTAssertFalse(saveQrButton.isEnabled, "Save QR Code must be disabled for blank input")
+
+        let textInput = settingsRelaunchedApp.textViews.firstMatch.exists
+            ? settingsRelaunchedApp.textViews.firstMatch
+            : settingsRelaunchedApp.textFields.firstMatch
+        XCTAssertTrue(textInput.waitForExistence(timeout: 5), "Expected QR text input field")
+        textInput.tap()
+        textInput.typeText(generatedContent)
+        // Dismiss software keyboard by tapping the top header above the preview.
+        settingsRelaunchedApp.staticTexts["Create QR Code"].tap()
+
+        // Wait for debounced QR preview to enable Customize QR and Save QR Code.
+        tapButton(named: "Customize QR", in: settingsRelaunchedApp)
+        let patternStyleLabel = settingsRelaunchedApp.staticTexts["Pattern style"]
+        XCTAssertTrue(patternStyleLabel.waitForExistence(timeout: 5))
+        settingsRelaunchedApp.staticTexts["Rounded"].tap()
+        let qrColorLabel = settingsRelaunchedApp.staticTexts["QR color"]
+        if qrColorLabel.exists {
+            patternStyleLabel.press(forDuration: 0.05, thenDragTo: qrColorLabel)
+        }
+        let lowErrorCorrection = settingsRelaunchedApp.staticTexts["Low (7%)"]
+        XCTAssertTrue(lowErrorCorrection.waitForExistence(timeout: 5))
+        lowErrorCorrection.tap()
+        tapButton(named: "Apply", in: settingsRelaunchedApp)
+
+        let createQrHeader = settingsRelaunchedApp.staticTexts["Create QR Code"]
+        if createQrHeader.waitForExistence(timeout: 5) {
+            createQrHeader.tap()
+        }
+        scrollToElement(saveQrButton, in: settingsRelaunchedApp)
+        tapButton(named: "Save QR Code", in: settingsRelaunchedApp)
+        XCTAssertTrue(
+            settingsRelaunchedApp.staticTexts["QR code saved"].waitForExistence(timeout: 5),
+            "Expected QR code saved feedback after saving generated QR"
+        )
+
+        // Verify newly generated QR appears in History, opens Details with exact content, and launches Share sheet.
+        tapHomeTab(named: "History", in: settingsRelaunchedApp)
+        let generatedRow = settingsRelaunchedApp.staticTexts[generatedContent]
+        XCTAssertTrue(generatedRow.waitForExistence(timeout: 10), "Expected generated QR row in History")
+        generatedRow.tap()
+        XCTAssertTrue(settingsRelaunchedApp.staticTexts["QR Preview"].waitForExistence(timeout: 5))
+        XCTAssertTrue(settingsRelaunchedApp.staticTexts[generatedContent].exists)
+
+        let shareButton = settingsRelaunchedApp.buttons["Share QR Code"]
+        scrollToElement(shareButton, in: settingsRelaunchedApp)
+        shareButton.tap()
+        let closeShareButton = settingsRelaunchedApp.buttons["Close"]
+        if closeShareButton.waitForExistence(timeout: 5) {
+            closeShareButton.tap()
+        }
+        settingsRelaunchedApp.terminate()
+
+        let generatedRelaunchApp = makeEnglishApp()
+        generatedRelaunchApp.launch()
+        tapGetStartedFromSplash(in: generatedRelaunchApp)
+        XCTAssertTrue(
+            generatedRelaunchApp.staticTexts[generatedContent].waitForExistence(timeout: 10),
+            "Expected generated QR record to persist across relaunch"
+        )
     }
 
     private func makeEnglishApp(extraArguments: [String] = []) -> XCUIApplication {
@@ -304,7 +374,8 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
     }
 
     private func scrollToElement(_ element: XCUIElement, in app: XCUIApplication) {
-        for _ in 0..<5 where !element.isHittable {
+        let safeBottomY = app.frame.height - 130
+        for _ in 0..<5 where !element.isHittable || element.frame.maxY > safeBottomY {
             app.swipeUp()
         }
         XCTAssertTrue(element.waitForExistence(timeout: 5))
