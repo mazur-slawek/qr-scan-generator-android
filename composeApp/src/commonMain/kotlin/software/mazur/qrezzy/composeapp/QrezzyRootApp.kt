@@ -23,6 +23,7 @@ import software.mazur.qrezzy.domain.settings.model.AppSettings
 import software.mazur.qrezzy.domain.settings.model.AppTheme
 import software.mazur.qrezzy.domain.settings.usecase.InitializeAppSettingsUseCase
 import software.mazur.qrezzy.domain.settings.usecase.ObserveAppSettingsUseCase
+import software.mazur.qrezzy.domain.settings.usecase.SetIntroShownUseCase
 import software.mazur.qrezzy.domain.settings.usecase.SetOnboardingCompletedUseCase
 
 @Suppress("TooGenericExceptionCaught", "LongParameterList")
@@ -30,6 +31,7 @@ import software.mazur.qrezzy.domain.settings.usecase.SetOnboardingCompletedUseCa
 fun QrezzyRootApp(
     initializeAppSettingsUseCase: InitializeAppSettingsUseCase,
     observeAppSettingsUseCase: ObserveAppSettingsUseCase,
+    setIntroShownUseCase: SetIntroShownUseCase,
     setOnboardingCompletedUseCase: SetOnboardingCompletedUseCase,
     homeContent: @Composable (isDarkTheme: Boolean) -> Unit,
     modifier: Modifier = Modifier,
@@ -79,10 +81,12 @@ fun QrezzyRootApp(
             SharedRootNavHost(
                 initializeAppSettingsUseCase = initializeAppSettingsUseCase,
                 observeAppSettingsUseCase = observeAppSettingsUseCase,
+                setIntroShownUseCase = setIntroShownUseCase,
                 setOnboardingCompletedUseCase = setOnboardingCompletedUseCase,
                 isDarkTheme = isDarkTheme,
                 homeContent = { homeContent(isDarkTheme) },
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier.fillMaxSize(),
+                errorReporter = errorReporter
             )
         }
     }

@@ -25,6 +25,11 @@ class AppSettingsRepositoryImpl(private val dao: AppSettingsDao) : AppSettingsRe
         dao.insertIfMissing(AppSettingsEntity(language = language))
     }
 
+    override suspend fun setIntroShown(value: Boolean) {
+        ensureSettingsExist()
+        dao.setIntroShown(value)
+    }
+
     override suspend fun setOnboardingCompleted(value: Boolean) {
         ensureSettingsExist()
         dao.setOnboardingCompleted(value)

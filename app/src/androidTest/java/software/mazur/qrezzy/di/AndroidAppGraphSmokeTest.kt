@@ -18,6 +18,7 @@ class AndroidAppGraphSmokeTest {
         assertNotNull(appGraph.crashReporter)
         assertNotNull(appGraph.initializeAppSettingsUseCase)
         assertNotNull(appGraph.observeAppSettingsUseCase)
+        assertNotNull(appGraph.setIntroShownUseCase)
         assertNotNull(appGraph.setOnboardingCompletedUseCase)
         assertNotNull(appGraph.setAppLanguageUseCase)
         assertNotNull(appGraph.setAppThemeUseCase)

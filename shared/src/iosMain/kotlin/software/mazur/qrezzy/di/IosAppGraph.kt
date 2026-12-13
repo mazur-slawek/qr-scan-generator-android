@@ -32,6 +32,7 @@ import software.mazur.qrezzy.domain.settings.usecase.SetAppLanguageUseCase
 import software.mazur.qrezzy.domain.settings.usecase.SetAppThemeUseCase
 import software.mazur.qrezzy.domain.settings.usecase.SetAutoSaveScansUseCase
 import software.mazur.qrezzy.domain.settings.usecase.SetHistoryLimitUseCase
+import software.mazur.qrezzy.domain.settings.usecase.SetIntroShownUseCase
 import software.mazur.qrezzy.domain.settings.usecase.SetOnboardingCompletedUseCase
 import software.mazur.qrezzy.domain.settings.usecase.SetVibrationEnabledUseCase
 
@@ -52,6 +53,7 @@ interface IosAppGraph {
     val clearHistoryUseCase: ClearHistoryUseCase
     val initializeAppSettingsUseCase: InitializeAppSettingsUseCase
     val observeAppSettingsUseCase: ObserveAppSettingsUseCase
+    val setIntroShownUseCase: SetIntroShownUseCase
     val setOnboardingCompletedUseCase: SetOnboardingCompletedUseCase
     val setAppLanguageUseCase: SetAppLanguageUseCase
     val setAppThemeUseCase: SetAppThemeUseCase

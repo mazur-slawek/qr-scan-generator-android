@@ -10,6 +10,7 @@ import software.mazur.qrezzy.domain.settings.model.HistoryLimit
 data class AppSettingsEntity(
     @PrimaryKey val id: Int = DEFAULT_ID,
     val onboardingCompleted: Boolean = false,
+    val introShown: Boolean = false,
     val language: AppLanguage = AppLanguage.ENGLISH,
     val theme: AppTheme = AppTheme.SYSTEM,
     val autoSaveScans: Boolean = false,

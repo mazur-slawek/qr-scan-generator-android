@@ -70,6 +70,10 @@ class IosAppGraphIntegrationTest {
             createIosAppGraph(tempDirectory).let { firstGraph ->
                 try {
                     firstGraph.initializeAppSettingsUseCase()
+                    assertFalse(firstGraph.observeAppSettingsUseCase().first().introShown)
+                    assertFalse(firstGraph.observeAppSettingsUseCase().first().onboardingCompleted)
+                    firstGraph.setIntroShownUseCase(true)
+                    assertTrue(firstGraph.observeAppSettingsUseCase().first().introShown)
                     assertFalse(firstGraph.observeAppSettingsUseCase().first().onboardingCompleted)
                     firstGraph.setOnboardingCompletedUseCase(true)
                     assertTrue(firstGraph.observeAppSettingsUseCase().first().onboardingCompleted)
@@ -81,7 +85,9 @@ class IosAppGraphIntegrationTest {
             createIosAppGraph(tempDirectory).let { secondGraph ->
                 try {
                     secondGraph.initializeAppSettingsUseCase()
-                    assertTrue(secondGraph.observeAppSettingsUseCase().first().onboardingCompleted)
+                    val persisted = secondGraph.observeAppSettingsUseCase().first()
+                    assertTrue(persisted.introShown)
+                    assertTrue(persisted.onboardingCompleted)
                 } finally {
                     secondGraph.database.close()
                 }

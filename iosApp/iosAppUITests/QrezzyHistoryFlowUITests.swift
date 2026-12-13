@@ -10,7 +10,7 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
     }
 
     func testStartupOnboardingAndFullHistoryDetailsFlowPersistenceAndRecovery() {
-        // 1. Fresh install: Splash -> Onboarding -> restart before completion still routes to Onboarding.
+        // 1. Fresh install: Splash -> Onboarding -> complete onboarding -> Home (Scan tab).
         let firstLaunchApp = makeEnglishApp()
         firstLaunchApp.launch()
         tapGetStartedFromSplash(in: firstLaunchApp)
@@ -19,37 +19,21 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
             firstLaunchApp.staticTexts["Scan anything"].waitForExistence(timeout: 10),
             "Expected Onboarding page 1 on fresh install"
         )
-        tapNextOnboardingPage(in: firstLaunchApp)
-        XCTAssertTrue(
-            firstLaunchApp.staticTexts["Create your QR"].waitForExistence(timeout: 5),
-            "Expected Onboarding page 2 after tapping Next"
-        )
-        firstLaunchApp.terminate()
-
-        // 2. Relaunch before onboarding completion: Splash must still route to Onboarding.
-        let incompleteRestartApp = makeEnglishApp()
-        incompleteRestartApp.launch()
-        tapGetStartedFromSplash(in: incompleteRestartApp)
-        XCTAssertTrue(
-            incompleteRestartApp.staticTexts["Scan anything"].waitForExistence(timeout: 10),
-            "Expected Onboarding again after restarting before completion"
-        )
-
         for expectedTitle in ["Create your QR", "Keep track", "Share easily", "You're all set!"] {
-            tapNextOnboardingPage(in: incompleteRestartApp)
+            tapNextOnboardingPage(in: firstLaunchApp)
             XCTAssertTrue(
-                incompleteRestartApp.staticTexts[expectedTitle].waitForExistence(timeout: 5),
+                firstLaunchApp.staticTexts[expectedTitle].waitForExistence(timeout: 5),
                 "Expected Onboarding page '\(expectedTitle)'"
             )
         }
-        tapButton(named: "Get started", in: incompleteRestartApp)
+        tapButton(named: "Get started", in: firstLaunchApp)
 
-        // 3. Home opens on default Scan tab with native iOS tab bar showing all four tabs; edge-swipe back stays on Home.
+        // 2. Home opens on default Scan tab with native iOS tab bar showing all four tabs; edge-swipe back stays on Home.
         XCTAssertTrue(
-            incompleteRestartApp.staticTexts["Scan QR Code"].waitForExistence(timeout: 10),
+            firstLaunchApp.staticTexts["Scan QR Code"].waitForExistence(timeout: 10),
             "Expected Scan screen as default Home tab after completing onboarding"
         )
-        let nativeTabBar = incompleteRestartApp.tabBars.firstMatch
+        let nativeTabBar = firstLaunchApp.tabBars.firstMatch
         XCTAssertTrue(nativeTabBar.waitForExistence(timeout: 5), "Expected native iOS UITabBar on Home")
         XCTAssertTrue(nativeTabBar.buttons["Scan"].exists, "Native Scan tab must be visible on iOS")
         XCTAssertTrue(nativeTabBar.buttons["Generate"].exists, "Native Generate tab must be visible on iOS")
@@ -57,37 +41,38 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
         XCTAssertTrue(nativeTabBar.buttons["Settings"].exists, "Native Settings tab must be visible on iOS")
 
         // Verify simulator Scan tab handles unavailable camera cleanly and empty History links back to Scan.
-        tapButton(named: "Start Scanning", in: incompleteRestartApp)
+        tapButton(named: "Start Scanning", in: firstLaunchApp)
         XCTAssertTrue(
-            incompleteRestartApp.staticTexts["Camera is not available on this device. You can still scan a QR code from an image."]
+            firstLaunchApp.staticTexts["Camera is not available on this device. You can still scan a QR code from an image."]
                 .waitForExistence(timeout: 5),
             "Expected camera unavailable feedback on iOS simulator"
         )
 
-        tapHomeTab(named: "History", in: incompleteRestartApp)
+        tapHomeTab(named: "History", in: firstLaunchApp)
         XCTAssertTrue(
-            incompleteRestartApp.staticTexts["No QR codes saved yet"].waitForExistence(timeout: 10),
+            firstLaunchApp.staticTexts["No QR codes saved yet"].waitForExistence(timeout: 10),
             "Expected empty History state in Home after completing onboarding"
         )
 
-        swipeBackFromLeftEdge(in: incompleteRestartApp)
-        XCTAssertTrue(incompleteRestartApp.staticTexts[historySubtitle].waitForExistence(timeout: 5))
-        XCTAssertFalse(incompleteRestartApp.staticTexts["You're all set!"].exists)
-        XCTAssertEqual(incompleteRestartApp.state, .runningForeground)
-        incompleteRestartApp.terminate()
+        swipeBackFromLeftEdge(in: firstLaunchApp)
+        XCTAssertTrue(firstLaunchApp.staticTexts[historySubtitle].waitForExistence(timeout: 5))
+        XCTAssertFalse(firstLaunchApp.staticTexts["You're all set!"].exists)
+        XCTAssertFalse(firstLaunchApp.buttons["Get started"].exists)
+        XCTAssertEqual(firstLaunchApp.state, .runningForeground)
+        firstLaunchApp.terminate()
 
-        // 4. Relaunch after onboarding completion: Splash routes directly to Home (skipping Onboarding).
+        // 3. Subsequent cold launch: opens straight on Home (Scan tab), skipping both Splash and Onboarding.
         let returningUserApp = makeEnglishApp()
         returningUserApp.launch()
-        tapGetStartedFromSplash(in: returningUserApp)
         XCTAssertTrue(returningUserApp.staticTexts["Scan QR Code"].waitForExistence(timeout: 10))
+        XCTAssertFalse(returningUserApp.buttons["Get started"].exists)
         XCTAssertFalse(returningUserApp.staticTexts["Scan anything"].exists)
         returningUserApp.terminate()
 
-        // 5. Seed deterministic fixture once, verify source tabs, favorites, Details, customization, and navigation.
+        // 4. Seed deterministic fixture once, verify source tabs, favorites, Details, customization, and navigation.
         let seededApp = makeEnglishApp(extraArguments: ["--qrezzy-seed-history-fixture"])
         seededApp.launch()
-        tapGetStartedFromSplash(in: seededApp)
+        XCTAssertTrue(seededApp.staticTexts["Scan QR Code"].waitForExistence(timeout: 10))
         tapHomeTab(named: "History", in: seededApp)
 
         let fixtureRow = seededApp.staticTexts[fixtureLabel]
@@ -147,10 +132,10 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
         XCTAssertFalse(seededApp.staticTexts["QR Preview"].exists)
         seededApp.terminate()
 
-        // 6. Relaunch with fixture disabled: verify favorite + record persisted with zero duplicates.
+        // 5. Relaunch with fixture disabled: verify favorite + record persisted with zero duplicates.
         let relaunchedApp = makeEnglishApp()
         relaunchedApp.launch()
-        tapGetStartedFromSplash(in: relaunchedApp)
+        XCTAssertTrue(relaunchedApp.staticTexts["Scan QR Code"].waitForExistence(timeout: 10))
         tapHomeTab(named: "History", in: relaunchedApp)
         XCTAssertTrue(
             relaunchedApp.staticTexts["FAVORITES"].waitForExistence(timeout: 10),
@@ -181,7 +166,7 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
 
         let afterDeleteApp = makeEnglishApp()
         afterDeleteApp.launch()
-        tapGetStartedFromSplash(in: afterDeleteApp)
+        XCTAssertTrue(afterDeleteApp.staticTexts["Scan QR Code"].waitForExistence(timeout: 10))
         tapHomeTab(named: "History", in: afterDeleteApp)
         XCTAssertTrue(
             afterDeleteApp.staticTexts["No QR codes saved yet"].waitForExistence(timeout: 10),
@@ -189,10 +174,9 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
         )
         afterDeleteApp.terminate()
 
-        // 8. Missing/invalid record ID shows recoverable state and working Back action.
+        // 7. Missing/invalid record ID shows recoverable state and working Back action.
         let missingRecordApp = makeEnglishApp(extraArguments: ["--qrezzy-open-history-id=999999"])
         missingRecordApp.launch()
-        tapGetStartedFromSplash(in: missingRecordApp)
         XCTAssertTrue(
             missingRecordApp.staticTexts["QR code not found"].waitForExistence(timeout: 10),
             "Expected recoverable missing-record state"
@@ -202,11 +186,11 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
         XCTAssertEqual(missingRecordApp.state, .runningForeground)
         missingRecordApp.terminate()
 
-        // 9a. Live language switch (real launch without -AppleLanguages argument shadowing NSUserDefaults):
+        // 8a. Live language switch (real launch without -AppleLanguages argument shadowing NSUserDefaults):
         // Change Language -> Polish and verify native iOS tab titles update live without relaunch, then restore English.
         let liveLanguageApp = XCUIApplication()
         liveLanguageApp.launch()
-        tapGetStartedFromSplash(in: liveLanguageApp)
+        XCTAssertTrue(liveLanguageApp.staticTexts["Scan QR Code"].waitForExistence(timeout: 10))
         tapHomeTab(named: "Settings", in: liveLanguageApp)
         XCTAssertTrue(liveLanguageApp.staticTexts["Customize your QREZZY experience."].waitForExistence(timeout: 5))
         let languageRow = liveLanguageApp.staticTexts["Language"]
@@ -236,10 +220,10 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
         XCTAssertTrue(liveTabBar.buttons["Settings"].exists)
         liveLanguageApp.terminate()
 
-        // 9b. Settings tab: theme, history limit, clear history cancel/confirm, and explicit unavailable runtime handling.
+        // 8b. Settings tab: theme, history limit, clear history cancel/confirm, and explicit unavailable runtime handling.
         let settingsApp = makeEnglishApp(extraArguments: ["--qrezzy-seed-history-fixture"])
         settingsApp.launch()
-        tapGetStartedFromSplash(in: settingsApp)
+        XCTAssertTrue(settingsApp.staticTexts["Scan QR Code"].waitForExistence(timeout: 10))
         tapHomeTab(named: "History", in: settingsApp)
         XCTAssertTrue(settingsApp.staticTexts[fixtureLabel].waitForExistence(timeout: 10))
 
@@ -314,7 +298,7 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
         // Relaunch and confirm Theme=Dark, History Limit=50, and cleared History survived restart.
         let settingsRelaunchedApp = makeEnglishApp()
         settingsRelaunchedApp.launch()
-        tapGetStartedFromSplash(in: settingsRelaunchedApp)
+        XCTAssertTrue(settingsRelaunchedApp.staticTexts["Scan QR Code"].waitForExistence(timeout: 10))
         tapHomeTab(named: "History", in: settingsRelaunchedApp)
         XCTAssertTrue(
             settingsRelaunchedApp.staticTexts["No QR codes saved yet"].waitForExistence(timeout: 10),
@@ -401,7 +385,7 @@ final class QrezzyHistoryFlowUITests: XCTestCase {
 
         let generatedRelaunchApp = makeEnglishApp()
         generatedRelaunchApp.launch()
-        tapGetStartedFromSplash(in: generatedRelaunchApp)
+        XCTAssertTrue(generatedRelaunchApp.staticTexts["Scan QR Code"].waitForExistence(timeout: 10))
         tapHomeTab(named: "History", in: generatedRelaunchApp)
         XCTAssertTrue(
             generatedRelaunchApp.staticTexts[generatedContent].waitForExistence(timeout: 10),

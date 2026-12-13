@@ -9,6 +9,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -50,6 +51,7 @@ class QrezzyDatabaseAndroidUpgradeTest {
                 assertEquals(
                     AppSettings(
                         onboardingCompleted = true,
+                        introShown = true,
                         language = AppLanguage.POLISH,
                         theme = AppTheme.DARK,
                         autoSaveScans = true,
@@ -81,7 +83,35 @@ class QrezzyDatabaseAndroidUpgradeTest {
     }
 
     @Test
-    fun shouldMigrateLegacyAndroidV1DatabaseThroughV4InRoomKmp() = runBlocking {
+    fun shouldKeepIntroUnshownWhenMigratingV4DatabaseWithoutCompletedOnboarding() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        deleteExistingDatabase(context)
+
+        try {
+            seedLegacyAndroidV4Database(context = context, onboardingCompleted = false)
+
+            val database = buildQrezzyDatabase(createQrezzyDatabaseBuilder(context, TEST_DATABASE_NAME))
+            try {
+                val settingsRepository = AppSettingsRepositoryImpl(database.appSettingsDao())
+                val settings = settingsRepository.observeSettings().first()
+                assertFalse(settings.onboardingCompleted)
+                assertFalse(settings.introShown)
+
+                settingsRepository.setIntroShown(true)
+
+                val updated = settingsRepository.observeSettings().first()
+                assertTrue(updated.introShown)
+                assertFalse(updated.onboardingCompleted)
+            } finally {
+                database.close()
+            }
+        } finally {
+            deleteExistingDatabase(context)
+        }
+    }
+
+    @Test
+    fun shouldMigrateLegacyAndroidV1DatabaseThroughV5InRoomKmp() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         deleteExistingDatabase(context)
 
@@ -118,8 +148,8 @@ class QrezzyDatabaseAndroidUpgradeTest {
         }
     }
 
-    private fun seedLegacyAndroidV4Database(context: Context) {
-        seedLegacyAndroidDatabase(context = context, version = QrezzyDatabase.DATABASE_VERSION) { db ->
+    private fun seedLegacyAndroidV4Database(context: Context, onboardingCompleted: Boolean = true) {
+        seedLegacyAndroidDatabase(context = context, version = 4) { db ->
             db.execSQL(
                 """CREATE TABLE IF NOT EXISTS `qr` (
                     `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
@@ -162,11 +192,12 @@ class QrezzyDatabaseAndroidUpgradeTest {
                 )
                 """.trimIndent()
             )
+            val onboardingValue = if (onboardingCompleted) 1 else 0
             db.execSQL(
                 """INSERT INTO app_settings (
                     id, onboardingCompleted, language, theme,
                     autoSaveScans, vibrationEnabled, historyLimit
-                ) VALUES (1, 1, 'POLISH', 'DARK', 1, 0, 'ITEMS_500')
+                ) VALUES (1, $onboardingValue, 'POLISH', 'DARK', 1, 0, 'ITEMS_500')
                 """.trimIndent()
             )
         }

@@ -49,3 +49,14 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
         )
     }
 }
+
+val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            """ALTER TABLE app_settings ADD COLUMN introShown INTEGER NOT NULL DEFAULT 0""".trimIndent()
+        )
+        connection.execSQL(
+            """UPDATE app_settings SET introShown = 1 WHERE onboardingCompleted = 1""".trimIndent()
+        )
+    }
+}

@@ -12,27 +12,35 @@ import software.mazur.qrezzy.composeapp.feature.home.SharedHomeTab
 import software.mazur.qrezzy.composeapp.feature.scanner.SharedScannerScreen
 import software.mazur.qrezzy.composeapp.feature.settings.SharedSettingsNavHost
 import software.mazur.qrezzy.composeapp.navigation.SharedRootNavHost
+import software.mazur.qrezzy.composeapp.platform.NoOpSharedErrorReporter
+import software.mazur.qrezzy.composeapp.platform.SharedErrorReporter
 import software.mazur.qrezzy.domain.settings.usecase.InitializeAppSettingsUseCase
 import software.mazur.qrezzy.domain.settings.usecase.ObserveAppSettingsUseCase
+import software.mazur.qrezzy.domain.settings.usecase.SetIntroShownUseCase
 import software.mazur.qrezzy.domain.settings.usecase.SetOnboardingCompletedUseCase
 import software.mazur.qrezzy.feature.generator.createAndroidSharedGeneratorDependencies
 import software.mazur.qrezzy.feature.history.createAndroidSharedHistoryDependencies
 import software.mazur.qrezzy.feature.scanner.createAndroidSharedScannerDependencies
 import software.mazur.qrezzy.feature.settings.createAndroidSharedSettingsDependencies
 
+@Suppress("LongParameterList")
 @Composable
 fun QrezzyNavHost(
     initializeAppSettingsUseCase: InitializeAppSettingsUseCase,
     observeAppSettingsUseCase: ObserveAppSettingsUseCase,
+    setIntroShownUseCase: SetIntroShownUseCase,
     setOnboardingCompletedUseCase: SetOnboardingCompletedUseCase,
-    isDarkTheme: Boolean
+    isDarkTheme: Boolean,
+    errorReporter: SharedErrorReporter = NoOpSharedErrorReporter
 ) {
     SharedRootNavHost(
         initializeAppSettingsUseCase = initializeAppSettingsUseCase,
         observeAppSettingsUseCase = observeAppSettingsUseCase,
+        setIntroShownUseCase = setIntroShownUseCase,
         setOnboardingCompletedUseCase = setOnboardingCompletedUseCase,
         isDarkTheme = isDarkTheme,
-        homeContent = { AndroidHomeScreen(isDarkTheme = isDarkTheme) }
+        homeContent = { AndroidHomeScreen(isDarkTheme = isDarkTheme) },
+        errorReporter = errorReporter
     )
 }
 
