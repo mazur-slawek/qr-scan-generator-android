@@ -14,9 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.painterResource
 import software.mazur.brutalkit.BrutalAnimatedStars
+import software.mazur.brutalkit.resources.BrutalResources
+import software.mazur.brutalkit.resources.qr_frame
 import software.mazur.qrezzy.composeapp.platform.SharedScannerHostBindings
-import software.mazur.qrezzy.composeapp.resources.QrezzyRes
-import software.mazur.qrezzy.composeapp.resources.qr_frame
 
 @Suppress("LongParameterList")
 @Composable
@@ -55,7 +55,7 @@ fun SharedScannerPreview(
                 Image(
                     modifier = Modifier.width(maxWidth * SharedScannerPreviewDefaults.FOCUS_INDICATOR_WIDTH_RATIO),
                     contentDescription = null,
-                    painter = painterResource(QrezzyRes.drawable.qr_frame)
+                    painter = painterResource(BrutalResources.drawable.qr_frame)
                 )
             }
         }

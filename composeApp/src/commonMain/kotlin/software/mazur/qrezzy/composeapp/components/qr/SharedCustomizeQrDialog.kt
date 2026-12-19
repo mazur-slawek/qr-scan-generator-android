@@ -44,6 +44,10 @@ import software.mazur.brutalkit.BrutalTopBar
 import software.mazur.brutalkit.BrutalTopBarButton
 import software.mazur.brutalkit.resources.BrutalResources
 import software.mazur.brutalkit.resources.ic_close
+import software.mazur.brutalkit.resources.qr_dots
+import software.mazur.brutalkit.resources.qr_error_correction
+import software.mazur.brutalkit.resources.qr_rounded
+import software.mazur.brutalkit.resources.qr_square
 import software.mazur.qrezzy.composeapp.resources.QrezzyRes
 import software.mazur.qrezzy.composeapp.resources.common_close
 import software.mazur.qrezzy.composeapp.resources.customize_qr_apply
@@ -64,11 +68,7 @@ import software.mazur.qrezzy.composeapp.resources.customize_qr_reset
 import software.mazur.qrezzy.composeapp.resources.customize_qr_save
 import software.mazur.qrezzy.composeapp.resources.customize_qr_subtitle
 import software.mazur.qrezzy.composeapp.resources.customize_qr_title
-import software.mazur.qrezzy.composeapp.resources.dots
-import software.mazur.qrezzy.composeapp.resources.qr_error_correction
 import software.mazur.qrezzy.composeapp.resources.qrezzy_sparkles
-import software.mazur.qrezzy.composeapp.resources.rounded
-import software.mazur.qrezzy.composeapp.resources.square
 import software.mazur.qrezzy.domain.qr.model.style.QrErrorCorrection
 import software.mazur.qrezzy.domain.qr.model.style.QrPatternStyle
 import software.mazur.qrezzy.domain.qr.model.style.QrStyle
@@ -266,19 +266,19 @@ private fun CustomizeQrPatternSelector(selectedPatternStyle: QrPatternStyle, onP
             horizontalArrangement = Arrangement.spacedBy(SharedCustomizeQrDialogDefaults.Selector.spacing)
         ) {
             CustomizeQrOption(
-                iconRes = QrezzyRes.drawable.square,
+                iconRes = BrutalResources.drawable.qr_square,
                 titleRes = QrezzyRes.string.customize_qr_pattern_square,
                 isSelected = selectedPatternStyle == QrPatternStyle.SQUARE,
                 onClick = { onPatternStyleSelected(QrPatternStyle.SQUARE) }
             )
             CustomizeQrOption(
-                iconRes = QrezzyRes.drawable.rounded,
+                iconRes = BrutalResources.drawable.qr_rounded,
                 titleRes = QrezzyRes.string.customize_qr_pattern_rounded,
                 isSelected = selectedPatternStyle == QrPatternStyle.ROUNDED,
                 onClick = { onPatternStyleSelected(QrPatternStyle.ROUNDED) }
             )
             CustomizeQrOption(
-                iconRes = QrezzyRes.drawable.dots,
+                iconRes = BrutalResources.drawable.qr_dots,
                 titleRes = QrezzyRes.string.customize_qr_pattern_dots,
                 isSelected = selectedPatternStyle == QrPatternStyle.DOTS,
                 onClick = { onPatternStyleSelected(QrPatternStyle.DOTS) }
@@ -301,25 +301,25 @@ private fun CustomizeQrErrorCorrectionSelector(
             horizontalArrangement = Arrangement.spacedBy(SharedCustomizeQrDialogDefaults.Selector.spacing)
         ) {
             CustomizeQrOption(
-                iconRes = QrezzyRes.drawable.qr_error_correction,
+                iconRes = BrutalResources.drawable.qr_error_correction,
                 titleRes = QrezzyRes.string.customize_qr_error_low,
                 isSelected = selectedErrorCorrection == QrErrorCorrection.LOW,
                 onClick = { onErrorCorrectionSelected(QrErrorCorrection.LOW) }
             )
             CustomizeQrOption(
-                iconRes = QrezzyRes.drawable.qr_error_correction,
+                iconRes = BrutalResources.drawable.qr_error_correction,
                 titleRes = QrezzyRes.string.customize_qr_error_medium,
                 isSelected = selectedErrorCorrection == QrErrorCorrection.MEDIUM,
                 onClick = { onErrorCorrectionSelected(QrErrorCorrection.MEDIUM) }
             )
             CustomizeQrOption(
-                iconRes = QrezzyRes.drawable.qr_error_correction,
+                iconRes = BrutalResources.drawable.qr_error_correction,
                 titleRes = QrezzyRes.string.customize_qr_error_quartile,
                 isSelected = selectedErrorCorrection == QrErrorCorrection.QUARTILE,
                 onClick = { onErrorCorrectionSelected(QrErrorCorrection.QUARTILE) }
             )
             CustomizeQrOption(
-                iconRes = QrezzyRes.drawable.qr_error_correction,
+                iconRes = BrutalResources.drawable.qr_error_correction,
                 titleRes = QrezzyRes.string.customize_qr_error_high,
                 isSelected = selectedErrorCorrection == QrErrorCorrection.HIGH,
                 onClick = { onErrorCorrectionSelected(QrErrorCorrection.HIGH) }

@@ -29,6 +29,9 @@ import software.mazur.brutalkit.BrutalNotice
 import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.brutalkit.BrutalTheme
 import software.mazur.brutalkit.BrutalTopBar
+import software.mazur.brutalkit.resources.BrutalResources
+import software.mazur.brutalkit.resources.qrezzy_mascot_camera_permission_denied
+import software.mazur.brutalkit.resources.qrezzy_mascot_scanner
 import software.mazur.qrezzy.composeapp.components.SharedFeedbackSnackbarHost
 import software.mazur.qrezzy.composeapp.feature.home.LocalHomeBottomBarOverlayPadding
 import software.mazur.qrezzy.composeapp.feature.home.LocalHomeTopBarOverlayPadding
@@ -50,8 +53,6 @@ import software.mazur.qrezzy.composeapp.resources.accessibility_torch_off
 import software.mazur.qrezzy.composeapp.resources.accessibility_torch_on
 import software.mazur.qrezzy.composeapp.resources.navigation_subtitle_scan
 import software.mazur.qrezzy.composeapp.resources.navigation_title_scan
-import software.mazur.qrezzy.composeapp.resources.qrezzy_mascot_camera_permission_denied
-import software.mazur.qrezzy.composeapp.resources.qrezzy_mascot_scanner
 import software.mazur.qrezzy.composeapp.resources.qrezzy_sparkles
 import software.mazur.qrezzy.composeapp.resources.qrezzy_torch_off
 import software.mazur.qrezzy.composeapp.resources.qrezzy_torch_on
@@ -321,13 +322,13 @@ private data class SharedScannerPopupContent(
     companion object {
         fun resolve(isPermissionDenied: Boolean): SharedScannerPopupContent = if (isPermissionDenied) {
             SharedScannerPopupContent(
-                imageRes = QrezzyRes.drawable.qrezzy_mascot_camera_permission_denied,
+                imageRes = BrutalResources.drawable.qrezzy_mascot_camera_permission_denied,
                 titleRes = QrezzyRes.string.scanner_popup_permission_denied_title,
                 descriptionRes = QrezzyRes.string.scanner_popup_permission_denied_desc
             )
         } else {
             SharedScannerPopupContent(
-                imageRes = QrezzyRes.drawable.qrezzy_mascot_scanner,
+                imageRes = BrutalResources.drawable.qrezzy_mascot_scanner,
                 titleRes = QrezzyRes.string.scanner_popup_idle_title,
                 descriptionRes = QrezzyRes.string.scanner_popup_idle_desc
             )

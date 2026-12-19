@@ -18,10 +18,11 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import software.mazur.brutalkit.BrutalSpacing
+import software.mazur.brutalkit.resources.BrutalResources
+import software.mazur.brutalkit.resources.qrezzy_mascot_list_footer
 import software.mazur.qrezzy.composeapp.resources.QrezzyRes
 import software.mazur.qrezzy.composeapp.resources.history_footer_subtitle
 import software.mazur.qrezzy.composeapp.resources.history_footer_title
-import software.mazur.qrezzy.composeapp.resources.qrezzy_mascot_list_footer
 
 @Composable
 fun SharedHistoryListFooter() {
@@ -32,7 +33,7 @@ fun SharedHistoryListFooter() {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Image(
-            painter = painterResource(QrezzyRes.drawable.qrezzy_mascot_list_footer),
+            painter = painterResource(BrutalResources.drawable.qrezzy_mascot_list_footer),
             contentDescription = null,
             modifier = Modifier.height(SharedHistoryListFooterDefaults.imageHeight),
             contentScale = ContentScale.FillHeight

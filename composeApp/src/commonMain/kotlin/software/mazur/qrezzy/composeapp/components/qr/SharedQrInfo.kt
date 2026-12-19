@@ -39,6 +39,8 @@ import software.mazur.brutalkit.BrutalListSection
 import software.mazur.brutalkit.BrutalNotice
 import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.brutalkit.BrutalTheme
+import software.mazur.brutalkit.resources.BrutalResources
+import software.mazur.brutalkit.resources.qrezzy_mascot_privacy
 import software.mazur.qrezzy.composeapp.components.SharedCopyAll
 import software.mazur.qrezzy.composeapp.components.SharedMoreTime
 import software.mazur.qrezzy.composeapp.components.SharedOpenInNew
@@ -72,7 +74,6 @@ import software.mazur.qrezzy.composeapp.resources.qr_details_section_details
 import software.mazur.qrezzy.composeapp.resources.qr_details_type
 import software.mazur.qrezzy.composeapp.resources.qr_security_tip_description
 import software.mazur.qrezzy.composeapp.resources.qr_security_tip_title
-import software.mazur.qrezzy.composeapp.resources.qrezzy_mascot_privacy
 import software.mazur.qrezzy.domain.qr.model.Qr
 import software.mazur.qrezzy.domain.qr.model.QrType
 
@@ -85,7 +86,7 @@ fun SharedQrInfo(qr: Qr, modifier: Modifier = Modifier) {
         SharedQrInfoDetails(qr = qr)
         Spacer(modifier = Modifier.height(SharedQrInfoDefaults.sectionSpacing))
         BrutalNotice(
-            illustration = painterResource(QrezzyRes.drawable.qrezzy_mascot_privacy),
+            illustration = painterResource(BrutalResources.drawable.qrezzy_mascot_privacy),
             title = stringResource(QrezzyRes.string.qr_security_tip_title),
             description = stringResource(QrezzyRes.string.qr_security_tip_description)
         )
