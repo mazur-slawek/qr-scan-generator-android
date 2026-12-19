@@ -16,8 +16,9 @@ import software.mazur.brutalkit.BrutalListItem
 import software.mazur.brutalkit.BrutalListSection
 import software.mazur.brutalkit.BrutalRadioButton
 import software.mazur.brutalkit.BrutalTheme
+import software.mazur.brutalkit.resources.BrutalResources
+import software.mazur.brutalkit.resources.qrezzy_mascot_theme
 import software.mazur.qrezzy.composeapp.resources.QrezzyRes
-import software.mazur.qrezzy.composeapp.resources.qrezzy_mascot_theme
 import software.mazur.qrezzy.composeapp.resources.theme_mode_dark
 import software.mazur.qrezzy.composeapp.resources.theme_mode_light
 import software.mazur.qrezzy.composeapp.resources.theme_mode_system
@@ -29,7 +30,7 @@ import software.mazur.qrezzy.domain.settings.model.AppTheme
 fun SharedThemeScreen(selectedTheme: AppTheme, onThemeSelected: (AppTheme) -> Unit, onBackClick: () -> Unit) {
     SharedSettingsSubScreenScaffold(
         title = stringResource(QrezzyRes.string.theme_screen_title),
-        mascot = QrezzyRes.drawable.qrezzy_mascot_theme,
+        mascot = BrutalResources.drawable.qrezzy_mascot_theme,
         onBackClick = onBackClick
     ) {
         item {

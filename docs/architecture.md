@@ -47,15 +47,18 @@ QREZZY is a multi-module Gradle build with three modules configured in
 ## Design system boundary
 
 BrutalKit is an independent Compose Multiplatform library for Android and iOS. QREZZY consumes its
-theme, tokens, icons, shared controls, and motion components directly. QREZZY supplies localized
-strings, branded illustrations, its Ubuntu Sans font family, QR-specific behavior, and Android
-window styling. Keep feature UI with the feature that owns it. Compose code intended for multiple
-apps belongs in BrutalKit once its API can work without QREZZY-specific state or resources.
+theme, tokens, shared controls, motion components, and `BrutalResources.drawable` assets directly,
+including the shared action icons (`ic_*`) and the BrutalQR resource section (shared `qr_*` scanner
+frame, QR pattern style, and error-correction icons, plus `qrezzy_*` mascot and onboarding
+illustrations). QREZZY retains its logos, launcher icons, slogans, localized strings, Ubuntu Sans
+font family, QR-specific behavior, and Android window styling. Keep feature UI with the feature
+that owns it. Compose code intended for multiple apps belongs in BrutalKit once its API can work
+without QREZZY-specific state or resources.
 
 The [BrutalKit setup](../README.md#brutalkit) describes local builds and the Maven alternative.
 Both [Android CI](../.github/workflows/android-ci.yml) and
-[iOS KMP CI](../.github/workflows/ios-kmp-ci.yml) pin the BrutalKit checkout to the exact commit
-for the integrated release (`v0.4.0`).
+[iOS KMP CI](../.github/workflows/ios-kmp-ci.yml) pin the BrutalKit checkout to the same commit
+containing the BrutalQR resources.
 
 ## Migration status and roadmap
 

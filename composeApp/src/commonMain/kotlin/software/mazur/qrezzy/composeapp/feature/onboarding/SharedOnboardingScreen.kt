@@ -46,6 +46,12 @@ import software.mazur.brutalkit.BrutalButton
 import software.mazur.brutalkit.BrutalCircleButton
 import software.mazur.brutalkit.BrutalNotice
 import software.mazur.brutalkit.BrutalSpacing
+import software.mazur.brutalkit.resources.BrutalResources
+import software.mazur.brutalkit.resources.qrezzy_onboarding_generate_icon
+import software.mazur.brutalkit.resources.qrezzy_onboarding_history_icon
+import software.mazur.brutalkit.resources.qrezzy_onboarding_scan_icon
+import software.mazur.brutalkit.resources.qrezzy_onboarding_share_icon
+import software.mazur.brutalkit.resources.qrezzy_onboarding_summary_icon
 import software.mazur.qrezzy.composeapp.components.SharedKeyboardArrowRight
 import software.mazur.qrezzy.composeapp.feature.onboarding.model.SharedOnboardingItem
 import software.mazur.qrezzy.composeapp.feature.onboarding.model.SharedOnboardingItemType
@@ -54,21 +60,16 @@ import software.mazur.qrezzy.composeapp.resources.accessibility_next
 import software.mazur.qrezzy.composeapp.resources.button_get_started
 import software.mazur.qrezzy.composeapp.resources.common_retry
 import software.mazur.qrezzy.composeapp.resources.onboarding_generate_description
-import software.mazur.qrezzy.composeapp.resources.onboarding_generate_icon
 import software.mazur.qrezzy.composeapp.resources.onboarding_generate_title
 import software.mazur.qrezzy.composeapp.resources.onboarding_history_description
-import software.mazur.qrezzy.composeapp.resources.onboarding_history_icon
 import software.mazur.qrezzy.composeapp.resources.onboarding_history_title
 import software.mazur.qrezzy.composeapp.resources.onboarding_save_error_description
 import software.mazur.qrezzy.composeapp.resources.onboarding_save_error_title
 import software.mazur.qrezzy.composeapp.resources.onboarding_scan_description
-import software.mazur.qrezzy.composeapp.resources.onboarding_scan_icon
 import software.mazur.qrezzy.composeapp.resources.onboarding_scan_title
 import software.mazur.qrezzy.composeapp.resources.onboarding_share_description
-import software.mazur.qrezzy.composeapp.resources.onboarding_share_icon
 import software.mazur.qrezzy.composeapp.resources.onboarding_share_title
 import software.mazur.qrezzy.composeapp.resources.onboarding_summary_description
-import software.mazur.qrezzy.composeapp.resources.onboarding_summary_icon
 import software.mazur.qrezzy.composeapp.resources.onboarding_summary_title
 
 @Composable
@@ -302,35 +303,35 @@ private object SharedOnboardingDefaults {
         SharedOnboardingItem(
             type = SharedOnboardingItemType.SCAN,
             accentColor = BrutalAccents.Default.mint,
-            iconRes = QrezzyRes.drawable.onboarding_scan_icon,
+            iconRes = BrutalResources.drawable.qrezzy_onboarding_scan_icon,
             titleRes = QrezzyRes.string.onboarding_scan_title,
             descriptionRes = QrezzyRes.string.onboarding_scan_description
         ),
         SharedOnboardingItem(
             type = SharedOnboardingItemType.EDIT,
             accentColor = BrutalAccents.Default.yellow,
-            iconRes = QrezzyRes.drawable.onboarding_generate_icon,
+            iconRes = BrutalResources.drawable.qrezzy_onboarding_generate_icon,
             titleRes = QrezzyRes.string.onboarding_generate_title,
             descriptionRes = QrezzyRes.string.onboarding_generate_description
         ),
         SharedOnboardingItem(
             type = SharedOnboardingItemType.HISTORY,
             accentColor = BrutalAccents.Default.pink,
-            iconRes = QrezzyRes.drawable.onboarding_history_icon,
+            iconRes = BrutalResources.drawable.qrezzy_onboarding_history_icon,
             titleRes = QrezzyRes.string.onboarding_history_title,
             descriptionRes = QrezzyRes.string.onboarding_history_description
         ),
         SharedOnboardingItem(
             type = SharedOnboardingItemType.SHARE,
             accentColor = BrutalAccents.Default.purple,
-            iconRes = QrezzyRes.drawable.onboarding_share_icon,
+            iconRes = BrutalResources.drawable.qrezzy_onboarding_share_icon,
             titleRes = QrezzyRes.string.onboarding_share_title,
             descriptionRes = QrezzyRes.string.onboarding_share_description
         ),
         SharedOnboardingItem(
             type = SharedOnboardingItemType.SUMMARY,
             accentColor = BrutalAccents.Default.mint,
-            iconRes = QrezzyRes.drawable.onboarding_summary_icon,
+            iconRes = BrutalResources.drawable.qrezzy_onboarding_summary_icon,
             titleRes = QrezzyRes.string.onboarding_summary_title,
             descriptionRes = QrezzyRes.string.onboarding_summary_description
         )

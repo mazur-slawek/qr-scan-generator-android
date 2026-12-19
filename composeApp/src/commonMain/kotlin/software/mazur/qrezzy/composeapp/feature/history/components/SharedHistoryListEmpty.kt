@@ -19,6 +19,8 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import software.mazur.brutalkit.BrutalButton
 import software.mazur.brutalkit.BrutalSpacing
+import software.mazur.brutalkit.resources.BrutalResources
+import software.mazur.brutalkit.resources.qrezzy_mascot_list_empty
 import software.mazur.qrezzy.composeapp.feature.history.model.SharedHistoryEmptyAction
 import software.mazur.qrezzy.composeapp.feature.history.model.SharedHistoryTab
 import software.mazur.qrezzy.composeapp.resources.QrezzyRes
@@ -26,7 +28,6 @@ import software.mazur.qrezzy.composeapp.resources.history_empty_subtitle
 import software.mazur.qrezzy.composeapp.resources.history_empty_title
 import software.mazur.qrezzy.composeapp.resources.navigation_title_generate
 import software.mazur.qrezzy.composeapp.resources.navigation_title_scan
-import software.mazur.qrezzy.composeapp.resources.qrezzy_mascot_list_empty
 
 @Composable
 fun SharedHistoryListEmpty(selectedTab: SharedHistoryTab, onEmptyActionClick: ((SharedHistoryEmptyAction) -> Unit)?) {
@@ -37,7 +38,7 @@ fun SharedHistoryListEmpty(selectedTab: SharedHistoryTab, onEmptyActionClick: ((
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Image(
-            painter = painterResource(QrezzyRes.drawable.qrezzy_mascot_list_empty),
+            painter = painterResource(BrutalResources.drawable.qrezzy_mascot_list_empty),
             contentDescription = null,
             modifier = Modifier.height(SharedHistoryListEmptyDefaults.imageHeight),
             contentScale = ContentScale.FillHeight

@@ -36,12 +36,13 @@ import software.mazur.brutalkit.BrutalAnimatedBackground
 import software.mazur.brutalkit.BrutalButton
 import software.mazur.brutalkit.BrutalNotice
 import software.mazur.brutalkit.BrutalSpacing
+import software.mazur.brutalkit.resources.BrutalResources
+import software.mazur.brutalkit.resources.qrezzy_mascot_launch
 import software.mazur.qrezzy.composeapp.components.SharedKeyboardArrowRight
 import software.mazur.qrezzy.composeapp.resources.QrezzyRes
 import software.mazur.qrezzy.composeapp.resources.accessibility_qrezzy_logo
 import software.mazur.qrezzy.composeapp.resources.button_get_started
 import software.mazur.qrezzy.composeapp.resources.common_retry
-import software.mazur.qrezzy.composeapp.resources.qrezzy_mascot_launch
 import software.mazur.qrezzy.composeapp.resources.splash_error_description
 import software.mazur.qrezzy.composeapp.resources.splash_error_title
 
@@ -94,7 +95,7 @@ fun SharedSplashScreen(uiState: SharedSplashUiState, isDarkTheme: Boolean, onGet
                 verticalArrangement = Arrangement.Center
             ) {
                 Image(
-                    painter = painterResource(QrezzyRes.drawable.qrezzy_mascot_launch),
+                    painter = painterResource(BrutalResources.drawable.qrezzy_mascot_launch),
                     contentDescription = stringResource(QrezzyRes.string.accessibility_qrezzy_logo),
                     contentScale = ContentScale.Fit,
                     modifier = Modifier

@@ -281,7 +281,7 @@ The [Git Flow guide](docs/git-flow.md) describes the branch and release process.
 
 ### BrutalKit
 
-Android CI checks out the exact commit tagged `v0.4.0` in BrutalKit. To reproduce that build locally, check out the same tag in the `brutalkit` repository next to QREZZY. Gradle includes it as a composite build. Use `-PbrutalKitSourceDir=<path>` to point to a different checkout. To build against a published Maven artifact, set `-PbrutalKitRepositoryUrl=<maven-repository-url>` and use the version in the version catalog.
+[Android CI](.github/workflows/android-ci.yml) and [iOS CI](.github/workflows/ios-kmp-ci.yml) pin the same BrutalKit commit. To reproduce those builds locally, check out that commit in the `brutalkit` repository next to QREZZY. Gradle includes it as a composite build. Use `-PbrutalKitSourceDir=<path>` to point to a different checkout. To build against Maven, set `-PbrutalKitRepositoryUrl=<maven-repository-url>` and use a published version with BrutalQR resources in the version catalog.
 
 ---
 

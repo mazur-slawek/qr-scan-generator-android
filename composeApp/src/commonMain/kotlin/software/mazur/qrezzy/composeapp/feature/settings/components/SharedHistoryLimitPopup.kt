@@ -23,10 +23,11 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.brutalkit.BrutalTheme
+import software.mazur.brutalkit.resources.BrutalResources
+import software.mazur.brutalkit.resources.qrezzy_mascot_max_items
 import software.mazur.qrezzy.composeapp.resources.QrezzyRes
 import software.mazur.qrezzy.composeapp.resources.history_limit_reached_description
 import software.mazur.qrezzy.composeapp.resources.history_limit_reached_title
-import software.mazur.qrezzy.composeapp.resources.qrezzy_mascot_max_items
 
 @Composable
 fun SharedHistoryLimitPopup(modifier: Modifier = Modifier) {
@@ -64,7 +65,7 @@ fun SharedHistoryLimitPopup(modifier: Modifier = Modifier) {
             )
         }
         Image(
-            painter = painterResource(QrezzyRes.drawable.qrezzy_mascot_max_items),
+            painter = painterResource(BrutalResources.drawable.qrezzy_mascot_max_items),
             modifier = Modifier.height(HistoryLimitPopupDefaults.imageHeight),
             contentDescription = null
         )

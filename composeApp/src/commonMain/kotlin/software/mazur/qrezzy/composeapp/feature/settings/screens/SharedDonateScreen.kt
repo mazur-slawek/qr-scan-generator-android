@@ -7,6 +7,8 @@ import org.jetbrains.compose.resources.stringResource
 import software.mazur.brutalkit.BrutalIconSize
 import software.mazur.brutalkit.BrutalListItem
 import software.mazur.brutalkit.BrutalListSection
+import software.mazur.brutalkit.resources.BrutalResources
+import software.mazur.brutalkit.resources.qrezzy_mascot_donate
 import software.mazur.qrezzy.composeapp.feature.settings.components.SharedRateAppSection
 import software.mazur.qrezzy.composeapp.resources.QrezzyRes
 import software.mazur.qrezzy.composeapp.resources.donate_buy_coffee_subtitle
@@ -15,7 +17,6 @@ import software.mazur.qrezzy.composeapp.resources.donate_other_support_title
 import software.mazur.qrezzy.composeapp.resources.donate_screen_title
 import software.mazur.qrezzy.composeapp.resources.donate_support_section_title
 import software.mazur.qrezzy.composeapp.resources.qrezzy_coffee
-import software.mazur.qrezzy.composeapp.resources.qrezzy_mascot_donate
 
 private const val BUY_ME_A_COFFEE_URL = "https://buymeacoffee.com/slawek_mazur"
 
@@ -29,7 +30,7 @@ fun SharedDonateScreen(
 ) {
     SharedSettingsSubScreenScaffold(
         title = stringResource(QrezzyRes.string.donate_screen_title),
-        mascot = QrezzyRes.drawable.qrezzy_mascot_donate,
+        mascot = BrutalResources.drawable.qrezzy_mascot_donate,
         onBackClick = onBackClick
     ) {
         item {
