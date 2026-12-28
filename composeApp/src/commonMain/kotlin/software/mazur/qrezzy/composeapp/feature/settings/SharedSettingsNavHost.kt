@@ -28,8 +28,8 @@ import androidx.navigation.compose.rememberNavController
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import software.mazur.brutalkit.BrutalButton
+import software.mazur.brutalkit.BrutalFeedbackSnackbarHost
 import software.mazur.brutalkit.BrutalSpacing
-import software.mazur.qrezzy.composeapp.components.SharedFeedbackSnackbarHost
 import software.mazur.qrezzy.composeapp.feature.home.LocalHomeBottomBarOverlayPadding
 import software.mazur.qrezzy.composeapp.feature.home.LocalIosOverlayChromeVisible
 import software.mazur.qrezzy.composeapp.feature.settings.model.SharedSettingsUiEvent
@@ -297,7 +297,7 @@ fun SharedSettingsNavHost(
         }
 
         if (dependencies.feedbackNotifier == null) {
-            SharedFeedbackSnackbarHost(
+            BrutalFeedbackSnackbarHost(
                 hostState = snackbarHostState,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)

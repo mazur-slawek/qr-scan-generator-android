@@ -25,6 +25,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import software.mazur.brutalkit.BrutalButton
+import software.mazur.brutalkit.BrutalFeedbackSnackbarHost
 import software.mazur.brutalkit.BrutalNotice
 import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.brutalkit.BrutalTheme
@@ -32,7 +33,6 @@ import software.mazur.brutalkit.BrutalTopBar
 import software.mazur.brutalkit.resources.BrutalResources
 import software.mazur.brutalkit.resources.qrezzy_mascot_camera_permission_denied
 import software.mazur.brutalkit.resources.qrezzy_mascot_scanner
-import software.mazur.qrezzy.composeapp.components.SharedFeedbackSnackbarHost
 import software.mazur.qrezzy.composeapp.feature.home.LocalHomeBottomBarOverlayPadding
 import software.mazur.qrezzy.composeapp.feature.home.LocalHomeTopBarOverlayPadding
 import software.mazur.qrezzy.composeapp.feature.home.LocalIosOverlayChromeVisible
@@ -268,7 +268,7 @@ fun SharedScannerScreen(dependencies: SharedScannerDependencies, modifier: Modif
         }
 
         if (dependencies.feedbackNotifier == null) {
-            SharedFeedbackSnackbarHost(
+            BrutalFeedbackSnackbarHost(
                 hostState = snackbarHostState,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
