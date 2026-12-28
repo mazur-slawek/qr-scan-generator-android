@@ -76,7 +76,7 @@ class IosSharedSettingsPlatformServices : SharedSettingsPlatformServices {
 
     private companion object {
         const val VERSION_KEY = "CFBundleShortVersionString"
-        const val FALLBACK_VERSION_NAME = "2.0.1"
+        const val FALLBACK_VERSION_NAME = "2.0.2"
         const val APPLE_LANGUAGES_KEY = "AppleLanguages"
         const val MAILTO_SCHEME = "mailto"
         const val SUBJECT_QUERY_KEY = "subject"
