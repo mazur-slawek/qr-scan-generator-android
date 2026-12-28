@@ -37,12 +37,12 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import software.mazur.brutalkit.BrutalButton
+import software.mazur.brutalkit.BrutalFeedbackSnackbarHost
 import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.brutalkit.BrutalTheme
 import software.mazur.brutalkit.BrutalTopBar
 import software.mazur.brutalkit.resources.BrutalResources
 import software.mazur.brutalkit.resources.ic_edit
-import software.mazur.qrezzy.composeapp.components.SharedFeedbackSnackbarHost
 import software.mazur.qrezzy.composeapp.components.qr.SharedCustomizeQrDialog
 import software.mazur.qrezzy.composeapp.components.qr.SharedQrPreview
 import software.mazur.qrezzy.composeapp.feature.generator.components.SharedQrTypeForm
@@ -217,7 +217,7 @@ fun SharedGeneratorScreen(dependencies: SharedGeneratorDependencies, modifier: M
         }
 
         if (dependencies.feedbackNotifier == null) {
-            SharedFeedbackSnackbarHost(
+            BrutalFeedbackSnackbarHost(
                 hostState = snackbarHostState,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)

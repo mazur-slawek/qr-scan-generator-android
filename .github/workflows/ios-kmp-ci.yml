@@ -34,7 +34,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: mazur-slawek/brutalkit
-          ref: 12d8b60060394ae6a5e8be49d89c1224e3c22323 # BrutalQR resources
+          ref: a626eaedcf9894504eac7a5950934d6d3d5aaf6b # Feedback snackbar host
           path: .ci/brutalkit
           ssh-key: ${{ secrets.BRUTALKIT_DEPLOY_KEY }}
           persist-credentials: false

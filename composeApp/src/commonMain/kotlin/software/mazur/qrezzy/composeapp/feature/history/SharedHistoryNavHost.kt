@@ -24,7 +24,7 @@ import androidx.navigation.navArgument
 import androidx.savedstate.read
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
-import software.mazur.qrezzy.composeapp.components.SharedFeedbackSnackbarHost
+import software.mazur.brutalkit.BrutalFeedbackSnackbarHost
 import software.mazur.qrezzy.composeapp.feature.history.model.SharedHistoryDetailsUiEvent
 import software.mazur.qrezzy.composeapp.feature.history.model.SharedHistoryEmptyAction
 import software.mazur.qrezzy.composeapp.feature.history.model.SharedHistoryListUiEvent
@@ -185,7 +185,7 @@ fun SharedHistoryNavHost(
             }
         }
 
-        SharedFeedbackSnackbarHost(
+        BrutalFeedbackSnackbarHost(
             hostState = snackbarHostState,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
