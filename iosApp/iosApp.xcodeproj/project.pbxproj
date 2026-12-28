@@ -13,6 +13,7 @@
 		1A0000010000000000000006 /* DebugLaunchConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000020000000000000009 /* DebugLaunchConfiguration.swift */; };
 		1A0000010000000000000007 /* QrezzyGlassChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A000002000000000000000A /* QrezzyGlassChrome.swift */; };
 		1A0000010000000000000003 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1A0000020000000000000003 /* Assets.xcassets */; };
+		1A0000010000000000000008 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 1A000002000000000000000B /* PrivacyInfo.xcprivacy */; };
 		1A0000010000000000000004 /* QrezzyHistoryFlowUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A0000020000000000000006 /* QrezzyHistoryFlowUITests.swift */; };
 /* End PBXBuildFile section */
 
@@ -34,6 +35,7 @@
 		1A000002000000000000000A /* QrezzyGlassChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QrezzyGlassChrome.swift; sourceTree = "<group>"; };
 		1A0000020000000000000003 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		1A0000020000000000000004 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		1A000002000000000000000B /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		1A0000020000000000000005 /* QREZZY.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = QREZZY.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1A0000020000000000000006 /* QrezzyHistoryFlowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QrezzyHistoryFlowUITests.swift; sourceTree = "<group>"; };
 		1A0000020000000000000007 /* QREZZYUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = QREZZYUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -76,6 +78,7 @@
 				1A000002000000000000000A /* QrezzyGlassChrome.swift */,
 				1A0000020000000000000003 /* Assets.xcassets */,
 				1A0000020000000000000004 /* Info.plist */,
+				1A000002000000000000000B /* PrivacyInfo.xcprivacy */,
 			);
 			path = iosApp;
 			sourceTree = "<group>";
@@ -183,6 +186,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				1A0000010000000000000003 /* Assets.xcassets in Resources */,
+				1A0000010000000000000008 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
