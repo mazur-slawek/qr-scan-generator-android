@@ -16,6 +16,8 @@ import software.mazur.brutalkit.BrutalListItem
 import software.mazur.brutalkit.BrutalListSection
 import software.mazur.brutalkit.BrutalRadioButton
 import software.mazur.brutalkit.BrutalTheme
+import software.mazur.brutalkit.resources.BrutalResources
+import software.mazur.brutalkit.resources.qrezzy_mascot_language
 import software.mazur.qrezzy.composeapp.resources.QrezzyRes
 import software.mazur.qrezzy.composeapp.resources.language_english
 import software.mazur.qrezzy.composeapp.resources.language_german
@@ -24,14 +26,13 @@ import software.mazur.qrezzy.composeapp.resources.language_polish
 import software.mazur.qrezzy.composeapp.resources.language_screen_subtitle
 import software.mazur.qrezzy.composeapp.resources.language_screen_title
 import software.mazur.qrezzy.composeapp.resources.language_ukrainian
-import software.mazur.qrezzy.composeapp.resources.qrezzy_mascot_language
 import software.mazur.qrezzy.domain.settings.model.AppLanguage
 
 @Composable
 fun SharedLanguageScreen(selectedLanguage: AppLanguage, onLanguageSelected: (AppLanguage) -> Unit, onBackClick: () -> Unit) {
     SharedSettingsSubScreenScaffold(
         title = stringResource(QrezzyRes.string.language_screen_title),
-        mascot = QrezzyRes.drawable.qrezzy_mascot_language,
+        mascot = BrutalResources.drawable.qrezzy_mascot_language,
         onBackClick = onBackClick
     ) {
         item {

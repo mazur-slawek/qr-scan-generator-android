@@ -11,6 +11,8 @@ import org.jetbrains.compose.resources.stringResource
 import software.mazur.brutalkit.BrutalListItem
 import software.mazur.brutalkit.BrutalListSection
 import software.mazur.brutalkit.BrutalRadioButton
+import software.mazur.brutalkit.resources.BrutalResources
+import software.mazur.brutalkit.resources.qrezzy_mascot_max_items
 import software.mazur.qrezzy.composeapp.feature.settings.components.SharedHistoryLimitPopup
 import software.mazur.qrezzy.composeapp.resources.QrezzyRes
 import software.mazur.qrezzy.composeapp.resources.history_limit_100
@@ -21,7 +23,6 @@ import software.mazur.qrezzy.composeapp.resources.history_limit_500
 import software.mazur.qrezzy.composeapp.resources.history_limit_screen_subtitle
 import software.mazur.qrezzy.composeapp.resources.history_limit_screen_title
 import software.mazur.qrezzy.composeapp.resources.history_limit_unlimited
-import software.mazur.qrezzy.composeapp.resources.qrezzy_mascot_max_items
 import software.mazur.qrezzy.domain.settings.model.HistoryLimit
 
 @Composable
@@ -33,7 +34,7 @@ fun SharedMaxHistoryItemsScreen(
 ) {
     SharedSettingsSubScreenScaffold(
         title = stringResource(QrezzyRes.string.history_limit_screen_title),
-        mascot = QrezzyRes.drawable.qrezzy_mascot_max_items,
+        mascot = BrutalResources.drawable.qrezzy_mascot_max_items,
         onBackClick = onBackClick
     ) {
         item {

@@ -28,11 +28,11 @@ import software.mazur.brutalkit.BrutalTopBar
 import software.mazur.brutalkit.BrutalTopBarButton
 import software.mazur.brutalkit.resources.BrutalResources
 import software.mazur.brutalkit.resources.ic_close
+import software.mazur.brutalkit.resources.qrezzy_mascot_detected
 import software.mazur.qrezzy.composeapp.components.qr.SharedQrInfo
 import software.mazur.qrezzy.composeapp.resources.QrezzyRes
 import software.mazur.qrezzy.composeapp.resources.common_close
 import software.mazur.qrezzy.composeapp.resources.common_save
-import software.mazur.qrezzy.composeapp.resources.qrezzy_mascot_detected
 import software.mazur.qrezzy.composeapp.resources.qrezzy_sparkles
 import software.mazur.qrezzy.composeapp.resources.scanner_dialog_subtitle
 import software.mazur.qrezzy.composeapp.resources.scanner_dialog_title
@@ -82,7 +82,7 @@ fun SharedScannedQrDialog(qr: Qr, showSaveButton: Boolean, isSaveEnabled: Boolea
                             .height(SharedScannedQrDialogDefaults.Image.size)
                     ) {
                         Image(
-                            painter = painterResource(QrezzyRes.drawable.qrezzy_mascot_detected),
+                            painter = painterResource(BrutalResources.drawable.qrezzy_mascot_detected),
                             contentDescription = null,
                             modifier = Modifier.fillMaxSize()
                         )

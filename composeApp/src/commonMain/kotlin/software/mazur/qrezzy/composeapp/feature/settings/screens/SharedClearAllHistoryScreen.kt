@@ -16,6 +16,7 @@ import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.brutalkit.BrutalTheme
 import software.mazur.brutalkit.resources.BrutalResources
 import software.mazur.brutalkit.resources.ic_delete
+import software.mazur.brutalkit.resources.qrezzy_mascot_clear_all_history
 import software.mazur.qrezzy.composeapp.feature.settings.components.SharedClearHistoryConfirmationDialog
 import software.mazur.qrezzy.composeapp.platform.formatHistorySummaryDateTime
 import software.mazur.qrezzy.composeapp.resources.QrezzyRes
@@ -25,7 +26,6 @@ import software.mazur.qrezzy.composeapp.resources.clear_history_latest_item_titl
 import software.mazur.qrezzy.composeapp.resources.clear_history_screen_subtitle
 import software.mazur.qrezzy.composeapp.resources.clear_history_screen_title
 import software.mazur.qrezzy.composeapp.resources.qrezzy_calendar
-import software.mazur.qrezzy.composeapp.resources.qrezzy_mascot_clear_all_history
 
 @Composable
 fun SharedClearAllHistoryScreen(
@@ -46,7 +46,7 @@ fun SharedClearAllHistoryScreen(
 
     SharedSettingsSubScreenScaffold(
         title = stringResource(QrezzyRes.string.clear_history_screen_title),
-        mascot = QrezzyRes.drawable.qrezzy_mascot_clear_all_history,
+        mascot = BrutalResources.drawable.qrezzy_mascot_clear_all_history,
         onBackClick = onBackClick,
         bottomContent = {
             BrutalButton(

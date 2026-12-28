@@ -24,9 +24,10 @@ import software.mazur.brutalkit.BrutalAnimatedStars
 import software.mazur.brutalkit.BrutalListSection
 import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.brutalkit.BrutalTheme
+import software.mazur.brutalkit.resources.BrutalResources
+import software.mazur.brutalkit.resources.qrezzy_mascot_settings
 import software.mazur.qrezzy.composeapp.resources.QrezzyRes
 import software.mazur.qrezzy.composeapp.resources.qrezzy
-import software.mazur.qrezzy.composeapp.resources.qrezzy_mascot_settings
 import software.mazur.qrezzy.composeapp.resources.qrezzy_slogan
 import software.mazur.qrezzy.composeapp.resources.qrezzy_slogan_dark
 import software.mazur.qrezzy.composeapp.resources.settings_version_format
@@ -74,7 +75,7 @@ fun SharedSettingsListHeaderCard(appVersionName: String, isDarkTheme: Boolean, m
                     )
                 }
                 Image(
-                    painter = painterResource(QrezzyRes.drawable.qrezzy_mascot_settings),
+                    painter = painterResource(BrutalResources.drawable.qrezzy_mascot_settings),
                     contentDescription = null,
                     modifier = Modifier.fillMaxHeight()
                 )

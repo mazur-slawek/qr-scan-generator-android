@@ -34,6 +34,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource as brutalPainterResource
 import software.mazur.brutalkit.BrutalButton
 import software.mazur.brutalkit.BrutalIconSize
@@ -44,6 +45,10 @@ import software.mazur.brutalkit.BrutalTopBar
 import software.mazur.brutalkit.BrutalTopBarButton
 import software.mazur.brutalkit.resources.BrutalResources
 import software.mazur.brutalkit.resources.ic_close
+import software.mazur.brutalkit.resources.qr_dots
+import software.mazur.brutalkit.resources.qr_error_correction
+import software.mazur.brutalkit.resources.qr_rounded
+import software.mazur.brutalkit.resources.qr_square
 import software.mazur.qrezzy.R
 import software.mazur.qrezzy.core.designsystem.extensions.toComposeColor
 import software.mazur.qrezzy.domain.qr.model.style.QrErrorCorrection
@@ -222,19 +227,19 @@ private fun CustomizeQrPatternSelector(selectedPatternStyle: QrPatternStyle, onP
             horizontalArrangement = Arrangement.spacedBy(CustomizeQrDialogDefaults.Selector.spacing)
         ) {
             CustomizeQrOption(
-                iconResId = R.drawable.square,
+                iconRes = BrutalResources.drawable.qr_square,
                 titleResId = R.string.customize_qr_pattern_square,
                 isSelected = selectedPatternStyle == QrPatternStyle.SQUARE,
                 onClick = { onPatternStyleSelected(QrPatternStyle.SQUARE) }
             )
             CustomizeQrOption(
-                iconResId = R.drawable.rounded,
+                iconRes = BrutalResources.drawable.qr_rounded,
                 titleResId = R.string.customize_qr_pattern_rounded,
                 isSelected = selectedPatternStyle == QrPatternStyle.ROUNDED,
                 onClick = { onPatternStyleSelected(QrPatternStyle.ROUNDED) }
             )
             CustomizeQrOption(
-                iconResId = R.drawable.dots,
+                iconRes = BrutalResources.drawable.qr_dots,
                 titleResId = R.string.customize_qr_pattern_dots,
                 isSelected = selectedPatternStyle == QrPatternStyle.DOTS,
                 onClick = { onPatternStyleSelected(QrPatternStyle.DOTS) }
@@ -258,25 +263,25 @@ private fun CustomizeQrErrorCorrectionSelector(
             horizontalArrangement = Arrangement.spacedBy(CustomizeQrDialogDefaults.Selector.spacing)
         ) {
             CustomizeQrOption(
-                iconResId = R.drawable.qr_error_correction,
+                iconRes = BrutalResources.drawable.qr_error_correction,
                 titleResId = R.string.customize_qr_error_low,
                 isSelected = selectedErrorCorrection == QrErrorCorrection.LOW,
                 onClick = { onErrorCorrectionSelected(QrErrorCorrection.LOW) }
             )
             CustomizeQrOption(
-                iconResId = R.drawable.qr_error_correction,
+                iconRes = BrutalResources.drawable.qr_error_correction,
                 titleResId = R.string.customize_qr_error_medium,
                 isSelected = selectedErrorCorrection == QrErrorCorrection.MEDIUM,
                 onClick = { onErrorCorrectionSelected(QrErrorCorrection.MEDIUM) }
             )
             CustomizeQrOption(
-                iconResId = R.drawable.qr_error_correction,
+                iconRes = BrutalResources.drawable.qr_error_correction,
                 titleResId = R.string.customize_qr_error_quartile,
                 isSelected = selectedErrorCorrection == QrErrorCorrection.QUARTILE,
                 onClick = { onErrorCorrectionSelected(QrErrorCorrection.QUARTILE) }
             )
             CustomizeQrOption(
-                iconResId = R.drawable.qr_error_correction,
+                iconRes = BrutalResources.drawable.qr_error_correction,
                 titleResId = R.string.customize_qr_error_high,
                 isSelected = selectedErrorCorrection == QrErrorCorrection.HIGH,
                 onClick = { onErrorCorrectionSelected(QrErrorCorrection.HIGH) }
@@ -286,7 +291,7 @@ private fun CustomizeQrErrorCorrectionSelector(
 }
 
 @Composable
-private fun CustomizeQrOption(iconResId: Int, titleResId: Int, isSelected: Boolean, onClick: () -> Unit) {
+private fun CustomizeQrOption(iconRes: DrawableResource, titleResId: Int, isSelected: Boolean, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .width(CustomizeQrDialogDefaults.Option.width)
@@ -309,7 +314,7 @@ private fun CustomizeQrOption(iconResId: Int, titleResId: Int, isSelected: Boole
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            painter = painterResource(iconResId),
+            painter = brutalPainterResource(iconRes),
             contentDescription = null,
             tint = if (isSelected) MaterialTheme.colorScheme.inverseOnSurface else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(BrutalIconSize.Size32)

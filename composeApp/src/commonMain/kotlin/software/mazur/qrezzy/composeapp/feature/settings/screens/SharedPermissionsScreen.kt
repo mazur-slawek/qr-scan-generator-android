@@ -8,19 +8,20 @@ import software.mazur.brutalkit.BrutalIconSize
 import software.mazur.brutalkit.BrutalListItem
 import software.mazur.brutalkit.BrutalListSection
 import software.mazur.brutalkit.BrutalTheme
+import software.mazur.brutalkit.resources.BrutalResources
+import software.mazur.brutalkit.resources.qrezzy_mascot_permissions
 import software.mazur.qrezzy.composeapp.resources.QrezzyRes
 import software.mazur.qrezzy.composeapp.resources.permissions_camera_subtitle
 import software.mazur.qrezzy.composeapp.resources.permissions_camera_title
 import software.mazur.qrezzy.composeapp.resources.permissions_screen_subtitle
 import software.mazur.qrezzy.composeapp.resources.permissions_screen_title
 import software.mazur.qrezzy.composeapp.resources.qrezzy_camera
-import software.mazur.qrezzy.composeapp.resources.qrezzy_mascot_permissions
 
 @Composable
 fun SharedPermissionsScreen(onOpenAppSettingsClick: () -> Unit, onBackClick: () -> Unit) {
     SharedSettingsSubScreenScaffold(
         title = stringResource(QrezzyRes.string.permissions_screen_title),
-        mascot = QrezzyRes.drawable.qrezzy_mascot_permissions,
+        mascot = BrutalResources.drawable.qrezzy_mascot_permissions,
         onBackClick = onBackClick
     ) {
         item {

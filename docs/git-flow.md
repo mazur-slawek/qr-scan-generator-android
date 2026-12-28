@@ -38,10 +38,10 @@ W repozytorium działają dwa workflow GitHub Actions:
 1. **Android CI** (`.github/workflows/android-ci.yml`) — uruchamiany na PR-ach do `main`, `develop` i `release/*` oraz po pushu na `main`, `develop` i `hotfix/*`:
    - `Build and test` (`ubuntu-latest`): uruchamia Detekt, weryfikację schematu Room dla Androida (`:shared:verifyAndroidRoomSchemas`), testy jednostkowe (`:shared:testAndroidHostTest`, `:app:testDebugUnitTest`) i budowę debug APK (`:app:assembleDebug`).
    - `Android instrumentation tests` (`ubuntu-latest` z emulatorem Androida API 35): uruchamia testy instrumentacyjne `QrezzyDatabaseAndroidUpgradeTest` oraz `AndroidAppGraphSmokeTest`.
-   - Oba joby korzystają z przypiętego commita BrutalKit (`v0.4.0`, sekret `BRUTALKIT_DEPLOY_KEY`) oraz sekretu `GOOGLE_SERVICES_JSON`.
+   - Oba joby korzystają z commita BrutalKit przypiętego w workflow oraz z sekretów `BRUTALKIT_DEPLOY_KEY` i `GOOGLE_SERVICES_JSON`.
 2. **iOS KMP CI** (`.github/workflows/ios-kmp-ci.yml`) — uruchamiany na Apple Silicon (`macos-15`) na PR-ach migracyjnych do `main`, `develop` i `release/*` dotykających `shared/**`, `shared-test/**`, `gradle/**`, `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties` lub pliku workflow, a także ręcznie przez `workflow_dispatch`:
    - `iOS KMP verification`: uruchamia weryfikację spójności schematów Room między Androidem i iOS (`:shared:verifyRoomSchemas`), kompilację targetu urządzeniowego (`:shared:compileKotlinIosArm64`) oraz testy na symulatorze (`:shared:iosSimulatorArm64Test`).
-   - Korzysta z przypiętego commita BrutalKit (`v0.4.0`, sekret `BRUTALKIT_DEPLOY_KEY`) i nie wymaga `GOOGLE_SERVICES_JSON`.
+   - Korzysta z tego samego commita BrutalKit co Android CI oraz z sekretu `BRUTALKIT_DEPLOY_KEY`. Sekret `GOOGLE_SERVICES_JSON` jest potrzebny w Android CI.
 
 Podpisany AAB i test aktualizacji z wersji produkcyjnej pozostają osobnym krokiem wydania. Ponieważ workflow korzystają z sekretów repozytorium (`BRUTALKIT_DEPLOY_KEY`, `GOOGLE_SERVICES_JSON`), PR z forka wymaga osobnego sprawdzenia przed przyjęciem wkładu zewnętrznego.
 
