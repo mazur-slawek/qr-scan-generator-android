@@ -18,6 +18,10 @@ on:
       - '.github/workflows/ios-kmp-ci.yml'
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   ios-kmp-verification:
     name: iOS KMP verification
@@ -66,7 +70,7 @@ jobs:
         run: ./gradlew :shared:iosSimulatorArm64Test
 
       - name: Verify composeApp Android, iOS device framework, and simulator tests
-        run: ./gradlew :composeApp:compileAndroidMain :composeApp:testAndroidHostTest :composeApp:linkDebugFrameworkIosArm64 :composeApp:iosSimulatorArm64Test
+        run: ./gradlew :composeApp:compileAndroidMain :composeApp:linkDebugFrameworkIosArm64 :composeApp:iosSimulatorArm64Test
 
       - name: Verify iOS QR Vision round-trip on booted simulator
         run: |

@@ -12,6 +12,10 @@ on:
       - develop
       - 'hotfix/**'
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build-and-test:
     name: Build and test
@@ -59,7 +63,7 @@ jobs:
         run: ./gradlew :shared:verifyAndroidRoomSchemas
 
       - name: Run unit tests
-        run: ./gradlew :shared:testAndroidHostTest :app:testDebugUnitTest
+        run: ./gradlew :shared:testAndroidHostTest :app:testDebugUnitTest :composeApp:testAndroidHostTest
 
       - name: Build debug APK
         run: ./gradlew :app:assembleDebug

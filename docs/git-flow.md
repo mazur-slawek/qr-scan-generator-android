@@ -36,7 +36,7 @@ Dla docelowej gałęzi (`develop` lub aktywnej `release/*`) utwórz krótką ga�
 W repozytorium działają dwa workflow GitHub Actions:
 
 1. **Android CI** (`.github/workflows/android-ci.yml`) — uruchamiany na PR-ach do `main`, `develop` i `release/*` oraz po pushu na `main`, `develop` i `hotfix/*`:
-   - `Build and test` (`ubuntu-latest`): uruchamia Detekt, weryfikację schematu Room dla Androida (`:shared:verifyAndroidRoomSchemas`), testy jednostkowe (`:shared:testAndroidHostTest`, `:app:testDebugUnitTest`) i budowę debug APK (`:app:assembleDebug`).
+   - `Build and test` (`ubuntu-latest`): uruchamia Detekt, weryfikację schematu Room dla Androida (`:shared:verifyAndroidRoomSchemas`), testy jednostkowe (`:shared:testAndroidHostTest`, `:app:testDebugUnitTest`, `:composeApp:testAndroidHostTest`) i budowę debug APK (`:app:assembleDebug`).
    - `Android instrumentation tests` (`ubuntu-latest` z emulatorem Androida API 35): uruchamia testy instrumentacyjne `QrezzyDatabaseAndroidUpgradeTest` oraz `AndroidAppGraphSmokeTest`.
    - Oba joby korzystają z commita BrutalKit przypiętego w workflow oraz z sekretów `BRUTALKIT_DEPLOY_KEY` i `GOOGLE_SERVICES_JSON`.
 2. **iOS KMP CI** (`.github/workflows/ios-kmp-ci.yml`) — uruchamiany na Apple Silicon (`macos-15`) na PR-ach migracyjnych do `main`, `develop` i `release/*` dotykających `shared/**`, `shared-test/**`, `gradle/**`, `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties` lub pliku workflow, a także ręcznie przez `workflow_dispatch`:
@@ -44,6 +44,8 @@ W repozytorium działają dwa workflow GitHub Actions:
    - Korzysta z tego samego commita BrutalKit co Android CI oraz z sekretu `BRUTALKIT_DEPLOY_KEY`. Sekret `GOOGLE_SERVICES_JSON` jest potrzebny w Android CI.
 
 Podpisany AAB i test aktualizacji z wersji produkcyjnej pozostają osobnym krokiem wydania. Ponieważ workflow korzystają z sekretów repozytorium (`BRUTALKIT_DEPLOY_KEY`, `GOOGLE_SERVICES_JSON`), PR z forka wymaga osobnego sprawdzenia przed przyjęciem wkładu zewnętrznego.
+
+Nowy przebieg każdego workflow dla PR anuluje jego starszy przebieg dla tego samego PR-a. Przebiegi uruchomione po pushu na gałąź lub ręcznie mają osobne grupy.
 
 Na `main`, `develop` i `release/*` utrzymuj wymagany PR, udany check `Build and test` (oraz opcjonalnie `Android instrumentation tests` po potwierdzeniu stabilności emulatora w GitHub Actions) i blokadę force push. Włącz merge commity, które zachowują historię wydań i synchronizacji. Codzienne PR-y trafiają do `develop`, a PR do `main` służy do wydania, hotfixu lub przeniesienia już opublikowanej poprawki z osobnej gałęzi utrzymaniowej.
 
