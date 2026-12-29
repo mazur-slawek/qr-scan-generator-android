@@ -50,9 +50,6 @@ jobs:
         with:
           packages: 'platforms;android-36'
 
-      - name: Make gradlew executable
-        run: chmod +x ./gradlew
-
       - name: Create google-services.json
         run: echo '${{ secrets.GOOGLE_SERVICES_JSON }}' > app/google-services.json
 
@@ -89,8 +86,39 @@ jobs:
             **/build/test-results/**
           if-no-files-found: ignore
 
+  instrumentation-scope:
+    name: Check Android instrumentation scope
+    runs-on: ubuntu-latest
+    outputs:
+      run-tests: ${{ steps.diff.outputs.run-tests }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check for changes outside documentation
+        id: diff
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          range="$BASE_SHA..$HEAD_SHA"
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            range="$BASE_SHA...$HEAD_SHA"
+          fi
+
+          # Run instrumentation if Git cannot determine the diff.
+          if git diff --quiet --no-renames "$range" -- . ':(exclude,glob)docs/**' ':(exclude,glob)**/*.md'; then
+            echo 'run-tests=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'run-tests=true' >> "$GITHUB_OUTPUT"
+          fi
+
   android-instrumentation:
     name: Android instrumentation tests
+    needs: instrumentation-scope
+    if: ${{ !cancelled() && needs.instrumentation-scope.outputs.run-tests != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -122,9 +150,6 @@ jobs:
         uses: android-actions/setup-android@v4
         with:
           packages: 'platforms;android-36'
-
-      - name: Make gradlew executable
-        run: chmod +x ./gradlew
 
       - name: Create google-services.json
         run: echo '${{ secrets.GOOGLE_SERVICES_JSON }}' > app/google-services.json

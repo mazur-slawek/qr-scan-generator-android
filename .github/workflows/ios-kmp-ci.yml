@@ -57,9 +57,6 @@ jobs:
         with:
           packages: 'platforms;android-36'
 
-      - name: Make gradlew executable
-        run: chmod +x ./gradlew
-
       - name: Verify Room schemas across Android and iOS targets
         run: ./gradlew :shared:verifyRoomSchemas
 
