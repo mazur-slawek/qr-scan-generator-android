@@ -13,6 +13,15 @@
     <string name="common_no">Nein</string>
     <string name="common_delete">Löschen</string>
     <string name="common_cancel">Abbrechen</string>
+    <string name="accessibility_back">Zurück</string>
+    <string name="accessibility_next">Weiter</string>
+    <string name="accessibility_torch_on">Taschenlampe einschalten</string>
+    <string name="accessibility_torch_off">Taschenlampe ausschalten</string>
+    <string name="accessibility_exit_selection">Auswahlmodus beenden</string>
+    <string name="accessibility_delete_selected">Ausgewählte Codes löschen</string>
+    <string name="accessibility_add_favorite">Zu Favoriten hinzufügen</string>
+    <string name="accessibility_remove_favorite">Aus Favoriten entfernen</string>
+
     <string name="button_get_started">Loslegen</string>
     <string name="onboarding_scan_title">Alles scannen</string>
     <string name="onboarding_scan_description">Scanne QR-Codes schnell und erhalte die Informationen in Sekunden.</string>

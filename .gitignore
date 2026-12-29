@@ -39,3 +39,10 @@ app/google-services.json
 # macOS
 .DS_Store
 **/.DS_Store
+
+# Xcode
+iosApp/iosApp.xcodeproj/xcuserdata/
+iosApp/iosApp.xcodeproj/project.xcworkspace/xcuserdata/
+**/xcuserdata/
+*.xcuserstate
+DerivedData/

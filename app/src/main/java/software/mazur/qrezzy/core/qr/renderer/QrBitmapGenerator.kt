@@ -9,13 +9,16 @@ import com.google.zxing.EncodeHintType
 import com.google.zxing.WriterException
 import com.google.zxing.qrcode.encoder.ByteMatrix
 import com.google.zxing.qrcode.encoder.Encoder
+import dev.zacsweers.metro.Inject
 import java.util.EnumMap
-import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
+import software.mazur.qrezzy.composeapp.platform.QrRenderLayout
+import software.mazur.qrezzy.composeapp.platform.QrRenderLayoutCalculator
 import software.mazur.qrezzy.domain.qr.model.style.QrPatternStyle
 import software.mazur.qrezzy.domain.qr.model.style.QrStyle
 
-class QrBitmapGenerator @Inject constructor() {
+@Inject
+class QrBitmapGenerator {
     fun generate(content: String, size: Int = DEFAULT_SIZE, style: QrStyle = QrStyle()): QrGenerationResult? {
         val trimmedContent = content.trim()
         if (trimmedContent.isBlank()) return null
@@ -25,7 +28,16 @@ class QrBitmapGenerator @Inject constructor() {
                 put(EncodeHintType.CHARACTER_SET, DEFAULT_CHARACTER_SET)
             }
             val qrCode = Encoder.encode(trimmedContent, style.errorCorrection.toZxingLevel(), hints)
-            QrGenerationResult.Success(drawQrCode(matrix = qrCode.matrix, size = size, style = style))
+            val layout = QrRenderLayoutCalculator.calculate(
+                matrixWidth = qrCode.matrix.width,
+                matrixHeight = qrCode.matrix.height,
+                requestedSizePx = size,
+                requestedPatternStyle = style.patternStyle
+            )
+            QrGenerationResult.Success(
+                bitmap = drawQrCode(matrix = qrCode.matrix, layout = layout, style = style),
+                usedSquarePatternFallback = layout.usedSquarePatternFallback
+            )
         } catch (@Suppress("SwallowedException") exception: WriterException) {
             // Przyczyny WriterException nie da się niezawodnie rozróżnić bez parsowania message — oczekiwany wynik, nie błąd.
             QrGenerationResult.CannotEncode
@@ -37,37 +49,50 @@ class QrBitmapGenerator @Inject constructor() {
     }
 
     @SuppressLint("UseKtx")
-    private fun drawQrCode(matrix: ByteMatrix, size: Int, style: QrStyle): Bitmap {
-        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+    private fun drawQrCode(matrix: ByteMatrix, layout: QrRenderLayout, style: QrStyle): Bitmap {
+        val bitmap = Bitmap.createBitmap(layout.outputSizePx, layout.outputSizePx, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
 
         canvas.drawColor(style.backgroundColor.toAndroidColor())
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        val squarePaint = Paint().apply {
+            color = style.qrColor.toAndroidColor()
+            this.style = Paint.Style.FILL
+            isAntiAlias = false
+        }
+        val styledPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = style.qrColor.toAndroidColor()
             this.style = Paint.Style.FILL
         }
         val matrixWidth = matrix.width
         val matrixHeight = matrix.height
-        val qrSizeWithMargin = maxOf(matrixWidth, matrixHeight) + DEFAULT_MARGIN * 2
-        val moduleSize = size / qrSizeWithMargin.toFloat()
-        val qrPixelSize = matrixWidth * moduleSize
-        val startX = (size - qrPixelSize) / 2f
-        val startY = (size - qrPixelSize) / 2f
+        val moduleSize = layout.moduleSizePx.toFloat()
 
         for (x in 0 until matrixWidth) {
+            val left = (layout.originX + x * layout.moduleSizePx).toFloat()
             for (y in 0 until matrixHeight) {
-                if (matrix.get(x, y).toInt() == 1) {
-                    canvas.drawQrModule(
-                        left = startX + x * moduleSize,
-                        top = startY + y * moduleSize,
-                        size = moduleSize,
-                        patternStyle = style.patternStyle,
-                        paint = paint
-                    )
+                if (matrix.get(x, y).toInt() != 1) continue
+                val effectiveStyle = if (isFinderPatternModule(x = x, y = y, width = matrixWidth, height = matrixHeight)) {
+                    QrPatternStyle.SQUARE
+                } else {
+                    layout.effectivePatternStyle
                 }
+                canvas.drawQrModule(
+                    left = left,
+                    top = (layout.originY + y * layout.moduleSizePx).toFloat(),
+                    size = moduleSize,
+                    patternStyle = effectiveStyle,
+                    paint = if (effectiveStyle == QrPatternStyle.SQUARE) squarePaint else styledPaint
+                )
             }
         }
         return bitmap
+    }
+
+    private fun isFinderPatternModule(x: Int, y: Int, width: Int, height: Int): Boolean {
+        val inTopLeft = x < FINDER_PATTERN_SIZE && y < FINDER_PATTERN_SIZE
+        val inTopRight = x >= width - FINDER_PATTERN_SIZE && y < FINDER_PATTERN_SIZE
+        val inBottomLeft = x < FINDER_PATTERN_SIZE && y >= height - FINDER_PATTERN_SIZE
+        return inTopLeft || inTopRight || inBottomLeft
     }
 
     private fun Canvas.drawQrModule(left: Float, top: Float, size: Float, patternStyle: QrPatternStyle, paint: Paint) {
@@ -98,7 +123,7 @@ class QrBitmapGenerator @Inject constructor() {
 
     private companion object {
         const val DEFAULT_SIZE = 512
-        const val DEFAULT_MARGIN = 2
+        const val FINDER_PATTERN_SIZE = 7
         const val DEFAULT_CHARACTER_SET = "UTF-8"
         const val DOT_RADIUS_FACTOR = 0.38f
         const val ROUNDED_INSET_FACTOR = 0.08f

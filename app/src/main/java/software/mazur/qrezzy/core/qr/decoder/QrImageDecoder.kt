@@ -9,10 +9,10 @@ import com.google.zxing.DecodeHintType
 import com.google.zxing.MultiFormatReader
 import com.google.zxing.RGBLuminanceSource
 import com.google.zxing.common.HybridBinarizer
-import dagger.hilt.android.qualifiers.ApplicationContext
-import javax.inject.Inject
+import dev.zacsweers.metro.Inject
 
-class QrImageDecoder @Inject constructor(@param:ApplicationContext private val context: Context) {
+@Inject
+class QrImageDecoder(private val context: Context) {
     fun decode(uri: Uri): String? {
         val bitmap = decodeSampledBitmap(uri) ?: return null
         return decode(bitmap)

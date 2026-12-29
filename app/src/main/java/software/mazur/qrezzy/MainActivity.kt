@@ -5,27 +5,22 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import dagger.hilt.android.AndroidEntryPoint
-import javax.inject.Inject
+import dev.zacsweers.metrox.viewmodel.LocalMetroViewModelFactory
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
+import software.mazur.qrezzy.composeapp.platform.SharedErrorReporter
 import software.mazur.qrezzy.core.designsystem.theme.QREZZYTheme
 import software.mazur.qrezzy.core.designsystem.theme.resolveIsDarkTheme
 import software.mazur.qrezzy.domain.settings.model.AppSettings
-import software.mazur.qrezzy.domain.settings.usecase.InitializeAppSettingsUseCase
-import software.mazur.qrezzy.domain.settings.usecase.ObserveAppSettingsUseCase
 import software.mazur.qrezzy.navigation.QrezzyNavHost
 
-@AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
-    @Inject
-    lateinit var initializeAppSettingsUseCase: InitializeAppSettingsUseCase
-
-    @Inject
-    lateinit var observeAppSettingsUseCase: ObserveAppSettingsUseCase
-
     private fun setupSystemBars() {
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.auto(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
@@ -33,20 +28,50 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
+    @Suppress("TooGenericExceptionCaught")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         setupSystemBars()
 
+        val appGraph = (application as QrezzyApplication).appGraph
+        val initializeAppSettingsUseCase = appGraph.initializeAppSettingsUseCase
+        val observeAppSettingsUseCase = appGraph.observeAppSettingsUseCase
+        val setIntroShownUseCase = appGraph.setIntroShownUseCase
+        val setOnboardingCompletedUseCase = appGraph.setOnboardingCompletedUseCase
+        val startupErrorReporter = object : SharedErrorReporter {
+            override fun log(message: String) = appGraph.crashReporter.log(message)
+
+            override fun recordException(throwable: Throwable) = appGraph.crashReporter.recordException(throwable)
+        }
+
         lifecycleScope.launch {
-            initializeAppSettingsUseCase()
+            try {
+                initializeAppSettingsUseCase()
+            } catch (cancellationException: CancellationException) {
+                throw cancellationException
+            } catch (_: Throwable) {
+                // Startup initialization errors are surfaced with a retry path on Splash.
+            }
         }
 
         setContent {
-            val appSettings by observeAppSettingsUseCase().collectAsStateWithLifecycle(initialValue = AppSettings())
+            val appSettingsFlow = remember(observeAppSettingsUseCase) {
+                observeAppSettingsUseCase().catch { emit(AppSettings()) }
+            }
+            val appSettings by appSettingsFlow.collectAsStateWithLifecycle(initialValue = AppSettings())
             val isDarkTheme = resolveIsDarkTheme(appSettings.theme)
-            QREZZYTheme(isDarkTheme = isDarkTheme) {
-                QrezzyNavHost()
+            CompositionLocalProvider(LocalMetroViewModelFactory provides appGraph.metroViewModelFactory) {
+                QREZZYTheme(isDarkTheme = isDarkTheme) {
+                    QrezzyNavHost(
+                        initializeAppSettingsUseCase = initializeAppSettingsUseCase,
+                        observeAppSettingsUseCase = observeAppSettingsUseCase,
+                        setIntroShownUseCase = setIntroShownUseCase,
+                        setOnboardingCompletedUseCase = setOnboardingCompletedUseCase,
+                        isDarkTheme = isDarkTheme,
+                        errorReporter = startupErrorReporter
+                    )
+                }
             }
         }
     }

@@ -2,6 +2,9 @@
 
 @AGENTS.md
 
+For a delegated task, open the repository-relative `SKILL.md` named in the brief. The shared
+skill list is in [AGENTS.md](AGENTS.md#delegated-work-and-project-skills).
+
 ## Claude-specific workflow
 
 For non-trivial tasks:

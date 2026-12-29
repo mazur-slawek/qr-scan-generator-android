@@ -13,15 +13,8 @@ import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import software.mazur.brutalkit.BrutalAccents
 import software.mazur.qrezzy.R
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyMint
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyMintDark
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyPink
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyPinkDark
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyPurple
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyPurpleDark
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyYellow
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyYellowDark
 import software.mazur.qrezzy.core.extensions.removePrefixIgnoreCase
 import software.mazur.qrezzy.domain.qr.model.Qr
 import software.mazur.qrezzy.domain.qr.model.QrType
@@ -36,62 +29,62 @@ val QrType.ui: QrTypeUi
                 QrTypeUi(
                     labelResId = R.string.qr_type_text,
                     icon = Icons.Outlined.Textsms,
-                    containerColor = QrezzyYellowDark,
-                    contentColor = QrezzyYellow
+                    containerColor = BrutalAccents.Default.yellowDark,
+                    contentColor = BrutalAccents.Default.yellow
                 )
 
             QrType.URL ->
                 QrTypeUi(
                     labelResId = R.string.qr_type_url,
                     icon = Icons.Outlined.InsertLink,
-                    containerColor = QrezzyMintDark,
-                    contentColor = QrezzyMint
+                    containerColor = BrutalAccents.Default.mintDark,
+                    contentColor = BrutalAccents.Default.mint
                 )
 
             QrType.WIFI ->
                 QrTypeUi(
                     labelResId = R.string.qr_type_wifi,
                     icon = Icons.Outlined.Wifi,
-                    containerColor = QrezzyPurpleDark,
-                    contentColor = QrezzyPurple
+                    containerColor = BrutalAccents.Default.purpleDark,
+                    contentColor = BrutalAccents.Default.purple
                 )
 
             QrType.CONTACT ->
                 QrTypeUi(
                     labelResId = R.string.qr_type_contact,
                     icon = Icons.Outlined.AccountCircle,
-                    containerColor = QrezzyYellowDark,
-                    contentColor = QrezzyYellow
+                    containerColor = BrutalAccents.Default.yellowDark,
+                    contentColor = BrutalAccents.Default.yellow
                 )
 
             QrType.EMAIL ->
                 QrTypeUi(
                     labelResId = R.string.qr_type_email,
                     icon = Icons.Outlined.AlternateEmail,
-                    containerColor = QrezzyPinkDark,
-                    contentColor = QrezzyPink
+                    containerColor = BrutalAccents.Default.pinkDark,
+                    contentColor = BrutalAccents.Default.pink
                 )
 
             QrType.PHONE ->
                 QrTypeUi(
                     labelResId = R.string.qr_type_phone,
                     icon = Icons.Outlined.Smartphone,
-                    containerColor = QrezzyPurpleDark,
-                    contentColor = QrezzyPurple
+                    containerColor = BrutalAccents.Default.purpleDark,
+                    contentColor = BrutalAccents.Default.purple
                 )
 
             QrType.SMS -> QrTypeUi(
                 labelResId = R.string.qr_type_sms,
                 icon = Icons.Outlined.Sms,
-                containerColor = QrezzyPinkDark,
-                contentColor = QrezzyPink
+                containerColor = BrutalAccents.Default.pinkDark,
+                contentColor = BrutalAccents.Default.pink
             )
 
             QrType.GEO_LOCATION -> QrTypeUi(
                 labelResId = R.string.qr_type_geo_location,
                 icon = Icons.Outlined.LocationOn,
-                containerColor = QrezzyMintDark,
-                contentColor = QrezzyMint
+                containerColor = BrutalAccents.Default.mintDark,
+                contentColor = BrutalAccents.Default.mint
             )
         }
 val Qr.label: String

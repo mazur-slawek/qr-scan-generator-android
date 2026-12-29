@@ -5,38 +5,59 @@ This document defines repository-wide instructions for AI coding agents working 
 These instructions are vendor-neutral and should be followed by any coding agent working in this
 repository.
 
+## Delegated work and project skills
+
+Read [architecture.md](docs/architecture.md) for the current Android baseline, the design-system
+boundary, and the migration goals. Read the skill named in the task brief or choose the workflow
+that matches the task. Codex and Gemini CLI discover these files in `.agents/skills/`. In Claude Code,
+the task brief can point directly to the shared `SKILL.md`.
+
+| Task | Skill |
+| --- | --- |
+| Review changes or propose commits for approval | [qrezzy-git-review](.agents/skills/qrezzy-git-review/SKILL.md) |
+| Diagnose a build or run Android verification | [qrezzy-android-verification](.agents/skills/qrezzy-android-verification/SKILL.md) |
+| Review Compose UI or extract components into BrutalKit | [qrezzy-compose-ui-review](.agents/skills/qrezzy-compose-ui-review/SKILL.md) |
+| Assess or implement a Kotlin Multiplatform migration slice | [qrezzy-kmp-migration](.agents/skills/qrezzy-kmp-migration/SKILL.md) |
+
+Keep delegated work within the scope of its task brief. Return the patch, rationale for material
+decisions, and verification evidence for review. Follow the [Git rules](#23-git) and
+[Git Flow](docs/git-flow.md) for commits and integration.
+
 ---
 
 ## 1. Project
 
-QREZZY is a native Android application for scanning, generating, managing, and storing QR codes.
+QREZZY is a QR code scanning, generation, and history management application with an Android app
+module and shared Kotlin Multiplatform Domain and Data layers targeting Android and iOS.
 
 Package:
 
 `software.mazur.qrezzy`
 
-The project is currently a single Gradle module:
+The project is organized into three Gradle modules:
 
-`:app`
+- `:app` — Android application (Compose UI, navigation, ViewModels, Android platform integrations, `AndroidAppGraph`)
+- `:shared` — Kotlin Multiplatform library (`android`, `iosArm64`, `iosSimulatorArm64`) containing shared Domain, Data (Room KMP), and `IosAppGraph`
+- `:shared-test` — Kotlin Multiplatform shared test doubles (`FakeQrRepository`, `FakeAppSettingsRepository`, `FakeTimeProvider`, `TestQrFactory`)
 
 ### Technology stack
 
 The project uses:
 
-- Kotlin
-- Jetpack Compose
-- Material 3
+- Kotlin & Kotlin Multiplatform (Android + iOS `iosArm64` / `iosSimulatorArm64`)
+- Jetpack Compose (Android UI in `:app`)
+- Material 3 & BrutalKit
 - Kotlin Coroutines
 - Flow / StateFlow
-- Room
+- Room KMP with `BundledSQLiteDriver`
 - Navigation Compose
-- Hilt
+- Metro (compile-time DI for Android and iOS)
 - CameraX
 - ML Kit Barcode Scanning
 - ZXing
 - Firebase Crashlytics
-- JUnit 4
-- MockK
+- `kotlin.test` (`:shared` multiplatform tests) and JUnit 4 (`:app` unit and instrumentation tests)
+- MockK (`:app` tests)
 - Turbine
 - kotlinx-coroutines-test
 - Detekt
@@ -94,20 +115,33 @@ Prefer repository evidence over generic Android conventions.
 
 ## 3. Project Structure
 
-The production code is organized under:
+The production and shared test code are organized across `:app`, `:shared`, and `:shared-test`:
 
 ```text
 app/src/main/java/software/mazur/qrezzy/
 ├── core/
-├── data/
-├── domain/
+├── di/
 ├── feature/
 └── navigation/
+
+shared/
+├── schemas/
+└── src/
+    ├── commonMain/kotlin/software/mazur/qrezzy/
+    │   ├── data/
+    │   └── domain/
+    ├── androidMain/kotlin/software/mazur/qrezzy/
+    ├── iosMain/kotlin/software/mazur/qrezzy/
+    ├── commonTest/kotlin/software/mazur/qrezzy/
+    ├── androidHostTest/kotlin/software/mazur/qrezzy/
+    └── iosTest/kotlin/software/mazur/qrezzy/
+
+shared-test/src/commonMain/kotlin/software/mazur/qrezzy/test/
 ```
 
-### `core/`
+### `core/` (`:app`)
 
-Cross-feature and framework-facing shared code.
+Cross-feature and Android framework-facing shared code.
 
 Examples include:
 
@@ -116,11 +150,8 @@ Examples include:
 - `core/common/`
 - `core/localization/`
 
-Reusable Compose UI belongs under:
-
-```text
-core/designsystem/components/
-```
+Shared UI intended for multiple apps belongs in BrutalKit. In QREZZY, keep feature-specific UI with
+its feature. Check existing cross-feature app UI under `core/designsystem/` when migrating callers.
 
 Framework-facing QR rendering and decoding utilities belong under:
 
@@ -128,9 +159,10 @@ Framework-facing QR rendering and decoding utilities belong under:
 core/qr/
 ```
 
-### `domain/`
+### `domain/` (`:shared`)
 
-Business/domain-level code.
+Platform-independent business/domain-level code in `shared/src/commonMain/`, with small platform
+actuals/helpers in `androidMain` and `iosMain` when required (for example `SystemLanguageTag`).
 
 Existing structure follows:
 
@@ -146,22 +178,39 @@ Existing domain areas include:
 
 - `qr`
 - `settings`
+- `common` (`TimeProvider`)
 
-### `data/`
+### `data/` (`:shared`)
 
-Persistence and concrete repository implementations.
+Shared Room KMP persistence and concrete repository implementations in `shared/src/commonMain/`,
+with platform database builders in `androidMain` (`AndroidQrezzyDatabaseFactory`) and `iosMain`
+(`IosQrezzyDatabaseFactory`).
 
 Existing structure follows:
 
 ```text
-data/<area>/
-├── local/
-├── repository/
-├── mapper/
-└── di/
+data/
+├── database/
+│   ├── dao/
+│   └── di/
+├── qr/
+│   ├── local/
+│   ├── mapper/
+│   └── repository/
+└── settings/
+    ├── local/
+    ├── mapper/
+    └── repository/
 ```
 
-### `feature/`
+### `di/` (`:app` and `:shared/iosMain`)
+
+Platform Metro dependency graphs:
+
+- `app/src/main/java/software/mazur/qrezzy/di/` (`AndroidAppGraph`, `QrezzyViewModelFactory`)
+- `shared/src/iosMain/kotlin/software/mazur/qrezzy/di/` (`IosAppGraph`)
+
+### `feature/` (`:app`)
 
 Feature-specific UI and presentation code.
 
@@ -324,7 +373,7 @@ Prefer:
 - immutable UI state,
 - lifecycle-aware state collection,
 - small and focused composables,
-- reusable QREZZY design-system components,
+- direct use of BrutalKit components for shared design-system UI,
 - clear separation between UI rendering and application logic.
 
 Keep business logic out of composables.
@@ -334,30 +383,9 @@ Do not duplicate state unnecessarily.
 Use `remember`, derived state, and side-effect APIs only when their lifecycle and purpose are
 understood.
 
-Before creating a reusable component, search:
-
-```text
-core/designsystem/components/
-```
-
-Existing reusable components follow the:
-
-```text
-Qrezzy*
-```
-
-naming convention.
-
-Examples include:
-
-```text
-QrezzyButton
-QrezzySwitch
-QrezzyTopBar
-QrezzyPopup
-```
-
-Do not duplicate an existing design-system component.
+Before creating a reusable component, search BrutalKit and the app's existing UI. Use the library
+component directly when its API fits. Keep localized content, app-specific artwork, and feature
+behavior in QREZZY.
 
 ---
 
@@ -438,51 +466,69 @@ Do not introduce custom coroutine scopes without a clear lifecycle reason.
 
 ## 9. Dependency Injection
 
-QREZZY uses Hilt.
+QREZZY uses Metro for compile-time dependency injection across `:shared` and `:app`.
 
-Existing modules are installed in:
-
-```kotlin
-SingletonComponent::class
-```
-
-and existing application-level dependencies are generally scoped with:
+Application-level graphs are scoped to:
 
 ```kotlin
-@Singleton
+AppScope::class
 ```
 
-### `@Binds`
+and singleton dependencies are scoped with:
 
-Use `@Binds` for interface-to-implementation bindings.
+```kotlin
+@SingleIn(AppScope::class)
+```
+
+### `@Inject` and `@ContributesBinding`
+
+Prefer constructor injection with `@Inject`.
+
+Use `@ContributesBinding(AppScope::class)` on concrete implementations to bind an interface to its
+implementation without writing a separate binding module.
 
 Typical example:
 
 ```text
-Repository → RepositoryImpl
+RepositoryImpl → Repository
 ```
 
-Existing binding modules use abstract Hilt modules.
+### `@Provides` and `@BindingContainer`
 
-### `@Provides`
+Use `@Provides` inside a `@DependencyGraph` (for platform-specific factories such as
+`QrezzyDatabase` or `TimeProvider`) or a `@BindingContainer` annotated with
+`@ContributesTo(AppScope::class)` (such as `SharedDatabaseProviders`) when explicit construction
+logic is required.
 
-Use `@Provides` when explicit construction logic is required and constructor injection or `@Binds`
-is not sufficient.
+### ViewModels (`:app`)
 
-The Room database setup follows this pattern.
+Android ViewModels use `metrox-viewmodel` (`QrezzyViewModelFactory` implementing
+`MetroViewModelFactory`):
 
-Prefer constructor injection whenever possible.
+- Standard ViewModels use `@Inject`, `@ContributesIntoMap(AppScope::class)`, and
+  `@ViewModelKey(<Feature>ViewModel::class)`.
+- ViewModels requiring `SavedStateHandle` (such as `HistoryDetailsViewModel`) use `@AssistedInject`
+  with a nested `@AssistedFactory` implementing `ViewModelAssistedFactory` annotated with
+  `@ContributesIntoMap(AppScope::class)` and
+  `@ViewModelAssistedFactoryKey(<Feature>ViewModel::class)`.
+
+### Platform graphs
+
+- Android entry point: `AndroidAppGraph` (`app/src/main/java/software/mazur/qrezzy/di/AndroidAppGraph.kt`)
+- iOS entry point: `IosAppGraph` (`shared/src/iosMain/kotlin/software/mazur/qrezzy/di/IosAppGraph.kt`)
+
+Do not reintroduce Hilt or `javax.inject` annotations.
 
 Do not introduce:
 
 - custom qualifiers,
 - custom scopes,
-- different Hilt components,
-- unnecessary DI modules,
+- additional Metro graphs,
+- unnecessary binding containers,
 
 without a clear requirement.
 
-Add bindings to an appropriate existing module when possible.
+Add shared providers to an appropriate existing `@BindingContainer` when possible.
 
 ---
 
@@ -533,8 +579,6 @@ Do not expose infrastructure-specific exceptions directly to UI unless the surro
 explicitly expects that behavior.
 
 User-facing errors must use localized resources where possible.
-
-Do not introduce new raw English user-facing error strings inside ViewModels.
 
 ---
 
@@ -650,15 +694,24 @@ handling.
 
 ## 13. Room and Persistence
 
-QREZZY uses one Room database with explicit incremental migrations.
+QREZZY uses one shared Room KMP database (`qrezzy_database`, schema version 4) in `:shared` with
+`BundledSQLiteDriver` and explicit incremental migrations operating on `SQLiteConnection`.
 
-Existing migration naming follows:
+Existing migration naming in `shared/src/commonMain/kotlin/software/mazur/qrezzy/data/database/QrezzyDatabaseMigrations.kt`
+follows:
 
 ```text
 MIGRATION_1_2
 MIGRATION_2_3
 MIGRATION_3_4
 ```
+
+Checked-in Room schemas live in `shared/schemas/`. KSP exports per-target schemas into
+`shared/build/intermediates/room/schemas/` and Gradle verifies parity across targets:
+
+- `./gradlew :shared:verifyAndroidRoomSchemas` (Android host verification)
+- `./gradlew :shared:verifyRoomSchemas` (Android + `iosArm64` + `iosSimulatorArm64` parity on macOS)
+- `./gradlew :shared:exportRoomSchemas` (opt-in task to refresh `shared/schemas/` after an intentional schema change)
 
 Schema changes must preserve user data whenever reasonably possible.
 
@@ -674,7 +727,8 @@ When changing:
 
 inspect the existing migration implementation first.
 
-Every persisted schema change should include an appropriate explicit migration.
+Every persisted schema change should include an appropriate explicit migration and updated
+checked-in schema JSON.
 
 Do not enable:
 
@@ -698,8 +752,8 @@ Do not expose Room entities directly to UI code.
 
 Use existing mapping extensions between persistence and domain models.
 
-If migration testing infrastructure exists or is introduced intentionally, update migration tests
-together with schema changes.
+Update both `QrezzyDatabaseAndroidUpgradeTest` and `IosQrezzyDatabaseUpgradeTest` together with
+schema or migration changes.
 
 ---
 
@@ -830,10 +884,11 @@ Do not claim CI validates ktlint unless the CI workflow actually does so.
 
 The unit-test stack uses:
 
-- JUnit 4
+- `kotlin.test` (`:shared` multiplatform `commonTest`, `androidHostTest`, and `iosTest`)
+- JUnit 4 (`:app` unit tests and Android instrumentation tests)
 - kotlinx-coroutines-test
 - Turbine
-- MockK
+- MockK (`:app` JVM unit tests only; keep `:shared` tests free of JVM-only mocking)
 
 ### Naming
 
@@ -860,7 +915,7 @@ Use the existing:
 MainDispatcherRule
 ```
 
-for ViewModel tests where appropriate.
+for ViewModel tests in `:app` where appropriate.
 
 Use:
 
@@ -884,7 +939,8 @@ may be sufficient when consistent with analogous tests.
 
 ### Fakes vs mocks
 
-For project-owned abstractions, prefer existing hand-written fakes.
+For project-owned abstractions, prefer existing hand-written fakes in `:shared-test` (shared by
+`:shared` and `:app`) and `:app` test helpers.
 
 Examples:
 
@@ -895,8 +951,8 @@ FakeCrashReporter
 FakeTimeProvider
 ```
 
-Use MockK primarily for concrete framework-adjacent or external-facing classes when introducing a
-fake would not provide meaningful value.
+Use MockK in `:app` primarily for concrete framework-adjacent or external-facing classes when
+introducing a fake would not provide meaningful value.
 
 Existing examples include:
 
@@ -920,6 +976,7 @@ Important changes to:
 - mappers,
 - QR parsing,
 - persistence,
+- DI graphs,
 - state transitions,
 
 should normally include or update relevant tests.
@@ -936,15 +993,17 @@ Do not create meaningless tests solely to increase coverage.
 
 Do not rewrite unrelated tests.
 
-### Instrumented and Compose UI tests
+### Platform integration and instrumented tests
 
-The project currently has dependencies for instrumented/UI testing, but no established real
-UI-testing convention.
+Targeted platform integration suites verify persistence upgrades and production DI wiring:
 
-Do not introduce a new Compose UI/instrumented testing architecture as part of an unrelated task
-unless explicitly requested.
+- Android instrumentation (`app/src/androidTest/`): `QrezzyDatabaseAndroidUpgradeTest` and
+  `AndroidAppGraphSmokeTest` (run in CI on an Android emulator).
+- iOS simulator (`shared/src/iosTest/`): `IosQrezzyDatabaseUpgradeTest` and
+  `IosAppGraphIntegrationTest` (run in iOS KMP CI on Apple Silicon macOS).
 
-Preserve the existing unit-test-oriented scope by default.
+There is still no established Compose UI test suite. Do not introduce a new Compose UI testing
+architecture as part of an unrelated task unless explicitly requested.
 
 ---
 
@@ -1020,26 +1079,53 @@ Do not modify known legacy inconsistencies merely for stylistic consistency unle
 
 ## 22. Validation
 
-Use the repository's CI workflow as the authoritative baseline for required validation.
+Use the repository's CI workflows (`.github/workflows/android-ci.yml` and
+`.github/workflows/ios-kmp-ci.yml`) as the authoritative baseline for required validation.
 
-Current CI runs:
+Android CI runs:
 
 ```bash
 ./gradlew detekt
-./gradlew :app:testDebugUnitTest
+./gradlew :shared:verifyAndroidRoomSchemas
+./gradlew :shared:testAndroidHostTest :app:testDebugUnitTest
 ./gradlew :app:assembleDebug
+```
+
+plus the Android emulator instrumentation job running:
+
+```bash
+./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=software.mazur.qrezzy.data.database.QrezzyDatabaseAndroidUpgradeTest,software.mazur.qrezzy.di.AndroidAppGraphSmokeTest
+```
+
+On migration-related pull requests (touching `shared/**`, `shared-test/**`, or Gradle/KMP build
+configuration), iOS KMP CI runs on Apple Silicon macOS:
+
+```bash
+./gradlew :shared:verifyRoomSchemas
+./gradlew :shared:compileKotlinIosArm64
+./gradlew :shared:iosSimulatorArm64Test
 ```
 
 During development, run the smallest relevant test scope first when useful.
 
 Before completing a normal code change, run relevant validation.
 
-Typical full validation:
+Typical local Android validation:
 
 ```bash
 ./gradlew detekt
-./gradlew :app:testDebugUnitTest
+./gradlew :shared:verifyAndroidRoomSchemas
+./gradlew :shared:testAndroidHostTest :app:testDebugUnitTest
 ./gradlew :app:assembleDebug
+```
+
+When touching `:shared`, `:shared-test`, Room schemas, or KMP build configuration on macOS, also
+run:
+
+```bash
+./gradlew :shared:verifyRoomSchemas
+./gradlew :shared:compileKotlinIosArm64
+./gradlew :shared:iosSimulatorArm64Test
 ```
 
 Run:

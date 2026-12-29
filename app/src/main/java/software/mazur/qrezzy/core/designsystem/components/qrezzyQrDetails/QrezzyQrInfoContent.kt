@@ -30,8 +30,10 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import software.mazur.brutalkit.BrutalIconSize
+import software.mazur.brutalkit.BrutalListSection
+import software.mazur.brutalkit.BrutalSpacing
 import software.mazur.qrezzy.R
-import software.mazur.qrezzy.core.designsystem.components.QrezzyListSection
 import software.mazur.qrezzy.domain.qr.model.Qr
 import software.mazur.qrezzy.domain.qr.model.QrType
 
@@ -41,7 +43,7 @@ fun QrezzyQrInfoContent(qr: Qr, modifier: Modifier = Modifier) {
     val uriHandler = LocalUriHandler.current
     val rows = remember(qr) { qr.toInfoRows() }
 
-    QrezzyListSection(title = stringResource(R.string.qr_details_section_details)) {
+    BrutalListSection(title = stringResource(R.string.qr_details_section_details)) {
         Column(
             modifier = modifier
                 .fillMaxWidth()
@@ -100,7 +102,8 @@ private fun QrezzyQrInfoRow(row: QrInfoRow, onCopyClick: () -> Unit, onOpenLinkC
                 Icon(
                     imageVector = Icons.Outlined.CopyAll,
                     contentDescription = stringResource(R.string.qr_details_copy_content),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(BrutalIconSize.Size24)
                 )
             }
         }
@@ -114,7 +117,8 @@ private fun QrezzyQrInfoRow(row: QrInfoRow, onCopyClick: () -> Unit, onOpenLinkC
                 Icon(
                     imageVector = Icons.Default.OpenInNew,
                     contentDescription = stringResource(R.string.qr_details_open_link),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(BrutalIconSize.Size24)
                 )
             }
         }
@@ -281,11 +285,11 @@ private object QrezzyQrInfoContentDefaults {
 
     object Container {
         val borderWidth = 0.5.dp
-        val padding = 12.dp
+        val padding = BrutalSpacing.Space12
     }
 
     object Divider {
-        val verticalPadding = 8.dp
+        val verticalPadding = BrutalSpacing.Space8
     }
 
     object Content {
@@ -294,7 +298,7 @@ private object QrezzyQrInfoContentDefaults {
 
     object ActionButton {
         val size = 30.dp
-        val spacing = 8.dp
+        val spacing = BrutalSpacing.Space8
     }
 
     object Value {

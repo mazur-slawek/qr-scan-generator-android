@@ -1,10 +1,14 @@
 package software.mazur.qrezzy.core.common.time
 
-import javax.inject.Inject
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
 import software.mazur.qrezzy.domain.common.TimeProvider
 
-class SystemTimeProvider
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
 @Inject
-constructor() : TimeProvider {
+class SystemTimeProvider : TimeProvider {
     override fun nowMillis(): Long = System.currentTimeMillis()
 }

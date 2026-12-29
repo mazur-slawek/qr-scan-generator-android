@@ -55,6 +55,7 @@ naming:
     functionPattern: '[a-z][a-zA-Z0-9]*'
     ignoreAnnotated:
       - Composable
+      - Test
 
   MatchingDeclarationName:
     active: false

@@ -16,14 +16,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.painterResource
+import software.mazur.brutalkit.BrutalSpacing
+import software.mazur.brutalkit.BrutalTheme
+import software.mazur.brutalkit.resources.BrutalResources
+import software.mazur.brutalkit.resources.qrezzy_mascot_max_items
 import software.mazur.qrezzy.R
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyYellow
-import software.mazur.qrezzy.core.designsystem.theme.QrezzyYellowDark
 
 @Composable
 fun QrezzyHistoryLimitPopup() {
@@ -32,11 +34,11 @@ fun QrezzyHistoryLimitPopup() {
             .fillMaxWidth()
             .border(
                 width = QrezzyHistoryLimitPopupDefaults.Border.width,
-                color = QrezzyYellowDark.copy(alpha = QrezzyHistoryLimitPopupDefaults.Border.ALPHA),
+                color = BrutalTheme.accents.yellowDark.copy(alpha = QrezzyHistoryLimitPopupDefaults.Border.ALPHA),
                 shape = ShapeDefaults.Medium
             )
             .background(
-                color = QrezzyYellow.copy(alpha = QrezzyHistoryLimitPopupDefaults.BACKGROUND_ALPHA),
+                color = BrutalTheme.accents.yellow.copy(alpha = QrezzyHistoryLimitPopupDefaults.BACKGROUND_ALPHA),
                 shape = ShapeDefaults.Medium
             )
             .padding(QrezzyHistoryLimitPopupDefaults.contentPadding),
@@ -61,7 +63,7 @@ fun QrezzyHistoryLimitPopup() {
             )
         }
         Image(
-            painter = painterResource(R.drawable.qrezzy_mascot_max_items),
+            painter = painterResource(BrutalResources.drawable.qrezzy_mascot_max_items),
             modifier = Modifier.height(QrezzyHistoryLimitPopupDefaults.imageHeight),
             contentDescription = null
         )
@@ -76,7 +78,7 @@ private object QrezzyHistoryLimitPopupDefaults {
 
     const val BACKGROUND_ALPHA = 0.5f
     val imageHeight = 90.dp
-    val contentPadding = 16.dp
-    val contentSpacing = 16.dp
-    val textSpacing = 6.dp
+    val contentPadding = BrutalSpacing.Space16
+    val contentSpacing = BrutalSpacing.Space16
+    val textSpacing = BrutalSpacing.Space6
 }
